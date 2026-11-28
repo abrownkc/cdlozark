@@ -1,0 +1,41 @@
+---
+import { highlights } from '../data/site';
+import Icon from './Icon.astro';
+---
+<section class="section" id="the-house">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Why guests love it</span>
+      <h2>Lake life, right out the back door</h2>
+      <p class="lead">A stone lake house on the water in Gravois Mills, with your own dock, room for the whole crew, and lake views from every deck.</p>
+    </div>
+    <div class="grid">
+      {highlights.map((h, i) => (
+        <article class="card" style={`--accent: ${['var(--sunset)', 'var(--aqua)', 'var(--sun)', 'var(--navy-700)'][i % 4]}`}>
+          <span class="card__icon"><Icon name={h.icon} /></span>
+          <h3>{h.title}</h3>
+          <p>{h.text}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; }
+  .card {
+    background: var(--sand);
+    border-radius: var(--radius);
+    padding: 2rem 1.6rem;
+    border-top: 5px solid var(--accent);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .card__icon {
+    display: inline-grid; place-items: center;
+    width: 54px; height: 54px; border-radius: 16px;
+    background: var(--navy-900); color: var(--white);
+    margin-bottom: 1.1rem;
+  }
+  .card p { color: var(--muted); margin: 0; }
+</style>

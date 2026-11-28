@@ -1,0 +1,59 @@
+---
+import { site } from '../data/site';
+import Logo from './Logo.astro';
+const links = [
+  { href: '/#the-house', label: 'The House' },
+  { href: '/#dock', label: 'The Dock' },
+  { href: '/#gallery', label: 'Photos' },
+  { href: '/#faq', label: 'FAQ' },
+];
+---
+{site.directOffer && (
+  <div class="offer">
+    <span>★ {site.directOffer}</span>
+  </div>
+)}
+<header class="header" id="top">
+  <div class="container header__inner">
+    <a href="/" class="brand" aria-label={`${site.name} home`}>
+      <Logo />
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a href="#book" class="btn btn--primary header__cta" data-track="click_book_header">Check availability</a>
+  </div>
+</header>
+
+<style>
+  .offer {
+    background: var(--sunset);
+    color: var(--white);
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.45rem 1rem;
+  }
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 31, 58, 0.96);
+    backdrop-filter: blur(10px);
+    color: var(--white);
+  }
+  .header__inner { display: flex; align-items: center; gap: 2rem; height: 72px; }
+  .brand { text-decoration: none; display: flex; }
+  nav { margin-left: auto; }
+  nav ul { display: flex; gap: 1.8rem; list-style: none; margin: 0; padding: 0; }
+  nav a { text-decoration: none; font-weight: 500; opacity: 0.85; }
+  nav a:hover { opacity: 1; color: var(--sun); }
+  .header__cta { padding: 0.65rem 1.2rem; font-size: 0.92rem; box-shadow: none; }
+  @media (max-width: 860px) {
+    nav { display: none; }
+    .header__cta { margin-left: auto; }
+  }
+  @media (max-width: 480px) {
+    .header__cta { display: none; }
+  }
+</style>

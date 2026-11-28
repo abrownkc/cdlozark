@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import { sleeping, amenities, photos } from '../data/site';
+import Icon from './Icon.astro';
+---
+<section class="section">
+  <div class="container rooms">
+    <div>
+      <span class="eyebrow">Sleeping arrangements</span>
+      <h2>Room for the whole crew</h2>
+      <p class="lead">Two king suites, a queen room and three full bathrooms, so nobody waits in line for the shower.</p>
+      <div class="beds">
+        {sleeping.map((s) => (
+          <div class="bed">
+            <Icon name="bed" />
+            <div>
+              <strong>{s.room}</strong>
+              <span>{s.beds}</span>
+              {s.note && <small>{s.note}</small>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <Image src={photos.livingRoom} alt="Living room with fireplace and Casa Del Lago sign" widths={[600, 900, 1200]} sizes="(max-width: 900px) 100vw, 45vw" class="rooms__img" />
+  </div>
+</section>
+
+<section class="section section--sand" id="amenities">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Amenities</span>
+      <h2>Everything you need for a lake weekend</h2>
+    </div>
+    <div class="amen">
+      {amenities.map((g) => (
+        <div class="amen__group">
+          <h3>{g.group}</h3>
+          <ul>{g.items.map((i) => <li><Icon name="check" size={16} />{i}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .rooms { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .rooms__img { border-radius: var(--radius-lg); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; box-shadow: var(--shadow); }
+  .beds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 2rem; }
+  .bed { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); color: var(--navy-800); }
+  .bed div { display: flex; flex-direction: column; color: var(--ink); }
+  .bed span { color: var(--muted); }
+  .bed small { color: var(--sunset); font-weight: 600; }
+  .amen { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.4rem; }
+  .amen__group { background: var(--white); border-radius: var(--radius); padding: 1.8rem; }
+  .amen__group h3 { color: var(--navy-900); }
+  .amen ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .amen li { display: flex; gap: 0.6rem; align-items: center; color: var(--muted); }
+  .amen li :global(svg) { color: var(--sunset); flex: none; }
+  @media (max-width: 900px) { .rooms { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .beds { grid-template-columns: 1fr; } }
+</style>

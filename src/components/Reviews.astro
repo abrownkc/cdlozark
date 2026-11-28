@@ -1,0 +1,36 @@
+---
+import { reviews, reviewsEmbedHtml } from '../data/site';
+const show = reviewsEmbedHtml || reviews.length > 0;
+---
+{show && (
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Guest reviews</span>
+        <h2>Guests keep coming back</h2>
+        <p class="lead">Real reviews from our guests on Airbnb, VRBO and Google.</p>
+      </div>
+      {reviewsEmbedHtml ? (
+        <div class="embed" set:html={reviewsEmbedHtml} />
+      ) : (
+        <div class="reviews">
+          {reviews.map((r) => (
+            <figure class="review">
+              <div class="stars" aria-label="5 stars">★★★★★</div>
+              <blockquote>“{r.quote}”</blockquote>
+              <figcaption><strong>{r.name}</strong> · {r.source}{r.date && ` · ${r.date}`}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
+  .review { margin: 0; padding: 2rem; border-radius: var(--radius); background: var(--sand); }
+  .stars { color: var(--sunset); letter-spacing: 0.15em; margin-bottom: 0.8rem; }
+  blockquote { margin: 0 0 1rem; font-size: 1.05rem; }
+  figcaption { color: var(--muted); font-size: 0.9rem; }
+</style>

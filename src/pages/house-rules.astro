@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+// TODO: confirm every rule below matches your rental agreement before launch.
+const rules = [
+  ['Guests', `Maximum ${site.stats.maxGuests} overnight guests. Everyone staying must be listed on the reservation. Primary guest must be 25+.`],
+  ['Quiet hours', '10:00pm – 8:00am. Sound carries over the water, so please keep music on the decks and dock low after 10.'],
+  ['Events', 'No outside events, parties with non-registered guests, or extra visitors without written approval.'],
+  ['The lake & dock', 'Swim at your own risk. No lifeguard. Children must be supervised at all times on the dock and in the water. Life jackets strongly recommended. No diving off the dock.'],
+  ['Boats', 'Boats must fit the 12′ × 32′ slip. Boat owners are responsible for their own watercraft, insurance and safe operation.'],
+  ['Smoking', 'No smoking or vaping indoors. Outdoors only, away from doors and windows.'],
+  ['Pets', 'No pets.'],
+  ['Check-in / out', 'Check-in 4:00pm · Check-out 10:00am.'],
+  ['Damage', 'Please report any damage right away. Guests are responsible for damage beyond normal wear and tear.'],
+];
+---
+<Base title="House Rules & Policies" description="House rules, safety and booking policies for Casa Del Lago at Lake of the Ozarks.">
+  <section class="section">
+    <div class="container narrow">
+      <span class="eyebrow">Policies</span>
+      <h1>House rules</h1>
+      <p class="lead">A few simple rules keep the house great for every group and keep us on good terms with the neighbors. The full rental agreement is signed online at booking.</p>
+      <dl>
+        {rules.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow { max-width: 820px; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+  dl { display: grid; grid-template-columns: 180px 1fr; gap: 1rem 2rem; margin-top: 2.5rem; }
+  dt { font-weight: 800; color: var(--navy-900); font-family: var(--font-display); }
+  dd { margin: 0; color: var(--muted); padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 600px) { dl { grid-template-columns: 1fr; } dd { margin-top: -0.6rem; } }
+</style>

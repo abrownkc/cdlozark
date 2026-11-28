@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import { photos } from '../data/site';
+import Icon from './Icon.astro';
+const points = [
+  ['12′ × 32′ boat slip', 'Room for most pontoons, tritoons and ski boats. Bring yours or rent one at a nearby marina.'],
+  ['WetSteps swim ladder', 'Wide, sturdy steps make getting in and out of the lake easy for kids and adults.'],
+  ['Sun deck & shade', 'Six loungers in the sun, plus a covered dining table for lunch on the water.'],
+];
+---
+<section class="section section--navy dock" id="dock">
+  <div class="container dock__grid">
+    <div class="dock__media">
+      <Image src={photos.privateDock} alt="Private covered dock with loungers, swim ladder and boat slip" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 55vw" class="dock__img" />
+      <span class="dock__badge">Private · Not shared</span>
+    </div>
+    <div>
+      <span class="eyebrow">The dock</span>
+      <h2>Your own slice of the lake</h2>
+      <p class="lead">Most days start and end down here. Coffee in the morning, swimming all afternoon, and sunset from the loungers.</p>
+      <ul class="points">
+        {points.map(([t, d]) => (
+          <li>
+            <span class="tick"><Icon name="check" size={18} /></span>
+            <div><strong>{t}</strong><p>{d}</p></div>
+          </li>
+        ))}
+      </ul>
+      <a href="#book" class="btn btn--primary" data-track="click_book_dock">Claim the dock for your dates</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dock { position: relative; overflow: hidden; }
+  .dock::before {
+    content: ''; position: absolute; width: 600px; height: 600px; right: -200px; top: -200px;
+    background: radial-gradient(circle, rgba(79, 195, 217, 0.25), transparent 70%);
+  }
+  .dock__grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; position: relative; }
+  .dock__media { position: relative; }
+  .dock__img { border-radius: var(--radius-lg); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+  .dock__badge {
+    position: absolute; left: 1.2rem; bottom: 1.2rem;
+    background: var(--sun); color: var(--navy-900);
+    font-weight: 800; font-size: 0.85rem; padding: 0.5rem 1rem; border-radius: 999px;
+  }
+  .points { list-style: none; padding: 0; margin: 2rem 0 2.4rem; display: grid; gap: 1.2rem; }
+  .points li { display: flex; gap: 1rem; }
+  .points p { margin: 0.2rem 0 0; color: #c6d2e4; }
+  .tick {
+    flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--aqua); color: var(--navy-900);
+  }
+  @media (max-width: 900px) { .dock__grid { grid-template-columns: 1fr; } }
+</style>

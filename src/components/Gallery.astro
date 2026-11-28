@@ -1,0 +1,95 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { gallery, photos } from '../data/site';
+const items = await Promise.all(
+  gallery.map(async (g) => ({ ...g, img: photos[g.key], full: (await getImage({ src: photos[g.key], width: 2000 })).src })),
+);
+---
+<section class="section" id="gallery">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Photos</span>
+      <h2>Take a look around</h2>
+    </div>
+    <div class="gallery">
+      {items.map((g, i) => (
+        <button class={`tile tile--${i}`} data-full={g.full} data-caption={g.caption} aria-label={`Open photo: ${g.caption}`}>
+          <Image src={g.img} alt={g.alt} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 50vw" />
+          <span class="tile__cap">{g.caption}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <button class="lightbox__close" aria-label="Close">×</button>
+    <button class="lightbox__nav prev" aria-label="Previous photo">‹</button>
+    <figure><img alt="" /><figcaption></figcaption></figure>
+    <button class="lightbox__nav next" aria-label="Next photo">›</button>
+  </dialog>
+</section>
+
+<script>
+  const tiles = [...document.querySelectorAll<HTMLButtonElement>('.tile')];
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const img = dlg.querySelector('img')!;
+  const cap = dlg.querySelector('figcaption')!;
+  let idx = 0;
+  const show = (i: number) => {
+    idx = (i + tiles.length) % tiles.length;
+    const t = tiles[idx];
+    img.src = t.dataset.full!;
+    img.alt = t.querySelector('img')?.alt ?? '';
+    cap.textContent = t.dataset.caption ?? '';
+  };
+  tiles.forEach((t, i) => t.addEventListener('click', () => { show(i); dlg.showModal(); }));
+  dlg.querySelector('.prev')!.addEventListener('click', () => show(idx - 1));
+  dlg.querySelector('.next')!.addEventListener('click', () => show(idx + 1));
+  dlg.querySelector('.lightbox__close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 220px;
+    gap: 0.8rem;
+  }
+  .tile {
+    position: relative; padding: 0; border: 0; cursor: zoom-in; overflow: hidden;
+    border-radius: var(--radius); background: var(--sand);
+  }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .tile:hover :global(img) { transform: scale(1.05); }
+  .tile--0 { grid-column: span 2; grid-row: span 2; }
+  .tile--1, .tile--2, .tile--3, .tile--4 { grid-column: span 2; }
+  .tile__cap {
+    position: absolute; left: 0.8rem; bottom: 0.8rem;
+    background: rgba(11, 31, 58, 0.8); color: var(--white);
+    font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 999px;
+  }
+  .lightbox {
+    border: 0; padding: 0; background: transparent; max-width: 95vw; max-height: 95vh; overflow: visible;
+  }
+  .lightbox::backdrop { background: rgba(6, 20, 40, 0.92); }
+  .lightbox figure { margin: 0; }
+  .lightbox img { max-width: 90vw; max-height: 82vh; border-radius: 12px; }
+  .lightbox figcaption { color: var(--white); text-align: center; margin-top: 0.8rem; }
+  .lightbox__close, .lightbox__nav {
+    position: fixed; background: rgba(255, 255, 255, 0.15); color: var(--white); border: 0;
+    width: 48px; height: 48px; border-radius: 50%; font-size: 1.8rem; cursor: pointer; line-height: 1;
+  }
+  .lightbox__close { top: 1.2rem; right: 1.2rem; }
+  .lightbox__nav { top: 50%; transform: translateY(-50%); }
+  .prev { left: 1.2rem; }
+  .next { right: 1.2rem; }
+  @media (max-width: 700px) {
+    .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; }
+    .tile--1, .tile--2, .tile--3, .tile--4 { grid-column: span 1; }
+    .tile--0 { grid-column: span 2; }
+  }
+</style>

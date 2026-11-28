@@ -1,0 +1,22 @@
+---
+// Simple wordmark inspired by the house sign. Swap for your own logo file any time.
+---
+<span class="logo">
+  <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true">
+    <path d="M4 20 L24 4 L44 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+    <rect x="11" y="18" width="26" height="12" fill="none" stroke="currentColor" stroke-width="2.5" />
+    <path d="M2 33 q5 -4 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#4fc3d9" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M6 38 q5 -4 10 0 t10 0 t10 0" fill="none" stroke="#4fc3d9" stroke-width="2.5" stroke-linecap="round" opacity=".6" />
+  </svg>
+  <span class="logo__text">
+    <strong>Casa Del Lago</strong>
+    <small>Lake of the Ozarks</small>
+  </span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; color: inherit; }
+  .logo__text { display: flex; flex-direction: column; line-height: 1.05; }
+  strong { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -0.01em; }
+  small { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+</style>

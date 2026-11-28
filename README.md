@@ -1,0 +1,54 @@
+# Casa Del Lago — www.cdlozark.com
+
+A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build). It's designed to need very little upkeep:
+
+- **Content** lives in one file: `src/data/site.ts` (text, amenities, FAQs, reviews, landing pages, links).
+- **Photos** live in `src/assets/photos/`. Drop in new files and reference them in `site.ts`. They're resized and compressed automatically.
+- **Availability, pricing, booking, payments and the rental agreement** come from your booking system's embed (OwnerRez recommended), so you never update the calendar by hand.
+
+## Pages
+
+| URL | Purpose |
+|---|---|
+| `/` | Main site |
+| `/stay/family-lake-vacation` | Ad landing page: families (indexed by Google) |
+| `/stay/bachelorette-weekend` | Ad landing page: bachelor/bachelorette groups (hidden from Google, ads only) |
+| `/stay/friends-getaway` | Ad landing page: friend groups (ads only) |
+| `/stay/off-season-escape` | Ad landing page: fall/winter (ads only) |
+| `/house-rules` | House rules & policies |
+| `/thanks` | Shown after an inquiry, and fires the "Lead" conversion for Google/Meta ads |
+
+**Add a landing page:** copy one block in `landingPages` in `site.ts`, change the slug and text. Done.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # production build into dist/
+```
+
+## Launch checklist
+
+1. **Booking system:** sign up for OwnerRez, connect Airbnb + VRBO, set pricing, upload your rental agreement, turn on a security deposit hold. Then paste its booking widget embed code into `booking.embedHtml` in `site.ts`. Until then, the site shows an inquiry form.
+2. **Reviews auto-feed:** see "Reviews" below. Paste the widget code into `reviewsEmbedHtml`.
+3. **Fill the `TODO`s** in `src/data/site.ts` and `src/pages/house-rules.astro` (email, check-in times, pet policy, amenities).
+4. **Analytics:** create a GA4 property and a Meta Pixel, put the IDs in `analytics` in `site.ts`.
+5. **Hosting (Netlify, free tier):** push this folder to GitHub, then in Netlify use "Add new site → Import from GitHub". Build command `npm run build`, publish directory `dist`. The inquiry form works automatically on Netlify (Forms → enable email notifications).
+6. **Domain:** in Netlify, add `www.cdlozark.com` as a custom domain and follow its DNS instructions at your domain registrar (or transfer the domain out of Wix). Cancel the Wix plan only after the new site is live.
+7. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap-index.xml` (optional: add `@astrojs/sitemap`).
+
+## Reviews (Airbnb, VRBO, Google)
+
+Airbnb and VRBO don't offer public review feeds, so an auto-feed has to come through a tool that's connected to your accounts:
+
+- **Option A: your booking system.** OwnerRez can import guest reviews from connected Airbnb/VRBO listings and display them with a reviews widget. One less tool, but Google reviews aren't included.
+- **Option B: an aggregator widget** (e.g. Trustindex or Elfsight "All-in-One Reviews"). It pulls Airbnb, VRBO and Google into one auto-updating carousel. Free tiers exist; the paid plans (~$5–15/mo) remove branding and refresh more often. Check that the current plan supports all three sources before you pay.
+
+Either way: copy the embed code and paste it into `reviewsEmbedHtml` in `src/data/site.ts`.
+
+If the widget doesn't support a source, paste a few favorite reviews into the `reviews` list as a manual fallback.
+
+## Editing without code (optional, later)
+
+If you'd rather edit text in a web form than in `site.ts`, add a Git-based CMS such as Decap CMS or TinaCMS. It edits the same files and commits them, so the site stays fast and free to host.

@@ -1,0 +1,62 @@
+---
+/**
+ * Ad landing pages: one page per audience, generated from `landingPages` in src/data/site.ts.
+ * They're focused (no main nav distractions beyond the header) and push visitors to book.
+ */
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Dock from '../../components/Dock.astro';
+import Gallery from '../../components/Gallery.astro';
+import Reviews from '../../components/Reviews.astro';
+import Booking from '../../components/Booking.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import { landingPages, photos } from '../../data/site';
+
+export function getStaticPaths() {
+  return landingPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const heroImage = photos[page.heroImage];
+---
+<Base title={page.title} description={page.metaDescription} noindex={page.noindex} ogImage={heroImage}>
+  <Hero image={heroImage} alt={page.title} eyebrow={page.eyebrow} headline={page.headline} subhead={page.subhead} />
+
+  <section class="section perks-section">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow">Made for {page.audience.toLowerCase()}</span>
+        <h2>Why it works for your trip</h2>
+      </div>
+      <ul class="perks">
+        {page.perks.map((p) => (
+          <li><span><Icon name="check" size={20} /></span>{p}</li>
+        ))}
+      </ul>
+      <div class="center-cta">
+        <a href="#book" class="btn btn--primary" data-track="click_book_landing">See open dates</a>
+      </div>
+    </div>
+  </section>
+
+  <Dock />
+  <Gallery />
+  <Reviews />
+  <Booking />
+  <Faq />
+</Base>
+
+<style>
+  .perks { list-style: none; padding: 0; margin: 0 auto; max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .perks li {
+    display: flex; gap: 0.9rem; align-items: center; font-weight: 600;
+    background: var(--sand); border-radius: var(--radius); padding: 1.2rem 1.4rem;
+  }
+  .perks span {
+    flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--sunset); color: var(--white);
+  }
+  .center-cta { text-align: center; margin-top: 2.5rem; }
+  @media (max-width: 640px) { .perks { grid-template-columns: 1fr; } }
+</style>

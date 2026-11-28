@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Highlights from '../components/Highlights.astro';
+import Dock from '../components/Dock.astro';
+import Rooms from '../components/Rooms.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import Booking from '../components/Booking.astro';
+import Location from '../components/Location.astro';
+import Faq from '../components/Faq.astro';
+import { photos } from '../data/site';
+---
+<Base>
+  <Hero
+    image={photos.privateDock}
+    alt="Private covered dock with sun loungers on the Lake of the Ozarks"
+    headline="Your private dock on the Lake of the Ozarks"
+    subhead="A lakefront stone house in Gravois Mills with three bedrooms, three full baths, two lakeview decks and your own dock with a boat slip and swim ladder."
+  />
+  <Highlights />
+  <Dock />
+  <Rooms />
+  <Gallery />
+  <Reviews />
+  <Booking />
+  <Location />
+  <Faq />
+</Base>

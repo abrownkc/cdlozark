@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  eyebrow?: string;
+  headline: string;
+  subhead: string;
+}
+const { image, alt, eyebrow = site.publicLocation, headline, subhead } = Astro.props;
+const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
+---
+<section class="hero">
+  <Image src={image} alt={alt} class="hero__img" widths={[640, 1024, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="hero__shade"></div>
+  <div class="container hero__content">
+    <span class="eyebrow">{eyebrow}</span>
+    <h1>{headline}</h1>
+    <p class="hero__sub">{subhead}</p>
+    <div class="hero__ctas">
+      <a href="#book" class="btn btn--primary" data-track="click_book_hero">Check dates & book direct</a>
+      <a href="#gallery" class="btn btn--ghost">See the photos</a>
+    </div>
+    <ul class="hero__stats">
+      <li><strong>{bedrooms}</strong> bedrooms</li>
+      <li><strong>{bathrooms}</strong> full baths</li>
+      <li><strong>{sleepsInBeds}–{maxGuests}</strong> guests</li>
+      <li><strong>Private</strong> dock & slip</li>
+    </ul>
+  </div>
+  <svg class="hero__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 C 240 80 480 0 720 40 S 1200 80 1440 30 V80 H0Z" fill="#fff" />
+  </svg>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(88vh, 820px);
+    display: flex;
+    align-items: flex-end;
+    color: var(--white);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .hero__shade {
+    position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(6, 20, 40, 0.15) 0%, rgba(6, 20, 40, 0.35) 40%, rgba(6, 20, 40, 0.88) 100%);
+  }
+  .hero__content { padding: 8rem 0 6.5rem; }
+  .hero .eyebrow { color: var(--sun); }
+  h1 { max-width: 15ch; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3); }
+  .hero__sub { font-size: clamp(1.05rem, 1.8vw, 1.3rem); max-width: 40rem; color: #e6edf7; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.8rem 0 2.4rem; }
+  .hero__stats { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+  .hero__stats li {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-size: 0.92rem;
+  }
+  .hero__stats strong { color: var(--sun); }
+  .hero__wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 60px; }
+</style>

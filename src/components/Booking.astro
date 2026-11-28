@@ -1,0 +1,118 @@
+---
+import { site } from '../data/site';
+const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
+---
+<section class="section section--sand" id="book">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Availability & booking</span>
+      <h2>Pick your dates</h2>
+      <p class="lead">
+        {site.directOffer ? `${site.directOffer}. ` : ''}Same house, same host, and a direct line to us for anything you need.
+      </p>
+    </div>
+
+    <div class="book">
+      {embedHtml ? (
+        <div class="book__embed" set:html={embedHtml} />
+      ) : (
+        <form class="book__form" name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
+          <input type="hidden" name="form-name" value="inquiry" />
+          <input type="hidden" name="utm_source" />
+          <input type="hidden" name="utm_campaign" />
+          <input type="hidden" name="landing_page" />
+          <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+
+          <div class="row">
+            <label>Check-in<input type="date" name="check_in" required /></label>
+            <label>Check-out<input type="date" name="check_out" required /></label>
+          </div>
+          <div class="row">
+            <label>Guests
+              <select name="guests" required>
+                {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i + 1} selected={i + 1 === 6}>{i + 1}</option>)}
+              </select>
+            </label>
+            <label>Trip type
+              <select name="trip_type">
+                <option>Family vacation</option>
+                <option>Friends' getaway</option>
+                <option>Bachelorette / bachelor</option>
+                <option>Birthday / celebration</option>
+                <option>Work / remote stay</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Name<input name="name" autocomplete="name" required /></label>
+            <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+          </div>
+          <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
+          <label>Anything we should know?<textarea name="message" rows="3" placeholder="Bringing a boat? Celebrating something?"></textarea></label>
+          <button class="btn btn--primary" type="submit" data-track="submit_inquiry">Request these dates</button>
+          <p class="fine">We'll reply within a few hours with your total and a secure booking link.</p>
+        </form>
+      )}
+
+      <aside class="book__side">
+        <h3>Prefer a platform?</h3>
+        <p>You can also find us on Airbnb and VRBO. Calendars stay in sync, so dates shown here are the same everywhere.</p>
+        <div class="platforms">
+          <a href={airbnbUrl} class="btn btn--outline" target="_blank" rel="noopener" data-track="click_airbnb">View on Airbnb</a>
+          <a href={vrboUrl} class="btn btn--outline" target="_blank" rel="noopener" data-track="click_vrbo">View on VRBO</a>
+        </div>
+        <ul class="trust">
+          <li>✓ Secure online payment</li>
+          <li>✓ Rental agreement signed online</li>
+          <li>✓ Local, responsive host</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Remember ad-campaign info so we know which ads produce inquiries.
+  const params = new URLSearchParams(location.search);
+  ['utm_source', 'utm_campaign'].forEach((k) => {
+    const v = params.get(k);
+    if (v) sessionStorage.setItem(k, v);
+  });
+  if (!sessionStorage.getItem('landing_page')) sessionStorage.setItem('landing_page', location.pathname);
+  document.querySelectorAll<HTMLInputElement>('.book__form input[type=hidden]').forEach((el) => {
+    const v = sessionStorage.getItem(el.name);
+    if (v) el.value = v;
+  });
+  // Keep check-out after check-in.
+  const ci = document.querySelector<HTMLInputElement>('[name=check_in]');
+  const co = document.querySelector<HTMLInputElement>('[name=check_out]');
+  if (ci && co) {
+    ci.min = new Date().toISOString().slice(0, 10);
+    ci.addEventListener('change', () => { co.min = ci.value; if (co.value && co.value <= ci.value) co.value = ''; });
+  }
+</script>
+
+<style>
+  .book { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6rem; align-items: start; }
+  .book__form, .book__embed, .book__side {
+    background: var(--white); border-radius: var(--radius-lg); padding: clamp(1.4rem, 3vw, 2.4rem); box-shadow: var(--shadow);
+  }
+  .book__form { display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  label { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.9rem; color: var(--navy-900); }
+  input, select, textarea {
+    font: inherit; font-weight: 400; padding: 0.8rem 0.9rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--aqua); outline: none; }
+  .hp { position: absolute; left: -9999px; }
+  .fine { font-size: 0.85rem; color: var(--muted); margin: 0; text-align: center; }
+  .book__side { background: var(--navy-900); color: var(--white); }
+  .book__side p { color: #c6d2e4; }
+  .platforms { display: grid; gap: 0.7rem; margin: 1.4rem 0; }
+  .platforms .btn { border-color: rgba(255, 255, 255, 0.5); color: var(--white); }
+  .platforms .btn:hover { background: var(--white); color: var(--navy-900); }
+  .trust { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; color: var(--aqua); font-weight: 600; }
+  @media (max-width: 900px) { .book { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+</style>

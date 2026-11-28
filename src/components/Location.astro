@@ -1,0 +1,25 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&z=11&output=embed`;
+---
+<section class="section" id="location">
+  <div class="container loc">
+    <div>
+      <span class="eyebrow">Location</span>
+      <h2>On the water in Gravois Mills</h2>
+      <p class="lead">
+        Casa Del Lago sits right on the water in Gravois Mills, with easy access to Lake of the Ozarks marinas, waterfront restaurants and boat rentals.
+      </p>
+      <p class="addr"><Icon name="pin" size={20} /> {site.publicLocation}. Exact address shared after booking.</p>
+    </div>
+    <iframe title="Map of Gravois Mills, Missouri" src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>
+
+<style>
+  .loc { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow); background: var(--sand); }
+  .addr { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; color: var(--navy-800); }
+  @media (max-width: 900px) { .loc { grid-template-columns: 1fr; } }
+</style>
