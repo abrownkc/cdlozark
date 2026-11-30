@@ -1,22 +1,31 @@
 ---
-// Simple wordmark inspired by the house sign. Swap for your own logo file any time.
+// Official Casa Del Lago logo (vectorized from brand/CasaDelLago_Logo_White.eps).
+// variant="header": house mark + wordmark, sized for the nav bar.
+// variant="full":   the complete logo with "CASA DEL LAGO" lettering.
+import iconSvg from '../assets/brand/logo-icon.svg?raw';
+import fullSvg from '../assets/brand/logo-full.svg?raw';
+
+interface Props { variant?: 'header' | 'full' }
+const { variant = 'header' } = Astro.props;
 ---
-<span class="logo">
-  <svg viewBox="0 0 48 40" width="40" height="34" aria-hidden="true">
-    <path d="M4 20 L24 4 L44 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
-    <rect x="11" y="18" width="26" height="12" fill="none" stroke="currentColor" stroke-width="2.5" />
-    <path d="M2 33 q5 -4 10 0 t10 0 t10 0 t10 0" fill="none" stroke="#4fc3d9" stroke-width="2.5" stroke-linecap="round" />
-    <path d="M6 38 q5 -4 10 0 t10 0 t10 0" fill="none" stroke="#4fc3d9" stroke-width="2.5" stroke-linecap="round" opacity=".6" />
-  </svg>
-  <span class="logo__text">
-    <strong>Casa Del Lago</strong>
-    <small>Lake of the Ozarks</small>
+{variant === 'full' ? (
+  <span class="logo-full" role="img" aria-label="Casa Del Lago" set:html={fullSvg} />
+) : (
+  <span class="logo">
+    <span class="logo__icon" aria-hidden="true" set:html={iconSvg} />
+    <span class="logo__text">
+      <strong>Casa Del Lago</strong>
+      <small>Lake of the Ozarks</small>
+    </span>
   </span>
-</span>
+)}
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.6rem; color: inherit; }
+  .logo { display: inline-flex; align-items: center; gap: 0.7rem; color: inherit; }
+  .logo__icon { display: block; width: 58px; color: var(--white); }
+  .logo__icon :global(svg), .logo-full :global(svg) { display: block; width: 100%; height: auto; }
   .logo__text { display: flex; flex-direction: column; line-height: 1.05; }
   strong { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -0.01em; }
   small { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+  .logo-full { display: block; width: 170px; color: var(--white); }
 </style>
