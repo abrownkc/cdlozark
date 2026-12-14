@@ -136,7 +136,28 @@ export const localSpots = [
 /** Real guest reviews, word for word. Add more any time. The section hides itself if empty. */
 export const reviewsEmbedHtml = ''; // or paste a review-widget embed code (see README)
 /** Badges shown with the reviews and in the hero. Only list ones you can back up. */
-export const credentials = ['10/10 on Vrbo', 'Top 10% of Vrbo properties', 'Vrbo Premier Host'];
+/**
+ * Platform ratings shown in the reviews section and hero. Update these every few months
+ * from your Airbnb and Vrbo listings (numbers only; the wording is ours).
+ */
+export const ratings = {
+  airbnb: {
+    score: '4.96',
+    outOf: 5,
+    count: 81,
+    badge: 'Guest favorite',
+    blurb: 'One of the most loved homes on Airbnb, according to guests.',
+    url: 'https://www.airbnb.com/rooms/36483261#reviews',
+  },
+  vrbo: {
+    score: '10',
+    outOf: 10,
+    count: 52,
+    badge: 'Loved by Guests',
+    blurb: 'Top 10% of guest reviews in the area. Premier Host.',
+    url: 'https://www.vrbo.com/1584269',
+  },
+};
 
 export type Review = { quote: string; pull?: string; name: string; source: 'Airbnb' | 'VRBO' | 'Google' | 'Direct'; date?: string; tags?: ('family' | 'group' | 'offseason')[] };
 export const reviews: Review[] = [

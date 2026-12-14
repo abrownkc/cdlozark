@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { site, credentials } from '../data/site';
+import { site, ratings } from '../data/site';
 
 interface Props {
   image: ImageMetadata;
@@ -30,7 +30,7 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
       <span>{bathrooms} full baths</span>
       <span>Sleeps {sleepsInBeds}–{maxGuests}</span>
       <span>Private dock + slip</span>
-      <span class="hero__proof">★ {credentials[0]}</span>
+      <span class="hero__proof">★ {ratings.airbnb.score} on Airbnb · {ratings.vrbo.score}/{ratings.vrbo.outOf} on Vrbo</span>
     </div>
   </div>
 </section>
