@@ -57,6 +57,15 @@ export const site = {
     facebook: '',
   },
 
+  /**
+   * Inquiry form delivery (Web3Forms, free). Get a key at web3forms.com: enter the email
+   * that should receive inquiries, and they email you the key. Paste it here.
+   * The key is safe to be public; it only lets the form send to your inbox.
+   */
+  forms: {
+    web3formsKey: '', // TODO
+  },
+
   booking: {
     /**
      * Paste the embed code from your booking system (OwnerRez, Hospitable, Lodgify…) here.

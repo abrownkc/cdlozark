@@ -2,6 +2,7 @@
 import { site } from '../data/site';
 import Calendar from './Calendar.astro';
 const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
+const formKey = site.forms.web3formsKey;
 ---
 <section class="book" id="book">
   <div class="book__side">
@@ -19,12 +20,15 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
     {embedHtml ? (
       <div set:html={embedHtml} />
     ) : (
-      <form name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
-        <input type="hidden" name="form-name" value="inquiry" />
+      <form name="inquiry" method="POST" action="https://api.web3forms.com/submit" data-key={formKey ? 'yes' : ''}>
+        <input type="hidden" name="access_key" value={formKey} />
+        <input type="hidden" name="subject" value={`New inquiry: ${site.name}`} />
+        <input type="hidden" name="from_name" value={`${site.name} website`} />
+        <input type="hidden" name="redirect" value="" data-redirect />
         <input type="hidden" name="utm_source" />
         <input type="hidden" name="utm_campaign" />
         <input type="hidden" name="landing_page" />
-        <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+        <p class="hp"><label>Leave this unchecked <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label></p>
 
         <fieldset class="dates">
           <legend>When are you coming?</legend>
@@ -75,6 +79,7 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
         </div>
         <label>Phone <span>(optional, we text faster than we email)</span><input type="tel" name="phone" autocomplete="tel" /></label>
         <label>Anything else? <span>Boat size, dog breeds, early check-in…</span><textarea name="message" rows="3"></textarea></label>
+        <p class="form__err" data-send-err hidden>That didn’t go through. Try again, or email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
         <button class="btn" type="submit" data-track="submit_inquiry">Send my dates <span class="arrow">→</span></button>
       </form>
     )}
@@ -116,6 +121,28 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
   form?.addEventListener('submit', (e) => {
     if (!checkParty()) { e.preventDefault(); partyErr?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   });
+
+  // Send to Web3Forms in the background, then go to /thanks (runs only if the checks above passed).
+  const sendErr = document.querySelector<HTMLElement>('[data-send-err]');
+  const redirect = form?.querySelector<HTMLInputElement>('[data-redirect]');
+  if (redirect) redirect.value = `${location.origin}/thanks`; // used if the page falls back to a normal post
+  form?.addEventListener('submit', async (e) => {
+    if (e.defaultPrevented) return;
+    e.preventDefault();
+    if (sendErr) sendErr.hidden = true;
+    if (!form.dataset.key) { console.warn('Inquiry form: add site.forms.web3formsKey'); if (sendErr) sendErr.hidden = false; return; }
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error(data.message || `HTTP ${res.status}`);
+      location.href = '/thanks';
+    } catch {
+      if (sendErr) sendErr.hidden = false;
+      if (btn) btn.disabled = false;
+    }
+  });
 </script>
 
 <style>
@@ -137,6 +164,7 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
   .party { border: 0; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
   .party legend { font-weight: 700; padding: 0; margin-bottom: 0.9rem; }
   .party legend span { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
+  .form__err { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
   .party__err { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
   select:invalid { color: var(--muted); }
   label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }

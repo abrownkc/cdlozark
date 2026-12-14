@@ -34,9 +34,10 @@ npm run build    # production build into dist/
 2. **Reviews auto-feed:** see "Reviews" below. Paste the widget code into `reviewsEmbedHtml`.
 3. **Fill the `TODO`s** in `src/data/site.ts` and `src/pages/house-rules.astro` (email, check-in times, pet policy, amenities).
 4. **Analytics:** create a GA4 property and a Meta Pixel, put the IDs in `analytics` in `site.ts`.
-5. **Hosting (Netlify, free tier):** push this folder to GitHub, then in Netlify use "Add new site → Import from GitHub". Build command `npm run build`, publish directory `dist`. The inquiry form works automatically on Netlify (Forms → enable email notifications).
-6. **Domain:** in Netlify, add `www.cdlozark.com` as a custom domain and follow its DNS instructions at your domain registrar (or transfer the domain out of Wix). Cancel the Wix plan only after the new site is live.
-7. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap-index.xml` (optional: add `@astrojs/sitemap`).
+5. **Hosting (Cloudflare Pages, free):** connect the GitHub repo in Cloudflare → Workers & Pages → Create → Pages → Connect to Git. Framework preset **Astro**, build command `npm run build`, output directory `dist`. The `functions/` folder (live calendar) deploys automatically. Node 22 is set by `.node-version`.
+6. **Inquiry form:** get a free key at web3forms.com (enter the email that should receive inquiries) and paste it into `forms.web3formsKey` in `site.ts`. Until then the form shows an error with your email address instead of sending.
+7. **Domain:** in Cloudflare Pages → Custom domains, add `www.cdlozark.com` and follow its DNS steps (or transfer the domain out of Wix). Cancel the Wix plan only after the new site is live.
+8. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap-index.xml` (optional: add `@astrojs/sitemap`).
 
 ## Reviews (Airbnb, VRBO, Google)
 
@@ -62,17 +63,17 @@ Set `typePairing` in `src/data/site.ts`:
 
 ## Availability calendar
 
-The booking form shows a live calendar. Booked nights come from your Airbnb and Vrbo calendars through a small Netlify function (`netlify/functions/availability.mjs`, served at `/api/availability`). It refreshes about every 15 minutes.
+The booking form shows a live calendar. Booked nights come from your Airbnb and Vrbo calendars through a small Cloudflare Pages Function (`functions/api/availability.js`, served at `/api/availability`). It refreshes about every 15 minutes.
 
 **One-time setup:**
 1. **Airbnb:** in the listing's calendar settings, find **Sync calendars → Export calendar** and copy the link (ends in `.ics`).
 2. **Vrbo:** in the property's calendar, find **Import/Export → Export calendar** and copy the link.
-3. In **Netlify → Site configuration → Environment variables**, add:
+3. In **Cloudflare → Workers & Pages → (your project) → Settings → Variables and Secrets**, add these for **Production**, type **Secret**:
    - `ICAL_AIRBNB` = the Airbnb link
    - `ICAL_VRBO` = the Vrbo link
-4. In **Netlify → Deploys**, click **Trigger deploy**.
+4. In **Deployments**, open the latest deployment's **⋯** menu and click **Retry deployment** so it picks them up.
 
-These links are private (anyone with them can see your booked dates), which is why they go in Netlify's settings and not in the code.
+These links are private (anyone with them can see your booked dates), which is why they go in Cloudflare's settings and not in the code.
 
 Minimum stay is `booking.minNights` in `src/data/site.ts`. If the feeds ever fail to load, the calendar still works and shows "we'll confirm."
 
