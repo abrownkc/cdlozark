@@ -34,7 +34,7 @@ npm run build    # production build into dist/
 2. **Reviews auto-feed:** see "Reviews" below. Paste the widget code into `reviewsEmbedHtml`.
 3. **Fill the `TODO`s** in `src/data/site.ts` and `src/pages/house-rules.astro` (email, check-in times, pet policy, amenities).
 4. **Analytics:** create a GA4 property and a Meta Pixel, put the IDs in `analytics` in `site.ts`.
-5. **Hosting (Cloudflare Pages, free):** connect the GitHub repo in Cloudflare → Workers & Pages → Create → Pages → Connect to Git. Framework preset **Astro**, build command `npm run build`, output directory `dist`. The `functions/` folder (live calendar) deploys automatically. Node 22 is set by `.node-version`.
+5. **Hosting (Cloudflare Workers, free):** the Worker `cdlozark` is connected to this GitHub repo and rebuilds on every commit. Build command `npm run build`, deploy command `npx wrangler deploy` (Cloudflare's defaults). Settings live in `wrangler.jsonc`; its `name` must match the Worker's name in Cloudflare. `worker/index.js` serves the live calendar at `/api/availability`; everything else is the static site in `dist/`. Node 22 is set by `.node-version`. (`functions/` is only used if you ever move to a Cloudflare *Pages* project instead.)
 6. **Inquiry form:** get a free key at web3forms.com (enter the email that should receive inquiries) and paste it into `forms.web3formsKey` in `site.ts`. Until then the form shows an error with your email address instead of sending.
 7. **Domain:** in Cloudflare Pages → Custom domains, add `www.cdlozark.com` and follow its DNS steps (or transfer the domain out of Wix). Cancel the Wix plan only after the new site is live.
 8. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap-index.xml` (optional: add `@astrojs/sitemap`).
@@ -63,15 +63,15 @@ Set `typePairing` in `src/data/site.ts`:
 
 ## Availability calendar
 
-The booking form shows a live calendar. Booked nights come from your Airbnb and Vrbo calendars through a small Cloudflare Pages Function (`functions/api/availability.js`, served at `/api/availability`). It refreshes about every 15 minutes.
+The booking form shows a live calendar. Booked nights come from your Airbnb and Vrbo calendars through the Cloudflare Worker (`worker/index.js` + `src/lib/ical.mjs`, served at `/api/availability`). It refreshes about every 15 minutes.
 
 **One-time setup:**
 1. **Airbnb:** in the listing's calendar settings, find **Sync calendars → Export calendar** and copy the link (ends in `.ics`).
 2. **Vrbo:** in the property's calendar, find **Import/Export → Export calendar** and copy the link.
-3. In **Cloudflare → Workers & Pages → (your project) → Settings → Variables and Secrets**, add these for **Production**, type **Secret**:
+3. In **Cloudflare → Workers & Pages → cdlozark → Settings → Variables and Secrets**, click **Add**, choose type **Secret**, and add:
    - `ICAL_AIRBNB` = the Airbnb link
    - `ICAL_VRBO` = the Vrbo link
-4. In **Deployments**, open the latest deployment's **⋯** menu and click **Retry deployment** so it picks them up.
+4. Click **Deploy** to save. They take effect right away (no rebuild needed).
 
 These links are private (anyone with them can see your booked dates), which is why they go in Cloudflare's settings and not in the code.
 

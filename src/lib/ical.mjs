@@ -58,3 +58,24 @@ export async function buildAvailability(env) {
   const blocked = mergeRanges(ok.flatMap((r) => r.value)).filter((r) => r[1] > today);
   return { status: 200, body: { blocked, partial: ok.length < results.length, updated: new Date().toISOString() } };
 }
+
+const CACHE_SECONDS = 900; // fetch the feeds at most every 15 minutes
+
+/** Full /api/availability response with edge caching. Used by both the Worker and the Pages Function. */
+export async function availabilityResponse(request, env, waitUntil) {
+  const cache = caches.default;
+  const key = new Request(new URL('/api/availability', request.url).toString());
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const { status, body } = await buildAvailability(env);
+  const res = new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': status === 200 ? `public, max-age=300, s-maxage=${CACHE_SECONDS}` : 'no-store',
+    },
+  });
+  if (status === 200) waitUntil(cache.put(key, res.clone()));
+  return res;
+}

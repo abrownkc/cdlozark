@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | Casa Del Lago" description="That page doesn’t exist." noindex headerOverlay={false}>
+  <section class="nf wrap">
+    <h1 class="display">Wrong turn.</h1>
+    <p>That page doesn’t exist. The dock does.</p>
+    <a class="btn" href="/">Back to the house</a>
+  </section>
+</Base>
+
+<style>
+  .nf { padding: clamp(6rem, 14vw, 10rem) var(--gutter) clamp(4rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); margin-bottom: 1rem; }
+  p { margin: 0 0 2rem; font-size: 1.15rem; }
+</style>

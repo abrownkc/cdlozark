@@ -1,0 +1,16 @@
+// Cloudflare Workers settings. "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cdlozark",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Keep variables you set in the dashboard when the site redeploys.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
