@@ -31,12 +31,33 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
           <Calendar />
           <p class="dates__err" data-date-err hidden>Pick your arrival and check-out days on the calendar first.</p>
         </fieldset>
-        <div class="row row--2">
-          <label>How many
-            <select name="guests" required>
-              {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i + 1} selected={i + 1 === 6}>{i + 1} {i === 0 ? 'guest' : 'guests'}</option>)}
-            </select>
-          </label>
+        <fieldset class="party" data-party-max={site.stats.maxGuests}>
+          <legend>Who’s coming? <span>Up to {site.stats.maxGuests} people</span></legend>
+          <div class="row row--3">
+            <label>Adults (21+)
+              <select name="adults" required data-party>
+                {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i + 1} selected={i + 1 === 4}>{i + 1}</option>)}
+              </select>
+            </label>
+            <label>Youngsters (under 21)
+              <select name="youngsters" data-party>
+                {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i}>{i}</option>)}
+              </select>
+            </label>
+            <label>Dogs
+              <select name="dogs" required>
+                <option value="" disabled selected>Choose…</option>
+                <option value="0">No dogs</option>
+                <option value="1">1 dog</option>
+                <option value="2">2 dogs</option>
+                <option value="3">3 dogs</option>
+                <option value="4+">4+ dogs</option>
+              </select>
+            </label>
+          </div>
+          <input type="hidden" name="total_people" value="4" data-party-total />
+          <p class="party__err" data-party-err hidden>That’s more than {site.stats.maxGuests} people. The house sleeps {site.stats.sleepsInBeds} in beds and {site.stats.maxGuests} max with air mattresses.</p>
+        </fieldset>
         <label>What’s the occasion?
           <select name="trip_type">
             <option>Family trip</option>
@@ -48,13 +69,12 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
             <option>Just because</option>
           </select>
         </label>
-        </div>
         <div class="row row--2">
           <label>Name<input name="name" autocomplete="name" required /></label>
           <label>Email<input type="email" name="email" autocomplete="email" required /></label>
         </div>
         <label>Phone <span>(optional, we text faster than we email)</span><input type="tel" name="phone" autocomplete="tel" /></label>
-        <label>Anything else? <span>Boat size, dog, early check-in…</span><textarea name="message" rows="3"></textarea></label>
+        <label>Anything else? <span>Boat size, dog breeds, early check-in…</span><textarea name="message" rows="3"></textarea></label>
         <button class="btn" type="submit" data-track="submit_inquiry">Send my dates <span class="arrow">→</span></button>
       </form>
     )}
@@ -79,6 +99,23 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
     }
   });
   form?.addEventListener('cal:change', () => { if (err) err.hidden = true; });
+
+  // Party size: keep a total for the inquiry email, and stop anything over the house max.
+  const partyErr = document.querySelector<HTMLElement>('[data-party-err]');
+  const totalEl = document.querySelector<HTMLInputElement>('[data-party-total]');
+  const partySelects = [...document.querySelectorAll<HTMLSelectElement>('[data-party]')];
+  const max = Number(document.querySelector('[data-party-max]')?.getAttribute('data-party-max') || 12);
+  const party = () => partySelects.reduce((n, el) => n + Number(el.value || 0), 0);
+  const checkParty = () => {
+    const n = party();
+    if (totalEl) totalEl.value = String(n);
+    if (partyErr) partyErr.hidden = n <= max;
+    return n <= max;
+  };
+  partySelects.forEach((el) => el.addEventListener('change', checkParty));
+  form?.addEventListener('submit', (e) => {
+    if (!checkParty()) { e.preventDefault(); partyErr?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
 </script>
 
 <style>
@@ -96,6 +133,12 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
   form { display: grid; gap: 1.5rem; max-width: 720px; }
   .row { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 1.5rem; }
   .row--2 { grid-template-columns: 1fr 1fr; }
+  .row--3 { grid-template-columns: 1fr 1fr 1fr; }
+  .party { border: 0; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
+  .party legend { font-weight: 700; padding: 0; margin-bottom: 0.9rem; }
+  .party legend span { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
+  .party__err { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
+  select:invalid { color: var(--muted); }
   label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
   label span { font-weight: 400; color: var(--muted); }
   input, select, textarea {
@@ -112,5 +155,5 @@ const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
   button { justify-self: start; margin-top: 0.5rem; background: var(--navy); }
   button:hover { background: var(--navy-deep); }
   @media (max-width: 900px) { .book { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .row, .row--2 { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .row, .row--2, .row--3 { grid-template-columns: 1fr; } }
 </style>

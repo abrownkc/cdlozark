@@ -8,12 +8,15 @@ const reviews: Review[] = tag
   ? [...allReviews.filter((r) => r.tags?.includes(tag)), ...allReviews.filter((r) => !r.tags?.includes(tag))]
   : allReviews;
 const [lead, ...rest] = reviews;
-const shown = rest.slice(0, 3);
-const more = rest.slice(3, 12);
-const total = ratings.airbnb.count + ratings.vrbo.count;
+// Everything after the lead scrolls past in two rows (alternating so each row mixes platforms).
+const rows = [rest.filter((_, i) => i % 2 === 0), rest.filter((_, i) => i % 2 === 1)];
+const platformOf = (r: Review) =>
+  r.source === 'Airbnb' ? 'airbnb' : r.source === 'VRBO' ? 'vrbo' : r.source === 'Google' ? 'google' : null;
+const total = ratings.airbnb.count + ratings.vrbo.count + ratings.google.count;
 const boards = [
   { key: 'airbnb' as const, name: 'Airbnb', ...ratings.airbnb, stars: true },
   { key: 'vrbo' as const, name: 'Vrbo', ...ratings.vrbo, stars: false },
+  { key: 'google' as const, name: 'Google', ...ratings.google, stars: true },
 ];
 ---
 {(reviewsEmbedHtml || lead) && (
@@ -37,39 +40,37 @@ const boards = [
           </a>
         ))}
       </div>
-      {reviewsEmbedHtml ? (
-        <div set:html={reviewsEmbedHtml} />
-      ) : (
-        <>
-          <figure class="reviews__lead">
-            <blockquote class="display">“{lead.pull ?? lead.quote}”</blockquote>
-            {lead.pull && <p class="reviews__lead-rest">{lead.quote.replace(lead.pull, '').trim()}</p>}
-            <figcaption>{lead.name}, {lead.source}{lead.date && `, ${lead.date}`}</figcaption>
-          </figure>
-          <div class="reviews__rest">
-            {shown.map((r) => (
-              <figure>
-                <blockquote>“{r.quote}”</blockquote>
-                <figcaption>{r.name} · {r.source}{r.date && ` · ${r.date}`}</figcaption>
-              </figure>
-            ))}
-          </div>
-          {more.length > 0 && (
-            <details class="reviews__more">
-              <summary>Read more reviews</summary>
-              <div class="reviews__rest">
-                {more.map((r) => (
-                  <figure>
-                    <blockquote>“{r.quote}”</blockquote>
-                    <figcaption>{r.name} · {r.source}{r.date && ` · ${r.date}`}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </details>
-          )}
-        </>
+      {reviewsEmbedHtml && <div set:html={reviewsEmbedHtml} />}
+      {!reviewsEmbedHtml && (
+        <figure class="reviews__lead">
+          <blockquote class="display">“{lead.pull ?? lead.quote}”</blockquote>
+          {lead.pull && <p class="reviews__lead-rest">{lead.quote.replace(lead.pull, '').trim()}</p>}
+          <figcaption>{platformOf(lead) && <PlatformLogo platform={platformOf(lead)!} small />}<span>{lead.name}{lead.date && `, ${lead.date}`}</span></figcaption>
+        </figure>
       )}
     </div>
+    {!reviewsEmbedHtml && (
+      <div class="marquee" aria-label="Guest reviews">
+        {rows.map((row, i) => (
+          <div class={`marquee__row ${i % 2 ? 'marquee__row--rev' : ''}`} style={`--dur:${row.length * 7}s`}>
+            {[0, 1].map((copy) => (
+              <ul class="marquee__track" aria-hidden={copy ? 'true' : undefined}>
+                {row.map((r) => (
+                  <li class="rcard">
+                    <div class="rcard__top">
+                      {platformOf(r) ? <PlatformLogo platform={platformOf(r)!} small /> : <span>{r.source}</span>}
+                      <span class="rcard__stars" aria-label="5 stars">★★★★★</span>
+                    </div>
+                    <blockquote>“{r.quote}”</blockquote>
+                    <p class="rcard__who">{r.name}{r.date && ` · ${r.date}`}</p>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        ))}
+      </div>
+    )}
   </section>
 )}
 
@@ -77,41 +78,49 @@ const boards = [
   .reviews { padding: clamp(3.5rem, 7vw, 6rem) 0; }
   .reviews__title { font-size: clamp(1.7rem, 2.8vw, 2.4rem); margin: 0 0 1.5rem; }
   .reviews__title .accent { color: var(--signal); font-size: 1.15em; font-weight: 400; white-space: nowrap; }
-  .board { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--navy); border-bottom: 1px solid var(--rule); margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--navy); border-bottom: 1px solid var(--rule); margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .board__card {
-    display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'logo score' 'badge score' 'blurb blurb' 'more more';
-    align-items: center; gap: 0.25rem 1.5rem; padding: 1.5rem clamp(0rem, 2vw, 2rem) 1.5rem 0;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1.5rem clamp(0rem, 2vw, 2rem) 1.5rem 0;
     text-decoration: none; color: inherit; transition: background 0.2s;
   }
   .board__card + .board__card { border-left: 1px solid var(--rule); padding-left: clamp(1.25rem, 3vw, 2.5rem); }
-  .board__card :global(.plogo) { grid-area: logo; }
-  .board__score { grid-area: score; display: flex; align-items: center; gap: 0.6rem; }
-  .board__num { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(3rem, 5.5vw, 4.5rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--navy); }
+  .board__card :global(.plogo) { margin-bottom: 0.6rem; }
+  .board__score { display: flex; align-items: center; gap: 0.6rem; }
+  .board__num { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2.8rem, 4.5vw, 4rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--navy); }
   .board__of { display: grid; font-size: 0.85rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
   .board__stars { color: var(--signal); letter-spacing: 0.05em; font-size: 1rem; }
-  .board__badge { grid-area: badge; margin: 0; white-space: nowrap; font-weight: 800; font-size: 1.15rem; }
-  .board__blurb { grid-area: blurb; margin: 0.5rem 0 0; color: var(--muted); font-size: 0.95rem; }
-  .board__more { grid-area: more; margin-top: 0.75rem; font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--signal); }
+  .board__badge { margin: 0; white-space: nowrap; font-weight: 800; font-size: 1.15rem; }
+  .board__blurb { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .board__more { margin-top: auto; padding-top: 0.75rem; font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--signal); }
   .board__card:hover .board__more { color: var(--signal); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  @media (max-width: 720px) {
+  @media (max-width: 860px) {
     .board { grid-template-columns: 1fr; }
     .board__card + .board__card { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
     .board__num { font-size: 2.6rem; }
     .board__stars { font-size: 0.8rem; }
-    .board__card { gap: 0.25rem 1rem; }
   }
-  .reviews__lead { margin: 0 0 clamp(2rem, 4vw, 3rem); max-width: 52rem; }
+  .reviews__lead { margin: clamp(2rem, 4vw, 3rem) 0; max-width: 52rem; }
   .reviews__lead blockquote {
     margin: 0; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; text-transform: none;
   }
   .reviews__lead-rest { font-size: 1.1rem; max-width: 44rem; margin: 1rem 0 0; }
-  .reviews__lead figcaption { margin-top: 1rem; font-weight: 600; color: var(--signal); }
-  .reviews__rest { columns: 3 280px; column-gap: clamp(2rem, 4vw, 3.5rem); }
-  .reviews__more summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-bottom: 1.5rem; list-style: none; }
-  .reviews__more summary::-webkit-details-marker { display: none; }
-  .reviews__more[open] summary { display: none; }
-  .reviews__rest figure { break-inside: avoid; margin: 0 0 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
-  .reviews__rest blockquote { margin: 0 0 0.6rem; font-size: 1rem; }
-  .reviews__rest figcaption { font-size: 0.85rem; color: var(--muted); }
+  .reviews__lead figcaption { margin-top: 1rem; font-weight: 600; color: var(--signal); display: flex; align-items: center; gap: 0.75rem; }
+  .marquee { display: grid; gap: 1.25rem; overflow: hidden; padding: 0.5rem 0;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .marquee__row { display: flex; width: max-content; animation: marquee var(--dur) linear infinite; }
+  .marquee__row--rev { animation-direction: reverse; }
+  .marquee:hover .marquee__row, .marquee:focus-within .marquee__row { animation-play-state: paused; }
+  .marquee__track { display: flex; gap: 1.25rem; padding: 0 0.625rem; margin: 0; list-style: none; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .rcard { width: min(340px, 80vw); flex: none; background: var(--white, #fff); border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 1.1rem 1.25rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .rcard__top { display: flex; justify-content: space-between; align-items: center; }
+  .rcard__stars { color: var(--signal); font-size: 0.8rem; letter-spacing: 0.05em; }
+  .rcard blockquote { margin: 0; font-size: 0.97rem; line-height: 1.5; }
+  .rcard__who { margin: auto 0 0; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { overflow-x: auto; mask-image: none; }
+    .marquee__row { animation: none; }
+    .marquee__track[aria-hidden] { display: none; }
+  }
 </style>
