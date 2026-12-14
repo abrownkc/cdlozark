@@ -1,25 +1,27 @@
 ---
 import { site } from '../data/site';
 ---
-<div class="sticky" aria-hidden="false">
-  <div>
-    <strong>{site.name}</strong>
-    <span>Sleeps {site.stats.sleepsInBeds}–{site.stats.maxGuests} · Private dock</span>
-  </div>
-  <a href="#book" class="btn btn--primary" data-track="click_book_sticky">Check dates</a>
+<div class="sticky" data-sticky>
+  <span>Sleeps {site.stats.sleepsInBeds}–{site.stats.maxGuests} · private dock</span>
+  <a href="#book" class="btn" data-track="click_book_sticky">Check dates</a>
 </div>
+
+<script>
+  // Only show once the hero (which has its own button) is scrolled past.
+  const bar = document.querySelector<HTMLElement>('[data-sticky]');
+  const onScroll = () => bar?.classList.toggle('is-on', scrollY > innerHeight * 0.75);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
 
 <style>
   .sticky {
-    display: none;
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    background: var(--white); border-top: 1px solid var(--line);
-    box-shadow: 0 -8px 24px rgba(11, 31, 58, 0.12);
-    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-    align-items: center; justify-content: space-between; gap: 1rem;
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: var(--navy); color: var(--white);
+    padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+    align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.85rem;
   }
-  .sticky div { display: flex; flex-direction: column; line-height: 1.25; }
-  .sticky span { font-size: 0.8rem; color: var(--muted); }
-  .sticky .btn { padding: 0.75rem 1.3rem; }
+  .sticky .btn { padding: 0.8rem 1.1rem; }
+  .sticky { transform: translateY(110%); transition: transform 0.25s ease; }
+  .sticky.is-on { transform: none; }
   @media (max-width: 760px) { .sticky { display: flex; } }
 </style>

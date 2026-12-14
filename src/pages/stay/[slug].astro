@@ -1,16 +1,15 @@
 ---
 /**
- * Ad landing pages: one page per audience, generated from `landingPages` in src/data/site.ts.
- * They're focused (no main nav distractions beyond the header) and push visitors to book.
+ * Ad landing pages, one per audience, generated from `landingPages` in src/data/site.ts.
  */
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Dock from '../../components/Dock.astro';
+import Nearby from '../../components/Nearby.astro';
 import Gallery from '../../components/Gallery.astro';
 import Reviews from '../../components/Reviews.astro';
 import Booking from '../../components/Booking.astro';
 import Faq from '../../components/Faq.astro';
-import Icon from '../../components/Icon.astro';
 import { landingPages, photos } from '../../data/site';
 
 export function getStaticPaths() {
@@ -19,44 +18,40 @@ export function getStaticPaths() {
 
 const { page } = Astro.props;
 const heroImage = photos[page.heroImage];
+const reviewTag = page.slug === 'family-lake-vacation' ? 'family' : page.slug === 'off-season-escape' ? 'offseason' : 'group';
 ---
 <Base title={page.title} description={page.metaDescription} noindex={page.noindex} ogImage={heroImage}>
-  <Hero image={heroImage} alt={page.title} eyebrow={page.eyebrow} headline={page.headline} subhead={page.subhead} />
+  <Hero image={heroImage} alt={page.title} kicker={`${page.audience} · Lake of the Ozarks`} headline={page.headline} subhead={page.subhead} />
 
-  <section class="section perks-section">
-    <div class="container">
-      <div class="section-head center">
-        <span class="eyebrow">Made for {page.audience.toLowerCase()}</span>
-        <h2>Why it works for your trip</h2>
-      </div>
-      <ul class="perks">
-        {page.perks.map((p) => (
-          <li><span><Icon name="check" size={20} /></span>{p}</li>
+  <section class="points">
+    <div class="wrap points__grid">
+      <p class="points__intro display">Why it works for {page.audience.toLowerCase()} trips</p>
+      <ol>
+        {page.points.map((p, i) => (
+          <li><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>
         ))}
-      </ul>
-      <div class="center-cta">
-        <a href="#book" class="btn btn--primary" data-track="click_book_landing">See open dates</a>
-      </div>
+      </ol>
     </div>
   </section>
 
+  <Reviews tag={reviewTag} />
   <Dock />
+  <Nearby />
   <Gallery />
-  <Reviews />
   <Booking />
   <Faq />
 </Base>
 
 <style>
-  .perks { list-style: none; padding: 0; margin: 0 auto; max-width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .perks li {
-    display: flex; gap: 0.9rem; align-items: center; font-weight: 600;
-    background: var(--sand); border-radius: var(--radius); padding: 1.2rem 1.4rem;
+  .points { padding: clamp(4rem, 9vw, 7rem) 0; }
+  .points__grid { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .points__intro { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.05; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li {
+    display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline;
+    padding: 1.4rem 0; border-top: 1px solid var(--rule);
+    font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 500;
   }
-  .perks span {
-    flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
-    background: var(--sunset); color: var(--white);
-  }
-  .center-cta { text-align: center; margin-top: 2.5rem; }
-  @media (max-width: 640px) { .perks { grid-template-columns: 1fr; } }
+  li span { color: var(--signal); font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 800px) { .points__grid { grid-template-columns: 1fr; } }
 </style>

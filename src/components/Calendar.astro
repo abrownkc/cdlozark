@@ -1,0 +1,215 @@
+---
+/**
+ * Availability calendar + date-range picker.
+ * Booked nights come from /api/availability (Airbnb + Vrbo iCal feeds).
+ * Writes the chosen dates into hidden check_in / check_out inputs for the form.
+ */
+import { site } from '../data/site';
+const { availabilityUrl, minNights } = site.booking;
+---
+<div class="cal" data-cal data-url={availabilityUrl} data-min={minNights}>
+  <input type="hidden" name="check_in" />
+  <input type="hidden" name="check_out" />
+
+  <div class="cal__top">
+    <p class="cal__status" aria-live="polite">Loading the calendar…</p>
+    <div class="cal__nav">
+      <button type="button" data-prev aria-label="Previous month">←</button>
+      <button type="button" data-next aria-label="Next month">→</button>
+    </div>
+  </div>
+
+  <div class="cal__months" data-months></div>
+
+  <div class="cal__foot">
+    <ul class="cal__legend" aria-hidden="true">
+      <li><span class="sw sw--free"></span>Open</li>
+      <li><span class="sw sw--booked"></span>Booked</li>
+      <li><span class="sw sw--sel"></span>Your stay</li>
+    </ul>
+    <button type="button" class="cal__clear" data-clear hidden>Clear dates</button>
+  </div>
+</div>
+
+<script>
+  type Range = [string, string];
+  const DAY = 86400000;
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const fromIso = (s: string) => new Date(s + 'T00:00:00Z');
+  const addDays = (s: string, n: number) => iso(new Date(fromIso(s).getTime() + n * DAY));
+  const nightsBetween = (a: string, b: string) => Math.round((fromIso(b).getTime() - fromIso(a).getTime()) / DAY);
+  const fmt = (s: string, opts: Intl.DateTimeFormatOptions) => fromIso(s).toLocaleDateString('en-US', { timeZone: 'UTC', ...opts });
+
+  document.querySelectorAll<HTMLElement>('[data-cal]').forEach((root) => {
+    const monthsEl = root.querySelector<HTMLElement>('[data-months]')!;
+    const status = root.querySelector<HTMLElement>('.cal__status')!;
+    const inIn = root.querySelector<HTMLInputElement>('[name=check_in]')!;
+    const inOut = root.querySelector<HTMLInputElement>('[name=check_out]')!;
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const minNights = Number(root.dataset.min || 1);
+
+    const now = new Date();
+    const today = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+    const firstMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+    const MAX_MONTHS = 18;
+    let offset = 0;
+    let booked = new Set<string>();
+    let checkIn: string | null = null;
+    let checkOut: string | null = null;
+    let hover: string | null = null;
+    let loadedOk = false;
+
+    const visibleMonths = () => (matchMedia('(max-width: 720px)').matches ? 1 : 2);
+
+    // The first booked night after check-in; check-out can be on it, but not past it.
+    const limitAfter = (start: string) => {
+      for (let d = addDays(start, 1), i = 0; i < 400; d = addDays(d, 1), i++) if (booked.has(d)) return d;
+      return null;
+    };
+
+    function setStatus(msg?: string) {
+      if (msg) { status.textContent = msg; return; }
+      if (checkIn && checkOut) {
+        const n = nightsBetween(checkIn, checkOut);
+        status.innerHTML = `<strong>${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })} → ${fmt(checkOut, { weekday: 'short', month: 'short', day: 'numeric' })}</strong> · ${n} night${n > 1 ? 's' : ''}`;
+      } else if (checkIn) {
+        status.textContent = `Arriving ${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })}. Now pick your check-out day.`;
+      } else {
+        status.textContent = loadedOk ? 'Pick your arrival day.' : 'Live availability didn’t load. Pick your dates and we’ll confirm.';
+      }
+    }
+
+    function render() {
+      const n = visibleMonths();
+      const limit = checkIn && !checkOut ? limitAfter(checkIn) : null;
+      const rangeEnd = checkOut || (checkIn && hover && hover > checkIn ? hover : null);
+      monthsEl.innerHTML = '';
+      for (let m = 0; m < n; m++) {
+        const first = new Date(Date.UTC(firstMonth.getUTCFullYear(), firstMonth.getUTCMonth() + offset + m, 1));
+        const wrap = document.createElement('div');
+        wrap.className = 'cal__month';
+        const title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        let html = `<p class="cal__title">${title}</p><div class="cal__grid" role="grid" aria-label="${title}">`;
+        html += ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<span class="cal__dow">${d}</span>`).join('');
+        for (let i = 0; i < first.getUTCDay(); i++) html += '<span></span>';
+        const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+        for (let day = 1; day <= days; day++) {
+          const d = iso(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), day)));
+          const isBooked = booked.has(d);
+          const past = d < today;
+          const choosingOut = !!checkIn && !checkOut;
+          // When picking check-out: allow up to (and including) the first booked night.
+          const validOut = choosingOut && d > checkIn! && (!limit || d <= limit) && nightsBetween(checkIn!, d) >= minNights;
+          const tooShort = choosingOut && d > checkIn! && nightsBetween(checkIn!, d) < minNights;
+          const beyond = choosingOut && limit && d > limit;
+          const disabled = past || tooShort || (isBooked && !validOut);
+          const cls = ['cal__day'];
+          if (isBooked) cls.push('is-booked');
+          if (past) cls.push('is-past');
+          if (beyond || tooShort) cls.push('is-muted');
+          if (d === today) cls.push('is-today');
+          if (d === checkIn) cls.push('is-start');
+          if (d === checkOut) cls.push('is-end');
+          if (checkIn && rangeEnd && d > checkIn && d < rangeEnd) cls.push('is-between');
+          if (!checkOut && hover && d === hover && validOut) cls.push('is-hover-end');
+          const label = `${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${isBooked ? ', booked' : ''}`;
+          html += `<button type="button" class="${cls.join(' ')}" data-date="${d}" ${disabled ? 'disabled' : ''} aria-label="${label}" aria-pressed="${d === checkIn || d === checkOut}">${day}</button>`;
+        }
+        html += '</div>';
+        wrap.innerHTML = html;
+        monthsEl.appendChild(wrap);
+      }
+      root.querySelector<HTMLButtonElement>('[data-prev]')!.disabled = offset === 0;
+      root.querySelector<HTMLButtonElement>('[data-next]')!.disabled = offset + n >= MAX_MONTHS;
+      clearBtn.hidden = !checkIn;
+      inIn.value = checkIn ?? '';
+      inOut.value = checkOut ?? '';
+    }
+
+    monthsEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
+      if (!btn || btn.disabled) return;
+      const d = btn.dataset.date!;
+      const lim = checkIn && !checkOut ? limitAfter(checkIn) : null;
+      if (!checkIn || checkOut || d <= checkIn || (lim && d > lim)) {
+        if (booked.has(d)) return;
+        checkIn = d; checkOut = null;
+      } else {
+        checkOut = d;
+      }
+      hover = null;
+      setStatus(); render();
+      root.dispatchEvent(new CustomEvent('cal:change', { bubbles: true, detail: { checkIn, checkOut } }));
+    });
+    monthsEl.addEventListener('mouseover', (e) => {
+      if (!checkIn || checkOut) return;
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
+      const d = btn && !btn.disabled ? btn.dataset.date! : null;
+      if (d !== hover) { hover = d; render(); }
+    });
+    root.querySelector('[data-prev]')!.addEventListener('click', () => { offset = Math.max(0, offset - 1); render(); });
+    root.querySelector('[data-next]')!.addEventListener('click', () => { offset += 1; render(); });
+    clearBtn.addEventListener('click', () => { checkIn = checkOut = null; setStatus(); render(); });
+    addEventListener('resize', () => render());
+
+    render();
+    fetch(root.dataset.url!)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: { blocked: Range[] }) => {
+        const s = new Set<string>();
+        for (const [a, b] of data.blocked) for (let d = a; d < b; d = addDays(d, 1)) s.add(d);
+        booked = s; loadedOk = true;
+      })
+      .catch(() => { loadedOk = false; root.classList.add('is-offline'); })
+      .finally(() => { setStatus(); render(); });
+  });
+</script>
+
+<style>
+  .cal { --cell: clamp(36px, 4.6vw, 48px); }
+  .cal__top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; min-height: 52px; }
+  .cal__status { margin: 0; font-size: 0.95rem; }
+  .cal__status :global(strong) { font-weight: 700; }
+  .cal__nav { display: flex; gap: 0.4rem; flex: none; }
+  .cal__nav button {
+    width: 44px; height: 44px; border: 1.5px solid var(--navy); background: none; color: var(--navy);
+    font-size: 1.1rem; cursor: pointer; border-radius: 2px;
+  }
+  .cal__nav button:hover:not(:disabled) { background: var(--navy); color: var(--white); }
+  .cal__nav button:disabled { opacity: 0.25; cursor: default; }
+  .cal__months { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); }
+  .cal__months :global(.cal__title) {
+    font-family: var(--font-display); font-weight: 750; font-stretch: 112%; font-size: 1.1rem; margin: 0 0 0.75rem;
+  }
+  .cal__months :global(.cal__grid) { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal__months :global(.cal__dow) { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-align: center; padding-bottom: 0.4rem; }
+  .cal__months :global(.cal__day) {
+    height: var(--cell); border: 0; background: none; font: inherit; font-size: 0.95rem; color: var(--ink);
+    cursor: pointer; position: relative; border-radius: 0;
+  }
+  .cal__months :global(.cal__day:hover:not(:disabled)) { outline: 1.5px solid var(--navy); outline-offset: -3px; }
+  .cal__months :global(.cal__day:disabled) { cursor: default; }
+  .cal__months :global(.is-past) { color: rgba(11, 31, 58, 0.25); }
+  .cal__months :global(.is-muted) { color: rgba(11, 31, 58, 0.3); }
+  .cal__months :global(.is-booked) {
+    color: rgba(11, 31, 58, 0.4); text-decoration: line-through;
+    background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.09) 0 2px, transparent 2px 7px);
+  }
+  .cal__months :global(.is-booked:not(:disabled)) { color: var(--ink); text-decoration: none; }
+  .cal__months :global(.is-today)::after {
+    content: ''; position: absolute; left: 50%; bottom: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--signal);
+  }
+  .cal__months :global(.is-between) { background: var(--paper-dark); }
+  .cal__months :global(.is-start), .cal__months :global(.is-end), .cal__months :global(.is-hover-end) {
+    background: var(--navy); color: var(--white); text-decoration: none;
+  }
+  .cal__months :global(.is-hover-end) { background: var(--navy); opacity: 0.75; }
+  .cal__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 1rem; flex-wrap: wrap; }
+  .cal__legend { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .cal__legend li { display: flex; align-items: center; gap: 0.4rem; }
+  .sw { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--rule); }
+  .sw--booked { background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.25) 0 2px, transparent 2px 5px); }
+  .sw--sel { background: var(--navy); border-color: var(--navy); }
+  .cal__clear { background: none; border: 0; font: inherit; font-size: 0.85rem; font-weight: 600; text-decoration: underline; cursor: pointer; color: var(--ink); padding: 0; }
+  @media (max-width: 720px) { .cal__months { grid-template-columns: 1fr; } }
+</style>

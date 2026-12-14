@@ -1,118 +1,116 @@
 ---
 import { site } from '../data/site';
+import Calendar from './Calendar.astro';
 const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
 ---
-<section class="section section--sand" id="book">
-  <div class="container">
-    <div class="section-head center">
-      <span class="eyebrow">Availability & booking</span>
-      <h2>Pick your dates</h2>
-      <p class="lead">
-        {site.directOffer ? `${site.directOffer}. ` : ''}Same house, same host, and a direct line to us for anything you need.
-      </p>
-    </div>
+<section class="book" id="book">
+  <div class="book__side">
+    <h2 class="display loud">Book here. Skip the fees.</h2>
+    <p>Same house as the Airbnb and Vrbo listings, same host, minus the platform service fee. </p>
+    <ol class="book__steps">
+      <li><div><strong>Pick your dates.</strong> Booked nights are crossed out.</div></li>
+      <li><div><strong>We reply with a total.</strong> Usually within a few hours.</div></li>
+      <li><div><strong>Sign & pay online.</strong> Door code shows up before you do.</div></li>
+    </ol>
+    <p class="book__alt">Rather use an app? <a href={airbnbUrl} target="_blank" rel="noopener" data-track="click_airbnb">Airbnb</a> · <a href={vrboUrl} target="_blank" rel="noopener" data-track="click_vrbo">Vrbo</a></p>
+  </div>
 
-    <div class="book">
-      {embedHtml ? (
-        <div class="book__embed" set:html={embedHtml} />
-      ) : (
-        <form class="book__form" name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
-          <input type="hidden" name="form-name" value="inquiry" />
-          <input type="hidden" name="utm_source" />
-          <input type="hidden" name="utm_campaign" />
-          <input type="hidden" name="landing_page" />
-          <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="book__main">
+    {embedHtml ? (
+      <div set:html={embedHtml} />
+    ) : (
+      <form name="inquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="inquiry" />
+        <input type="hidden" name="utm_source" />
+        <input type="hidden" name="utm_campaign" />
+        <input type="hidden" name="landing_page" />
+        <p class="hp"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
 
-          <div class="row">
-            <label>Check-in<input type="date" name="check_in" required /></label>
-            <label>Check-out<input type="date" name="check_out" required /></label>
-          </div>
-          <div class="row">
-            <label>Guests
-              <select name="guests" required>
-                {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i + 1} selected={i + 1 === 6}>{i + 1}</option>)}
-              </select>
-            </label>
-            <label>Trip type
-              <select name="trip_type">
-                <option>Family vacation</option>
-                <option>Friends' getaway</option>
-                <option>Bachelorette / bachelor</option>
-                <option>Birthday / celebration</option>
-                <option>Work / remote stay</option>
-                <option>Other</option>
-              </select>
-            </label>
-          </div>
-          <div class="row">
-            <label>Name<input name="name" autocomplete="name" required /></label>
-            <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-          </div>
-          <label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" /></label>
-          <label>Anything we should know?<textarea name="message" rows="3" placeholder="Bringing a boat? Celebrating something?"></textarea></label>
-          <button class="btn btn--primary" type="submit" data-track="submit_inquiry">Request these dates</button>
-          <p class="fine">We'll reply within a few hours with your total and a secure booking link.</p>
-        </form>
-      )}
-
-      <aside class="book__side">
-        <h3>Prefer a platform?</h3>
-        <p>You can also find us on Airbnb and VRBO. Calendars stay in sync, so dates shown here are the same everywhere.</p>
-        <div class="platforms">
-          <a href={airbnbUrl} class="btn btn--outline" target="_blank" rel="noopener" data-track="click_airbnb">View on Airbnb</a>
-          <a href={vrboUrl} class="btn btn--outline" target="_blank" rel="noopener" data-track="click_vrbo">View on VRBO</a>
+        <fieldset class="dates">
+          <legend>When are you coming?</legend>
+          <Calendar />
+          <p class="dates__err" data-date-err hidden>Pick your arrival and check-out days on the calendar first.</p>
+        </fieldset>
+        <div class="row row--2">
+          <label>How many
+            <select name="guests" required>
+              {Array.from({ length: site.stats.maxGuests }, (_, i) => <option value={i + 1} selected={i + 1 === 6}>{i + 1} {i === 0 ? 'guest' : 'guests'}</option>)}
+            </select>
+          </label>
+        <label>What’s the occasion?
+          <select name="trip_type">
+            <option>Family trip</option>
+            <option>Friends</option>
+            <option>Bachelorette / bachelor</option>
+            <option>Birthday / anniversary</option>
+            <option>Fishing / boating</option>
+            <option>Working from the lake</option>
+            <option>Just because</option>
+          </select>
+        </label>
         </div>
-        <ul class="trust">
-          <li>✓ Secure online payment</li>
-          <li>✓ Rental agreement signed online</li>
-          <li>✓ Local, responsive host</li>
-        </ul>
-      </aside>
-    </div>
+        <div class="row row--2">
+          <label>Name<input name="name" autocomplete="name" required /></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+        </div>
+        <label>Phone <span>(optional, we text faster than we email)</span><input type="tel" name="phone" autocomplete="tel" /></label>
+        <label>Anything else? <span>Boat size, dog, early check-in…</span><textarea name="message" rows="3"></textarea></label>
+        <button class="btn" type="submit" data-track="submit_inquiry">Send my dates <span class="arrow">→</span></button>
+      </form>
+    )}
   </div>
 </section>
 
 <script>
-  // Remember ad-campaign info so we know which ads produce inquiries.
   const params = new URLSearchParams(location.search);
-  ['utm_source', 'utm_campaign'].forEach((k) => {
-    const v = params.get(k);
-    if (v) sessionStorage.setItem(k, v);
-  });
+  ['utm_source', 'utm_campaign'].forEach((k) => { const v = params.get(k); if (v) sessionStorage.setItem(k, v); });
   if (!sessionStorage.getItem('landing_page')) sessionStorage.setItem('landing_page', location.pathname);
-  document.querySelectorAll<HTMLInputElement>('.book__form input[type=hidden]').forEach((el) => {
-    const v = sessionStorage.getItem(el.name);
-    if (v) el.value = v;
+  document.querySelectorAll<HTMLInputElement>('form[name=inquiry] input[type=hidden]').forEach((el) => {
+    const v = sessionStorage.getItem(el.name); if (v) el.value = v;
   });
-  // Keep check-out after check-in.
-  const ci = document.querySelector<HTMLInputElement>('[name=check_in]');
-  const co = document.querySelector<HTMLInputElement>('[name=check_out]');
-  if (ci && co) {
-    ci.min = new Date().toISOString().slice(0, 10);
-    ci.addEventListener('change', () => { co.min = ci.value; if (co.value && co.value <= ci.value) co.value = ''; });
-  }
+  const form = document.querySelector<HTMLFormElement>('form[name=inquiry]');
+  const err = document.querySelector<HTMLElement>('[data-date-err]');
+  form?.addEventListener('submit', (e) => {
+    const ci = form.querySelector<HTMLInputElement>('[name=check_in]')!.value;
+    const co = form.querySelector<HTMLInputElement>('[name=check_out]')!.value;
+    if (!ci || !co) {
+      e.preventDefault();
+      if (err) { err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    }
+  });
+  form?.addEventListener('cal:change', () => { if (err) err.hidden = true; });
 </script>
 
 <style>
-  .book { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.6rem; align-items: start; }
-  .book__form, .book__embed, .book__side {
-    background: var(--white); border-radius: var(--radius-lg); padding: clamp(1.4rem, 3vw, 2.4rem); box-shadow: var(--shadow);
-  }
-  .book__form { display: grid; gap: 1rem; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  label { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.9rem; color: var(--navy-900); }
+  .book { display: grid; grid-template-columns: 5fr 7fr; }
+  .book__side { background: var(--signal); color: var(--white); padding: clamp(4rem, 8vw, 7rem) var(--gutter); }
+  .book__side h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); margin-bottom: 2rem; }
+  .book__side p { max-width: 26rem; font-size: 1.05rem; }
+  .book__steps { list-style: none; counter-reset: s; padding: 0; margin: 2.5rem 0 0; max-width: 26rem; }
+  .book__steps li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; padding: 1rem 0; border-top: 1px solid rgba(255,255,255,.35); }
+  .book__steps li::before { content: counter(s); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 1.1; }
+  .book__steps strong { display: block; }
+  .book__alt { margin-top: 2.5rem; opacity: 0.9; }
+  .book__alt a { font-weight: 600; }
+  .book__main { background: var(--paper); padding: clamp(4rem, 8vw, 7rem) var(--gutter); }
+  form { display: grid; gap: 1.5rem; max-width: 720px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 1.5rem; }
+  .row--2 { grid-template-columns: 1fr 1fr; }
+  label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
+  label span { font-weight: 400; color: var(--muted); }
   input, select, textarea {
-    font: inherit; font-weight: 400; padding: 0.8rem 0.9rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink);
+    font: inherit; font-size: 1.05rem; font-weight: 400; color: var(--ink);
+    background: transparent; border: 0; border-bottom: 1.5px solid var(--navy); border-radius: 0;
+    padding: 0.55rem 0;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--aqua); outline: none; }
+  textarea { resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--signal); }
   .hp { position: absolute; left: -9999px; }
-  .fine { font-size: 0.85rem; color: var(--muted); margin: 0; text-align: center; }
-  .book__side { background: var(--navy-900); color: var(--white); }
-  .book__side p { color: #c6d2e4; }
-  .platforms { display: grid; gap: 0.7rem; margin: 1.4rem 0; }
-  .platforms .btn { border-color: rgba(255, 255, 255, 0.5); color: var(--white); }
-  .platforms .btn:hover { background: var(--white); color: var(--navy-900); }
-  .trust { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; color: var(--aqua); font-weight: 600; }
+  .dates { border: 0; padding: 0; margin: 0 0 0.5rem; min-width: 0; }
+  .dates legend { font-weight: 600; font-size: 0.85rem; padding: 0; margin-bottom: 0.25rem; }
+  .dates__err { color: var(--signal); font-weight: 600; font-size: 0.9rem; margin: 0.75rem 0 0; }
+  button { justify-self: start; margin-top: 0.5rem; background: var(--navy); }
+  button:hover { background: var(--navy-deep); }
   @media (max-width: 900px) { .book { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .row, .row--2 { grid-template-columns: 1fr; } }
 </style>

@@ -11,14 +11,20 @@ interface Props {
   description?: string;
   noindex?: boolean;
   ogImage?: ImageMetadata;
+  headerOverlay?: boolean;
 }
 
-const { title, description = site.description, noindex = false, ogImage = photos.privateDock } = Astro.props;
+const { title, description = site.description, noindex = false, ogImage = photos.privateDock, headerOverlay = true } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Lakefront Rental with Private Dock, Lake of the Ozarks`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const og = await getImage({ src: ogImage, width: 1200, format: 'jpg' });
 const ogUrl = new URL(og.src, site.url).href;
 const { ga4Id, metaPixelId } = site.analytics;
+const fontUrls: Record<string, string> = {
+  boathouse: 'family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Inter+Tight:wght@400;500;600',
+  pennant: 'family=Archivo:wdth,wght@62..125,400..800&family=Yellowtail',
+  editorial: 'family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600',
+};
 
 // Structured data so Google understands this is a vacation rental.
 const jsonLd = {
@@ -49,7 +55,7 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type={site.typePairing}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,10 +76,7 @@ const jsonLd = {
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <link href={`https://fonts.googleapis.com/css2?${fontUrls[site.typePairing]}&display=swap`} rel="stylesheet" />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
@@ -101,7 +104,7 @@ const jsonLd = {
     )}
   </head>
   <body>
-    <Header />
+    <Header overlay={headerOverlay} />
     <main>
       <slot />
     </main>

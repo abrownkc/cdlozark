@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import { home, photos } from '../data/site';
+---
+<section class="day">
+  <Image src={photos.upperDeckView} alt="Lake view from the covered upper deck" widths={[800, 1400, 2000]} sizes="100vw" class="day__img" />
+  <div class="day__shade"></div>
+  <div class="wrap day__inner">
+    <h2 class="display">A pretty good day here</h2>
+    <ol>
+      {home.day.map((d) => (
+        <li>
+          <span class="day__time">{d.time}</span>
+          <h3>{d.title}</h3>
+          <p>{d.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .day { position: relative; isolation: isolate; color: var(--white); min-height: 100vh; display: flex; align-items: flex-end; }
+  .day__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; z-index: -2; }
+  .day__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(6, 20, 42, 0.92) 0%, rgba(6, 20, 42, 0.6) 40%, rgba(6, 20, 42, 0) 75%); }
+  .day__inner { padding-block: clamp(4rem, 8vw, 6rem); }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); margin-bottom: clamp(2rem, 5vw, 3.5rem); max-width: 10ch; }
+  ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+  li { border-top: 2px solid rgba(255, 255, 255, 0.85); padding-top: 1rem; }
+  .day__time {
+    display: block; font-family: var(--font-display); font-weight: 800; font-stretch: var(--display-stretch, 100%);
+    font-size: clamp(2.2rem, 4vw, 3.4rem); line-height: 1; color: #ffd27a; margin-bottom: 0.75rem;
+  }
+  h3 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+  li p { margin: 0; font-size: 0.95rem; color: rgba(255, 255, 255, 0.8); }
+  @media (max-width: 900px) { ol { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) {
+    .day { min-height: 0; flex-direction: column; align-items: stretch; background: var(--navy); }
+    .day__img { position: static; height: 50vh; }
+    .day__shade { display: none; }
+    ol { grid-template-columns: 1fr; }
+  }
+</style>

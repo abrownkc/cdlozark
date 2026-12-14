@@ -52,3 +52,28 @@ If the widget doesn't support a source, paste a few favorite reviews into the `r
 ## Editing without code (optional, later)
 
 If you'd rather edit text in a web form than in `site.ts`, add a Git-based CMS such as Decap CMS or TinaCMS. It edits the same files and commits them, so the site stays fast and free to host.
+
+## Fonts
+
+Set `typePairing` in `src/data/site.ts`:
+- `pennant` (current): wide Archivo headlines + Yellowtail script accents
+- `boathouse`: Fraunces serif + Inter Tight
+- `editorial`: Instrument Serif + Geist
+
+## Availability calendar
+
+The booking form shows a live calendar. Booked nights come from your Airbnb and Vrbo calendars through a small Netlify function (`netlify/functions/availability.mjs`, served at `/api/availability`). It refreshes about every 15 minutes.
+
+**One-time setup:**
+1. **Airbnb:** in the listing's calendar settings, find **Sync calendars → Export calendar** and copy the link (ends in `.ics`).
+2. **Vrbo:** in the property's calendar, find **Import/Export → Export calendar** and copy the link.
+3. In **Netlify → Site configuration → Environment variables**, add:
+   - `ICAL_AIRBNB` = the Airbnb link
+   - `ICAL_VRBO` = the Vrbo link
+4. In **Netlify → Deploys**, click **Trigger deploy**.
+
+These links are private (anyone with them can see your booked dates), which is why they go in Netlify's settings and not in the code.
+
+Minimum stay is `booking.minNights` in `src/data/site.ts`. If the feeds ever fail to load, the calendar still works and shows "we'll confirm."
+
+Once you switch to a booking system (OwnerRez etc.) and paste its embed code into `booking.embedHtml`, its own calendar replaces this one.

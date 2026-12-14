@@ -19,19 +19,19 @@ export const photos = {
   livingRoom,
   privateDock,
 };
+export type PhotoKey = keyof typeof photos;
 
 export const site = {
   name: 'Casa Del Lago',
-  tagline: 'Your lakefront basecamp on the Lake of the Ozarks',
   description:
-    'Lakefront 3-bedroom, 3-bath home with a private dock, swim ladder, sun deck and 12×32 boat slip in Gravois Mills, Lake of the Ozarks. Sleeps 9 in beds (up to 12). Book direct and save.',
+    'Lakefront house in Gravois Mills, Lake of the Ozarks. 3 bedrooms, 3 baths, sleeps 9–12, private dock with a 12×32 slip and swim ladder. Lake Burger is a 60-second walk. Book direct.',
   url: 'https://www.cdlozark.com',
 
   // Shown publicly. Many hosts only reveal the street address after booking, for security.
-  publicLocation: 'Gravois Mills, MO · Lake of the Ozarks',
-  // Used only for search engines (structured data) and the map. Leave street blank to hide it.
+  publicLocation: 'Gravois Mills, Lake of the Ozarks',
+  // Used only for search engines (structured data). Leave street blank to keep it private.
   address: {
-    street: '', // e.g. '29461 Mill Creek Marina Rd' — left blank on purpose; see README
+    street: '', // e.g. '29461 Mill Creek Marina Rd'. Left blank on purpose; see README
     city: 'Gravois Mills',
     region: 'MO',
     postalCode: '65037',
@@ -39,36 +39,33 @@ export const site = {
   },
   mapQuery: 'Gravois Mills, MO 65037',
 
-  stats: {
-    bedrooms: 3,
-    bathrooms: 3,
-    sleepsInBeds: 9,
-    maxGuests: 12,
-  },
+  stats: { bedrooms: 3, bathrooms: 3, sleepsInBeds: 9, maxGuests: 12 },
+  since: 2013,
 
   contact: {
     email: 'stay@cdlozark.com', // TODO: your real booking email
-    phone: '', // optional, e.g. '(555) 555-5555'
+    phone: '', // optional
   },
-
   social: {
     instagram: '', // TODO e.g. 'https://instagram.com/cdlozark'
     facebook: '',
   },
 
-  /** Book-direct incentive shown in the banner and booking section. Set to '' to hide. */
-  directOffer: 'Book direct & skip the Airbnb/VRBO service fees',
-
   booking: {
     /**
      * Paste the embed code from your booking system (OwnerRez, Hospitable, Lodgify…) here.
-     * It powers the live availability calendar, pricing, rental agreement e-sign and payment.
-     * Until it's set, the site shows an inquiry form plus Airbnb/VRBO buttons.
+     * Until it's set, the site shows an inquiry form plus Airbnb/VRBO links.
      */
     embedHtml: '',
     airbnbUrl: 'https://www.airbnb.com/p/cdlozark',
     vrboUrl: 'https://www.vrbo.com/1584269',
+    /** Booked dates come from your Airbnb + Vrbo calendars (see README → Availability calendar). */
+    availabilityUrl: '/api/availability',
+    minNights: 2, // TODO: your minimum stay
   },
+
+  /** Font style: 'boathouse' | 'pennant' | 'editorial'. See README for previews. */
+  typePairing: 'pennant',
 
   analytics: {
     ga4Id: '', // TODO e.g. 'G-XXXXXXXXXX'
@@ -76,169 +73,157 @@ export const site = {
   },
 };
 
-export const highlights = [
-  { icon: 'dock', title: 'Private dock', text: 'Covered dock with a big sun deck, loungers and shade — steps from the back door.' },
-  { icon: 'boat', title: '12′ × 32′ boat slip', text: 'Bring your boat (or rent one nearby) and tie up right at the house.' },
-  { icon: 'swim', title: 'Swim right off the dock', text: 'WetSteps ladder makes getting in and out of the lake easy for all ages.' },
-  { icon: 'view', title: 'Two lakeview decks', text: 'Covered upper and lower decks with ceiling fans, dining and grill space.' },
-];
+/* ── HOMEPAGE COPY ─────────────────────────────────────────── */
+
+export const home = {
+  hero: {
+    headline: 'The dock’s open.',
+    subhead: 'A stone house on the water in Gravois Mills. Your own dock, your own slip, and Lake Burger a 60-second walk up the road.',
+  },
+  story: {
+    statement: 'We’ve been coming to this lake every summer since 2013. We bought the house so you could have summers like ours.',
+    body: 'Same dock we swim off. Same deck we grill on. Same view of the fireworks. We just hand you the door code.',
+    signoff: '— Andy', // TODO: change if you'd rather sign it differently
+  },
+  day: [
+    { time: '7:30a', title: 'Upper deck, coffee', text: 'Best seat in the house. Ceiling fans, lake view, nobody talking yet.' },
+    { time: '10a', title: 'Ski water', text: 'Morning is glass. Pull the boat out of the slip and get your runs in before the wake crowd shows up.' },
+    { time: '2p', title: 'Dock hours', text: 'Six loungers, one umbrella, a ladder back out of the water. Repeat until hungry.' },
+    { time: '7p', title: 'Grill’s on', text: 'Burgers on the deck. Or walk 60 seconds to Lake Burger for a milkshake and the band.' },
+  ],
+  dockSpecs: [
+    ['Slip', '12′ × 32′'],
+    ['Ladder', 'WetSteps'],
+    ['Loungers', '6'],
+    ['Shade', 'Covered + umbrella'],
+    ['From the back door', 'One short ramp'],
+    ['Biggest catch', '45 lb flathead (a guest’s son)'],
+  ],
+  fourth: {
+    headline: 'Two fireworks shows. Zero driving.',
+    text: 'Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock on the 4th. Bring a chair. Actually, there are already chairs.',
+  },
+};
 
 export const sleeping = [
-  { room: 'Primary suite', beds: 'King bed', note: 'Private en-suite bathroom' },
-  { room: 'Bedroom 2', beds: 'King bed', note: '' },
-  { room: 'Bedroom 3', beds: 'Queen bed', note: '' },
-  { room: 'Extra guests', beds: 'Bring air mattresses', note: 'Room for up to 12 total' },
+  { room: 'Primary', beds: 'King', note: 'En-suite bath' },
+  { room: 'Bedroom two', beds: 'King', note: '' },
+  { room: 'Bedroom three', beds: 'Queen', note: '' },
+  { room: 'Overflow', beds: 'BYO air mattress', note: 'Up to 12 total' },
 ];
 
+/** One running list. Shown as plain text, not icons. */
 export const amenities = [
-  {
-    group: 'On the water',
-    items: ['Private covered dock', '12′ × 32′ boat slip', 'WetSteps swim ladder', 'Sun deck with loungers', 'Shaded dock dining table'],
-  },
-  {
-    group: 'Outdoors',
-    items: ['Covered upper deck', 'Covered lower deck', 'Gas grill', 'Outdoor dining for the whole crew', 'Ceiling fans on both decks'],
-  },
-  {
-    group: 'Inside',
-    items: ['Gas fireplace', 'Open living & dining', 'Fully equipped kitchen', '3 full bathrooms', 'Fast Wi-Fi'], // TODO confirm
-  },
-  {
-    group: 'Practical',
-    items: ['Self check-in', 'Free parking', 'Washer & dryer', 'Linens & towels provided', 'Beach towels for the dock'], // TODO confirm
-  },
+  'Private covered dock', '12′ × 32′ slip', 'WetSteps ladder', 'Sun deck & loungers',
+  'Covered upper & lower decks', 'Gas grill', 'Gas fireplace', '3 full baths',
+  'Full kitchen (yes, good utensils)', 'Downstairs TV & bar area', 'Games', 'Full-size garage', 'Fishing off the dock', 'Wi-Fi', 'Washer & dryer', 'Self check-in', 'Beach towels', 'Pet friendly',
+]; // TODO confirm Wi-Fi, washer/dryer, parking, towels
+
+export const localSpots = [
+  { name: 'Lake Burger', how: 'Walk', time: '60 sec', note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.' },
+  { name: 'Lil Bass Hole', how: 'Boat', time: 'Minutes', note: 'Our local pick for food and drinks.' },
+  { name: 'Coconuts', how: 'Boat', time: 'Minutes', note: '' },
+  { name: 'Jolly Rogers', how: 'Boat', time: 'Minutes', note: '' },
+  { name: 'Maggie’s on the Lake', how: 'Boat', time: 'Minutes', note: '' },
 ];
 
-/**
- * REVIEWS — two options:
- * 1) AUTO FEED (recommended): paste the embed code from a reviews widget into `reviewsEmbedHtml`.
- *    It pulls Airbnb, VRBO & Google reviews automatically and updates itself. See README.
- * 2) MANUAL: paste your favorite reviews into `reviews` below. Used when no embed is set.
- * The section hides itself if both are empty.
- */
-export const reviewsEmbedHtml = '';
+/** Real guest reviews, word for word. Add more any time. The section hides itself if empty. */
+export const reviewsEmbedHtml = ''; // or paste a review-widget embed code (see README)
+/** Badges shown with the reviews and in the hero. Only list ones you can back up. */
+export const credentials = ['10/10 on Vrbo', 'Top 10% of Vrbo properties', 'Vrbo Premier Host'];
 
-export const reviews: { quote: string; name: string; source: 'Airbnb' | 'VRBO' | 'Direct'; date?: string }[] = [
-  // { quote: 'The dock was the highlight of our trip…', name: 'Sarah', source: 'Airbnb', date: 'July 2026' },
+export type Review = { quote: string; pull?: string; name: string; source: 'Airbnb' | 'VRBO' | 'Google' | 'Direct'; date?: string; tags?: ('family' | 'group' | 'offseason')[] };
+export const reviews: Review[] = [
+  // The first one is shown big. Reorder to change which one leads. All quotes are word for word (trimmed).
+  { pull: 'The best place to stay at LOTO.', quote: 'The best place to stay at LOTO. The boat slip was awesome. Extremely comfortable beds and awesome layout with great views on both levels. My friends that came with me couldn’t get over how nice it was.', name: 'Brian, Nashville', source: 'Airbnb', date: 'Jun 2026', tags: ['group'] },
+  { quote: 'We spent most of our time in the water and on the dock. Caught some fish from the dock. Lots of herons and ducks. Quick walk to Lake Burger for a meal or drink.', name: 'Jan, Schaumburg', source: 'Airbnb', date: 'Jun 2026', tags: ['family'] },
+  { quote: 'Our son caught a 45 lb flathead catfish so he was thrilled! The table with an umbrella and the chairs on the dock were perfect for watching the sunset. This home is ideal for large groups, especially with the 3 bathrooms.', name: 'Kylle, Kansas City', source: 'Airbnb', date: 'Aug 2025', tags: ['family'] },
+  { quote: 'The house itself is bigger than it looked in the pictures. Right on the water and the dock is awesome. 7 of us had no issues.', name: 'Connor, Denver', source: 'Airbnb', date: 'Sep 2025', tags: ['group'] },
+  { quote: 'We actually loved the pillows so much we ordered some for our house, if we could we’d get the mattress and bedding to go along with it!', name: 'Courtney, Omaha', source: 'Airbnb', date: 'Jul 2021', tags: ['family'] },
+  { quote: 'The dock is easily accessible, sturdy, HUGE, and great for fishing. Andy is the very best host we have ever dealt with.', name: 'Janet', source: 'Airbnb', date: 'Oct 2022', tags: ['group'] },
+  { quote: 'Spent the weekend here with the guys and everything was great. Andy was very professional and timely with anything we needed. Location is great for getting to some of the bars around the lake as well.', name: 'Kevin H.', source: 'VRBO', date: 'Jun 2020', tags: ['group'] },
+  { quote: 'Super impressed by the kitchen utensils. Also the beds 12/10 on the comfy scale! Will definitely be back!', name: 'Michelle, Cedar Rapids', source: 'Airbnb', date: 'Aug 2026' },
+  { quote: 'We have stayed at many VRBO properties but this was the cleanest and most well equipped of them all.', name: 'Verified traveler', source: 'VRBO', date: 'May 2022' },
+  { quote: 'Loved the house, plenty of room. The dock was awesome to hang out on both day and night as well.', name: 'Ethan, Paragould', source: 'Airbnb', date: 'Sep 2026', tags: ['group'] },
+  { quote: 'From the balcony we caught very beautiful sunrises and sets. Andy was the perfect host. Very responsive and proactive checking in on you at times.', name: 'Ebony, Kansas City', source: 'Airbnb', date: 'Dec 2025', tags: ['offseason'] },
+  { quote: 'My family and I had such a wonderful vacation! Andy is an incredible host, the house is beautiful, and we loved all the amenities that are included!', name: 'Steven', source: 'Airbnb', date: 'Jul 2026', tags: ['family'] },
+  { quote: 'We loved the house and the location. All of the girls loved it and we had a great time staying here.', name: 'Makala N.', source: 'VRBO', date: 'Mar 2025', tags: ['group'] },
+  { quote: 'Spent 8 nights and felt right at home. Everything was clean and we had plenty of dishes/towels/toiletries etc to last us the whole time.', name: 'Nikkie', source: 'Airbnb', date: 'Apr 2026', tags: ['offseason'] },
+  { quote: 'Great places. Great veiw. Location is quiet. (Off season). Host was super pleasant.', name: 'Mike, St. Louis', source: 'Airbnb', date: 'Oct 2026', tags: ['offseason', 'group'] },
+  { quote: 'It was so nice being able to walk to Lake Burger to let the kids get a milkshake for desert, listen to the band & enjoy a cocktail! The beds were the most comfortable I’ve ever slept on.', name: 'Mackenzie, Lawson', source: 'Airbnb', date: 'May 2023', tags: ['family'] },
+  { quote: 'I cannot recommend this place enough and can only imagine how great of a stay it would be in the warmer months. Andy’s place had everything we needed and then some.', name: 'Emma, Lenexa', source: 'Airbnb', date: 'Jan 2023', tags: ['offseason'] },
+  { quote: 'The beds were some of the most comfortable beds I’ve ever slept in! The dock was great and the location to Lake Burger was super convenient and made for easy dinner plans.', name: 'Angie M.', source: 'VRBO', date: 'Jun 2022', tags: ['family'] },
+  { quote: 'One of the most comfortable and well stocked VRBOs we’ve ever stayed at. Super clean. Great location. Wonderful host.', name: 'Kimberly D.', source: 'VRBO', date: 'Sep 2022' },
+  { quote: 'We’re frequent Lake of the Ozark go’ers and this place did not disappoint. The house, dock, and everything was just perfect!', name: 'David S.', source: 'VRBO', date: 'Aug 2022' },
+  { quote: 'Amazing property very clean. The kitchen is next to deck overlooking dock set up very nicely.', name: 'Brandon B.', source: 'VRBO', date: 'Jun 2026', tags: ['family'] },
+  { quote: 'Within walking to a burger joint. The house itself was perfect for friends and myself. Can’t wait to come back!', name: 'Trevor M.', source: 'VRBO', date: 'Mar 2023', tags: ['group'] },
 ];
 
 export const faqs = [
-  {
-    q: 'How many people does Casa Del Lago sleep?',
-    a: 'Nine comfortably in beds: two king rooms and a queen room. There’s space for up to 12 total if the extra guests bring air mattresses.',
-  },
-  {
-    q: 'Can we bring our boat?',
-    a: 'Yes. The private dock has a 12′ × 32′ slip. Please check that your boat fits (with its beam) before you arrive.',
-  },
-  {
-    q: 'Can we swim off the dock?',
-    a: 'Absolutely. The dock has a WetSteps ladder for easy in-and-out. There’s no lifeguard, so please supervise kids and non-swimmers, and life jackets are strongly encouraged.',
-  },
-  {
-    q: 'Are bachelor/bachelorette and group trips welcome?',
-    a: 'Yes, celebration weekends and friend trips are welcome. Everyone staying must be on the reservation, quiet hours start at 10pm, and no outside events or extra visitors. (Neighbors are close and we want to keep hosting groups like yours!)', // TODO confirm your policy
-  },
-  {
-    q: 'Why book direct instead of Airbnb or VRBO?',
-    a: 'Same house, same host, no platform service fees. You’ll also get faster answers since you deal with us directly.',
-  },
-  {
-    q: 'What are check-in and check-out times?',
-    a: 'Check-in is 4:00pm and check-out is 10:00am. Ask us about early check-in or late check-out; we’ll accommodate when the calendar allows.', // TODO confirm times
-  },
-  {
-    q: 'Are pets allowed?',
-    a: 'Sorry, no pets.', // TODO confirm policy
-  },
+  { q: 'How many people fit?', a: 'Nine in real beds: two kings and a queen. Up to 12 if the extras bring air mattresses.' },
+  { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
+  { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
+  { q: 'Bachelorette, birthday, guys’ trip?', a: 'Yep. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
+  { q: 'Why book here instead of Airbnb?', a: 'Same house, same people, no platform fees. And you text us, not a call center.' },
+  { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' }, // TODO confirm
+  { q: 'Can the dog come?', a: 'Plenty of our guests have brought theirs. Just tell us when you book so we can go over the details.' }, // TODO add pet fee / limits
 ];
 
 /**
  * Landing pages for ads: each becomes /stay/<slug>.
- * Point each ad campaign at the page that matches the audience.
- * To add a new one, copy a block and change the text. That's it.
+ * To add one, copy a block and change the text.
  */
 export const landingPages = [
   {
     slug: 'family-lake-vacation',
     audience: 'Families',
     title: 'Family Lake House at Lake of the Ozarks',
-    metaDescription:
-      'Lakefront family vacation home with private dock, swim ladder and 3 bedrooms. Sleeps 9–12 in Gravois Mills, Lake of the Ozarks. Book direct.',
-    eyebrow: 'Family lake vacations',
-    headline: 'Lake days the kids will talk about all year',
-    subhead: 'Swim off your own dock, grill on the deck, and gather around the fireplace. Three bedrooms, three full baths, room for the whole family.',
+    metaDescription: 'Lakefront family house with a private dock and swim ladder in Gravois Mills, Lake of the Ozarks. 3 bedrooms, 3 full baths, sleeps 9–12. Book direct.',
+    headline: 'The kids will ask to come back before you’ve left.',
+    subhead: 'Swim off your own dock, Lake Burger a 60-second walk away, three full baths so nobody fights over the shower.',
     heroImage: 'privateDock',
-    perks: [
-      'Easy-entry WetSteps ladder for swimmers of all ages',
-      'Three full bathrooms, so no morning bathroom line',
-      'Shaded dock with loungers for the grown-ups',
-      'Bring the boat: 12′ × 32′ slip at the house',
-    ],
+    points: ['Easy WetSteps ladder in and out of the lake', 'Three full bathrooms', 'Shaded dock for the grown-ups', 'Bring the boat: 12′ × 32′ slip'],
     noindex: false,
   },
   {
     slug: 'bachelorette-weekend',
-    audience: 'Bachelorette & bachelor groups',
+    audience: 'Bachelorette & bachelor',
     title: 'Bachelorette & Bachelor Party Lake House, Lake of the Ozarks',
-    metaDescription:
-      'Celebrate at the lake. Private dock, sun deck and two lakeview decks for your bachelorette or bachelor weekend. Sleeps up to 12. Book direct.',
-    eyebrow: 'Bachelorette & bachelor weekends',
-    headline: 'The lake weekend your group chat has been planning',
-    subhead: 'Sun deck by day, lakeview deck by night. Dock the party barge at the house and make Casa Del Lago your crew’s home base.',
+    metaDescription: 'Bachelorette or bachelor weekend at the lake. Private dock, sun deck, boat slip, sleeps up to 12. Coconuts, Jolly Rogers and Maggie’s are minutes by boat. Book direct.',
+    headline: 'The group chat finally picked a weekend.',
+    subhead: 'Tie the party barge up at the house, boat over to Coconuts or Jolly Rogers, and be back on the dock by sunset.',
     heroImage: 'upperDeckView',
-    perks: [
-      'Private sun deck & loungers for the whole crew',
-      'Dock a rental pontoon or party barge right at the house',
-      'Two king suites + queen room, up to 12 guests',
-      'Two covered decks for sunset drinks',
-    ],
+    points: ['Sun deck with six loungers', 'Dock a rental boat right at the house', 'Two kings, a queen, room for 12', 'Coconuts, Jolly Rogers & Maggie’s by boat'],
     noindex: true,
   },
   {
     slug: 'friends-getaway',
     audience: 'Friend groups',
     title: 'Lake of the Ozarks Group Rental with Private Dock',
-    metaDescription:
-      'Lakefront group rental at Lake of the Ozarks with private dock and boat slip. 3 bedrooms, 3 baths, sleeps up to 12. Book direct.',
-    eyebrow: 'Friends’ getaways',
-    headline: 'Round up the crew. The lake’s waiting.',
-    subhead: 'Boat all day, grill all night, and wake up to lake views. Everything a group trip needs, minus the planning headaches.',
+    metaDescription: 'Lakefront group rental in Gravois Mills with private dock and 12×32 boat slip. 3 bedrooms, 3 baths, sleeps up to 12. Book direct.',
+    headline: 'Bring the boat. Bring the crew. We’ve got the dock.',
+    subhead: 'Ski in the morning, Lil Bass Hole for lunch, grill on the deck at night. Three bathrooms means nobody waits long.',
     heroImage: 'exteriorLakeside',
-    perks: [
-      '12′ × 32′ slip: bring the boat or rent one',
-      'Swim, float and sunbathe straight off the dock',
-      'Three full baths for a big group',
-      'Book direct and skip the platform fees',
-    ],
+    points: ['12′ × 32′ slip at the house', 'Swim straight off the dock', 'Three full bathrooms', 'No platform fees when you book here'],
     noindex: true,
   },
   {
     slug: 'off-season-escape',
-    audience: 'Fall/winter travelers',
-    title: 'Cozy Lake of the Ozarks Off-Season Getaway',
-    metaDescription:
-      'Quiet lake views, a gas fireplace and off-season rates at this Lake of the Ozarks home in Gravois Mills. Book direct.',
-    eyebrow: 'Fall & winter escapes',
-    headline: 'Quiet lake. Crackling fireplace. Zero crowds.',
-    subhead: 'The Ozarks are beautiful in the off-season. Settle in by the fireplace, watch the lake from the deck, and enjoy the calm.',
+    audience: 'Off-season',
+    title: 'Off-Season Lake of the Ozarks Rental with Fireplace',
+    metaDescription: 'Quiet lake, gas fireplace and off-season rates at this lakefront house in Gravois Mills, Lake of the Ozarks. Book direct.',
+    headline: 'Same view. No boat traffic.',
+    subhead: 'The lake gets quiet after Labor Day. Fireplace on, coffee on the deck, and you’ll have the water mostly to yourself.',
     heroImage: 'livingRoom',
-    perks: [
-      'Gas fireplace in the open living room',
-      'Covered lakeview decks for morning coffee',
-      'Great for remote-work weeks and long weekends',
-      'Ask about off-season and weekly rates',
-    ],
+    points: ['Gas fireplace in the living room', 'Covered decks for cold-morning coffee', 'Good Wi-Fi for a work-from-the-lake week', 'Ask about weekly rates'],
     noindex: true,
   },
 ] as const;
 
-export type PhotoKey = keyof typeof photos;
-
 export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [
-  { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'Your private dock & sun deck' },
-  { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Upper deck lake view' },
-  { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'Two covered lakeview decks' },
-  { key: 'livingRoom', alt: 'Living room with gas fireplace, navy rug and Casa Del Lago sign', caption: 'Living room & fireplace' },
-  { key: 'sideDeck', alt: 'Side deck with modern black railing leading toward the lake', caption: 'Easy walk-down to the water' },
+  { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'The dock' },
+  { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Upper deck' },
+  { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
+  { key: 'livingRoom', alt: 'Living room with gas fireplace, navy rug and Casa Del Lago sign', caption: 'Living room' },
+  { key: 'sideDeck', alt: 'Side deck with modern black railing leading toward the lake', caption: 'Side deck' },
 ];

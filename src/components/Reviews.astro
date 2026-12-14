@@ -1,36 +1,53 @@
 ---
-import { reviews, reviewsEmbedHtml } from '../data/site';
-const show = reviewsEmbedHtml || reviews.length > 0;
+import { reviews as allReviews, reviewsEmbedHtml, credentials, type Review } from '../data/site';
+interface Props { tag?: 'family' | 'group' }
+const { tag } = Astro.props;
+// On landing pages, lead with reviews from the same kind of trip.
+const reviews: Review[] = tag
+  ? [...allReviews.filter((r) => r.tags?.includes(tag)), ...allReviews.filter((r) => !r.tags?.includes(tag))]
+  : allReviews;
+const [lead, ...rest] = reviews;
+const shown = rest.slice(0, 6);
 ---
-{show && (
-  <section class="section" id="reviews">
-    <div class="container">
-      <div class="section-head center">
-        <span class="eyebrow">Guest reviews</span>
-        <h2>Guests keep coming back</h2>
-        <p class="lead">Real reviews from our guests on Airbnb, VRBO and Google.</p>
-      </div>
+{(reviewsEmbedHtml || lead) && (
+  <section class="reviews" id="reviews">
+    <div class="wrap">
+      <p class="reviews__creds"><span class="accent">The receipts:</span> {credentials.join('. ')}.</p>
       {reviewsEmbedHtml ? (
-        <div class="embed" set:html={reviewsEmbedHtml} />
+        <div set:html={reviewsEmbedHtml} />
       ) : (
-        <div class="reviews">
-          {reviews.map((r) => (
-            <figure class="review">
-              <div class="stars" aria-label="5 stars">★★★★★</div>
-              <blockquote>“{r.quote}”</blockquote>
-              <figcaption><strong>{r.name}</strong> · {r.source}{r.date && ` · ${r.date}`}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <>
+          <figure class="reviews__lead">
+            <blockquote class="display">“{lead.pull ?? lead.quote}”</blockquote>
+            {lead.pull && <p class="reviews__lead-rest">{lead.quote.replace(lead.pull, '').trim()}</p>}
+            <figcaption>{lead.name}, {lead.source}{lead.date && `, ${lead.date}`}</figcaption>
+          </figure>
+          <div class="reviews__rest">
+            {shown.map((r) => (
+              <figure>
+                <blockquote>“{r.quote}”</blockquote>
+                <figcaption>{r.name} · {r.source}{r.date && ` · ${r.date}`}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </>
       )}
     </div>
   </section>
 )}
 
 <style>
-  .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
-  .review { margin: 0; padding: 2rem; border-radius: var(--radius); background: var(--sand); }
-  .stars { color: var(--sunset); letter-spacing: 0.15em; margin-bottom: 0.8rem; }
-  blockquote { margin: 0 0 1rem; font-size: 1.05rem; }
-  figcaption { color: var(--muted); font-size: 0.9rem; }
+  .reviews { padding: clamp(5rem, 10vw, 9rem) 0; background: var(--paper); }
+  .reviews__creds { margin: 0 0 clamp(3rem, 6vw, 5rem); font-weight: 600; font-size: 1.05rem; }
+  .reviews__creds .accent { color: var(--signal); font-size: 1.6em; margin-right: 0.3rem; }
+  .reviews__lead { margin: 0 0 clamp(3.5rem, 7vw, 6rem); max-width: 62rem; }
+  .reviews__lead blockquote {
+    margin: 0; font-size: clamp(2.6rem, 6.5vw, 6rem); line-height: 0.98; text-transform: none;
+  }
+  .reviews__lead-rest { font-size: clamp(1.1rem, 1.6vw, 1.35rem); max-width: 44rem; margin: 1.5rem 0 0; }
+  .reviews__lead figcaption { margin-top: 1.5rem; font-weight: 600; color: var(--signal); }
+  .reviews__rest { columns: 3 280px; column-gap: clamp(2rem, 4vw, 3.5rem); }
+  .reviews__rest figure { break-inside: avoid; margin: 0 0 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .reviews__rest blockquote { margin: 0 0 0.75rem; font-size: 1.05rem; }
+  .reviews__rest figcaption { font-size: 0.85rem; color: var(--muted); }
 </style>

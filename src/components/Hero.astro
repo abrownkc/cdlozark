@@ -1,69 +1,67 @@
 ---
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
+import { site, credentials } from '../data/site';
 
 interface Props {
   image: ImageMetadata;
   alt: string;
-  eyebrow?: string;
   headline: string;
   subhead: string;
+  kicker?: string; // optional small line above the headline (used on landing pages)
 }
-const { image, alt, eyebrow = site.publicLocation, headline, subhead } = Astro.props;
+const { image, alt, headline, subhead, kicker } = Astro.props;
 const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
 ---
 <section class="hero">
-  <Image src={image} alt={alt} class="hero__img" widths={[640, 1024, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <Image src={image} alt={alt} class="hero__img" widths={[750, 1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
   <div class="hero__shade"></div>
-  <div class="container hero__content">
-    <span class="eyebrow">{eyebrow}</span>
-    <h1>{headline}</h1>
-    <p class="hero__sub">{subhead}</p>
-    <div class="hero__ctas">
-      <a href="#book" class="btn btn--primary" data-track="click_book_hero">Check dates & book direct</a>
-      <a href="#gallery" class="btn btn--ghost">See the photos</a>
+  <div class="hero__body wrap">
+    {kicker && <p class="hero__kicker">{kicker}</p>}
+    <h1 class="display">{headline}</h1>
+    <div class="hero__row">
+      <p class="hero__sub">{subhead}</p>
+      <a href="#book" class="btn" data-track="click_book_hero">Check dates <span class="arrow">→</span></a>
     </div>
-    <ul class="hero__stats">
-      <li><strong>{bedrooms}</strong> bedrooms</li>
-      <li><strong>{bathrooms}</strong> full baths</li>
-      <li><strong>{sleepsInBeds}–{maxGuests}</strong> guests</li>
-      <li><strong>Private</strong> dock & slip</li>
-    </ul>
   </div>
-  <svg class="hero__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 40 C 240 80 480 0 720 40 S 1200 80 1440 30 V80 H0Z" fill="#fff" />
-  </svg>
+  <div class="hero__facts">
+    <div class="wrap">
+      <span class="hero__loc">{site.publicLocation}</span>
+      <span>{bedrooms} bedrooms</span>
+      <span>{bathrooms} full baths</span>
+      <span>Sleeps {sleepsInBeds}–{maxGuests}</span>
+      <span>Private dock + slip</span>
+      <span class="hero__proof">★ {credentials[0]}</span>
+    </div>
+  </div>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    min-height: min(88vh, 820px);
-    display: flex;
-    align-items: flex-end;
+    position: relative; isolation: isolate;
+    min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
     color: var(--white);
-    overflow: hidden;
-    isolation: isolate;
   }
   .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .hero__shade {
     position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(180deg, rgba(6, 20, 40, 0.15) 0%, rgba(6, 20, 40, 0.35) 40%, rgba(6, 20, 40, 0.88) 100%);
+    background:
+      linear-gradient(180deg, rgba(6, 20, 42, 0.55) 0%, rgba(6, 20, 42, 0) 22%),
+      linear-gradient(0deg, rgba(6, 20, 42, 0.92) 0%, rgba(6, 20, 42, 0.6) 38%, rgba(6, 20, 42, 0.1) 72%);
   }
-  .hero__content { padding: 8rem 0 6.5rem; }
-  .hero .eyebrow { color: var(--sun); }
-  h1 { max-width: 15ch; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3); }
-  .hero__sub { font-size: clamp(1.05rem, 1.8vw, 1.3rem); max-width: 40rem; color: #e6edf7; }
-  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.8rem 0 2.4rem; }
-  .hero__stats { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
-  .hero__stats li {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    backdrop-filter: blur(6px);
-    border-radius: 999px;
-    padding: 0.45rem 1rem;
-    font-size: 0.92rem;
+  .hero__body { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .hero__kicker { font-family: var(--font-accent); font-style: var(--accent-style); font-size: clamp(1.5rem, 2.6vw, 2.2rem); color: #ffd27a; margin-bottom: 0.5rem; }
+  h1 { font-size: clamp(3.4rem, 11vw, 10rem); max-width: 12ch; }
+  .hero__row {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .hero__stats strong { color: var(--sun); }
-  .hero__wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 60px; }
+  .hero__sub { max-width: 34rem; font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin: 0; color: rgba(255, 255, 255, 0.88); }
+  .hero__facts { border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.9rem; }
+  .hero__facts .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 2.25rem; padding-block: 1.1rem; }
+  .hero__proof { margin-left: auto; color: #ffd27a; }
+  @media (max-width: 700px) {
+    .hero__proof { margin-left: 0; }
+    .hero__loc { display: none; }
+    .hero__facts .wrap { gap: 0.3rem 1.25rem; }
+  }
 </style>

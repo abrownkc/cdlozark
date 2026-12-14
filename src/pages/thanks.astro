@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Thanks! We got your request" noindex>
-  <section class="section">
-    <div class="container thanks">
-      <span class="eyebrow">Request received</span>
-      <h1>Thanks! We'll be in touch shortly.</h1>
-      <p class="lead">We'll check the calendar and email you your total plus a secure link to book. Usually within a few hours.</p>
-      <a href="/" class="btn btn--outline">Back to Casa Del Lago</a>
+<Base title="Thanks! We got your request" noindex headerOverlay={false}>
+  <section class="thanks-wrap">
+    <div class="wrap thanks">
+      <h1 class="display">Got it. Dock’s on hold.</h1>
+      <p class="lead">Well, not quite yet. We’ll check the calendar and send your total plus a secure booking link, usually within a few hours.</p>
+      <a href="/" class="link">Back to the house</a>
     </div>
   </section>
   <script is:inline>
@@ -20,7 +19,7 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style>
-  .thanks { text-align: center; max-width: 720px; min-height: 50vh; }
-  h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
-  .lead { margin: 0 auto 2rem; }
+  .thanks-wrap { padding: clamp(5rem, 12vw, 9rem) 0; min-height: 60vh; }
+  h1 { font-size: clamp(2.8rem, 7vw, 5.5rem); max-width: 12ch; margin-bottom: 1.5rem; }
+  .lead { color: var(--muted); font-size: 1.15rem; max-width: 34rem; margin-bottom: 2rem; }
 </style>
