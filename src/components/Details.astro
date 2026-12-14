@@ -1,0 +1,41 @@
+---
+/** FAQ: heading left, accordions right. */
+import { faqs, site } from '../data/site';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<section class="details">
+  <div class="wrap details__grid">
+    <div>
+      <h2 class="display">Before you ask</h2>
+      <p class="details__more">Anything else, <a class="link" href={`mailto:${site.contact.email}`}>email Andy</a>.</p>
+    </div>
+    <div id="faq">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+  .details { padding: clamp(3.5rem, 7vw, 6rem) 0; }
+  .details__grid { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: 1.25rem; }
+  .details__more { color: var(--muted); }
+  details { border-top: 1px solid var(--rule); }
+  details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; list-style: none; padding: 0.9rem 0; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--signal); font-size: 1.3rem; line-height: 1; transition: transform 0.2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin: 0 0 1rem; }
+  @media (max-width: 860px) { .details__grid { grid-template-columns: 1fr; } }
+</style>

@@ -5,21 +5,17 @@ const items = await Promise.all(
   gallery.map(async (g) => ({ ...g, img: photos[g.key], full: (await getImage({ src: photos[g.key], width: 2000 })).src })),
 );
 ---
-<section class="film" id="gallery" aria-label="Photos">
-  <div class="wrap film__head">
-    <h2 class="display">Look around</h2>
-    <div class="film__nav">
-      <button type="button" data-dir="-1" aria-label="Previous photos">←</button>
-      <button type="button" data-dir="1" aria-label="More photos">→</button>
+<section class="photos" id="photos" aria-label="Photos">
+  <div class="wrap">
+    <div class="photos__grid">
+      {items.map((g, i) => (
+        <button class="photos__tile" data-full={g.full} data-caption={g.caption} aria-label={`Open photo: ${g.caption}`}>
+          <Image src={g.img} alt={g.alt} widths={i === 0 ? [600, 1000, 1400] : [400, 700]} sizes={i === 0 ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 760px) 50vw, 25vw'} />
+          <span class="photos__cap">{g.caption}</span>
+        </button>
+      ))}
     </div>
-  </div>
-  <div class="film__strip">
-    {items.map((g) => (
-      <button class="film__frame" data-full={g.full} data-caption={g.caption} aria-label={`Open photo: ${g.caption}`}>
-        <Image src={g.img} alt={g.alt} widths={[500, 900, 1300]} sizes="(max-width: 700px) 85vw, 50vw" />
-        <span class="film__cap">{g.caption}</span>
-      </button>
-    ))}
+    <button type="button" class="photos__all" data-open-all>View all {items.length} photos</button>
   </div>
   <dialog class="lightbox" aria-label="Photo viewer">
     <button class="lightbox__close" aria-label="Close">Close ×</button>
@@ -30,22 +26,20 @@ const items = await Promise.all(
 </section>
 
 <script>
-  const frames = [...document.querySelectorAll<HTMLButtonElement>('.film__frame')];
+  const tiles = [...document.querySelectorAll<HTMLButtonElement>('.photos__tile')];
   const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
   const img = dlg.querySelector('img')!;
   const cap = dlg.querySelector('figcaption')!;
   let idx = 0;
-  const strip = document.querySelector<HTMLElement>('.film__strip')!;
-  document.querySelectorAll<HTMLButtonElement>('.film__nav button').forEach((b) =>
-    b.addEventListener('click', () => strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.7, behavior: 'smooth' })));
   const show = (i: number) => {
-    idx = (i + frames.length) % frames.length;
-    const f = frames[idx];
-    img.src = f.dataset.full!;
-    img.alt = f.querySelector('img')?.alt ?? '';
-    cap.textContent = f.dataset.caption ?? '';
+    idx = (i + tiles.length) % tiles.length;
+    const t = tiles[idx];
+    img.src = t.dataset.full!;
+    img.alt = t.querySelector('img')?.alt ?? '';
+    cap.textContent = `${t.dataset.caption ?? ''} · ${idx + 1} of ${tiles.length}`;
   };
-  frames.forEach((f, i) => f.addEventListener('click', () => { show(i); dlg.showModal(); }));
+  tiles.forEach((t, i) => t.addEventListener('click', () => { show(i); dlg.showModal(); }));
+  document.querySelector('[data-open-all]')?.addEventListener('click', () => { show(0); dlg.showModal(); });
   dlg.querySelector('.prev')!.addEventListener('click', () => show(idx - 1));
   dlg.querySelector('.next')!.addEventListener('click', () => show(idx + 1));
   dlg.querySelector('.lightbox__close')!.addEventListener('click', () => dlg.close());
@@ -57,24 +51,25 @@ const items = await Promise.all(
 </script>
 
 <style>
-  .film { padding: clamp(5rem, 9vw, 7rem) 0; background: var(--navy); color: var(--white); }
-  .film__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 2rem; }
-  h2 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
-  .film__nav { display: flex; gap: 0.5rem; }
-  .film__nav button { width: 52px; height: 52px; border: 1.5px solid rgba(255,255,255,.6); background: none; color: var(--white); font-size: 1.3rem; cursor: pointer; border-radius: 2px; }
-  .film__nav button:hover { background: var(--white); color: var(--navy); }
-  .film__strip {
-    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
-    padding: 0 var(--gutter) 1rem; scroll-padding-inline: var(--gutter); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent;
+  .photos { padding: clamp(2.5rem, 5vw, 4rem) 0; }
+  /* One big photo + four small, like a listing page. Extra photos stay in the viewer. */
+  .photos__grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, clamp(150px, 17vw, 240px));
+    gap: 0.5rem;
   }
-  .film__frame {
-    flex: none; position: relative; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit;
-    scroll-snap-align: start; text-align: left;
+  .photos__tile { position: relative; padding: 0; border: 0; background: var(--paper); cursor: zoom-in; overflow: hidden; }
+  .photos__tile:first-child { grid-row: span 2; }
+  .photos__tile:nth-child(n + 6) { display: none; }
+  .photos__tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .photos__tile:hover :global(img) { transform: scale(1.03); }
+  .photos__cap {
+    position: absolute; left: 0.6rem; bottom: 0.6rem; background: rgba(6, 20, 42, 0.75); color: var(--white);
+    font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem;
   }
-  .film__frame :global(img) { height: min(68vh, 620px); width: auto; max-width: none; object-fit: cover; }
-  .film__frame:nth-child(odd) :global(img) { aspect-ratio: 4 / 3; }
-  .film__frame:nth-child(even) :global(img) { aspect-ratio: 3 / 4; }
-  .film__cap { display: block; margin-top: 0.75rem; font-size: 0.9rem; }
+  .photos__all {
+    margin-top: 0.9rem; background: none; border: 0; padding: 0; cursor: pointer;
+    font: 600 0.95rem var(--font-body); color: var(--ink); text-decoration: underline; text-underline-offset: 3px;
+  }
   .lightbox { border: 0; padding: 0; background: transparent; max-width: 95vw; max-height: 95vh; overflow: visible; }
   .lightbox::backdrop { background: rgba(6, 20, 42, 0.95); }
   .lightbox figure { margin: 0; }
@@ -87,7 +82,8 @@ const items = await Promise.all(
   .lightbox__nav { top: 50%; transform: translateY(-50%); font-size: 1.8rem; }
   .prev { left: 0.5rem; }
   .next { right: 0.5rem; }
-  @media (max-width: 700px) {
-    .film__frame :global(img) { height: 52vh; }
+  @media (max-width: 760px) {
+    .photos__grid { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 120px 120px; }
+    .photos__tile:first-child { grid-column: span 2; grid-row: auto; }
   }
 </style>

@@ -7,7 +7,8 @@ const reviews: Review[] = tag
   ? [...allReviews.filter((r) => r.tags?.includes(tag)), ...allReviews.filter((r) => !r.tags?.includes(tag))]
   : allReviews;
 const [lead, ...rest] = reviews;
-const shown = rest.slice(0, 6);
+const shown = rest.slice(0, 3);
+const more = rest.slice(3, 12);
 ---
 {(reviewsEmbedHtml || lead) && (
   <section class="reviews" id="reviews">
@@ -30,6 +31,19 @@ const shown = rest.slice(0, 6);
               </figure>
             ))}
           </div>
+          {more.length > 0 && (
+            <details class="reviews__more">
+              <summary>Read more reviews</summary>
+              <div class="reviews__rest">
+                {more.map((r) => (
+                  <figure>
+                    <blockquote>“{r.quote}”</blockquote>
+                    <figcaption>{r.name} · {r.source}{r.date && ` · ${r.date}`}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </details>
+          )}
         </>
       )}
     </div>
@@ -37,17 +51,20 @@ const shown = rest.slice(0, 6);
 )}
 
 <style>
-  .reviews { padding: clamp(5rem, 10vw, 9rem) 0; background: var(--paper); }
-  .reviews__creds { margin: 0 0 clamp(3rem, 6vw, 5rem); font-weight: 600; font-size: 1.05rem; }
+  .reviews { padding: clamp(3.5rem, 7vw, 6rem) 0; }
+  .reviews__creds { margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); font-weight: 600; font-size: 1.05rem; }
   .reviews__creds .accent { color: var(--signal); font-size: 1.6em; margin-right: 0.3rem; }
-  .reviews__lead { margin: 0 0 clamp(3.5rem, 7vw, 6rem); max-width: 62rem; }
+  .reviews__lead { margin: 0 0 clamp(2rem, 4vw, 3rem); max-width: 52rem; }
   .reviews__lead blockquote {
-    margin: 0; font-size: clamp(2.6rem, 6.5vw, 6rem); line-height: 0.98; text-transform: none;
+    margin: 0; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; text-transform: none;
   }
-  .reviews__lead-rest { font-size: clamp(1.1rem, 1.6vw, 1.35rem); max-width: 44rem; margin: 1.5rem 0 0; }
-  .reviews__lead figcaption { margin-top: 1.5rem; font-weight: 600; color: var(--signal); }
+  .reviews__lead-rest { font-size: 1.1rem; max-width: 44rem; margin: 1rem 0 0; }
+  .reviews__lead figcaption { margin-top: 1rem; font-weight: 600; color: var(--signal); }
   .reviews__rest { columns: 3 280px; column-gap: clamp(2rem, 4vw, 3.5rem); }
-  .reviews__rest figure { break-inside: avoid; margin: 0 0 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
-  .reviews__rest blockquote { margin: 0 0 0.75rem; font-size: 1.05rem; }
+  .reviews__more summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-bottom: 1.5rem; list-style: none; }
+  .reviews__more summary::-webkit-details-marker { display: none; }
+  .reviews__more[open] summary { display: none; }
+  .reviews__rest figure { break-inside: avoid; margin: 0 0 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .reviews__rest blockquote { margin: 0 0 0.6rem; font-size: 1rem; }
   .reviews__rest figcaption { font-size: 0.85rem; color: var(--muted); }
 </style>

@@ -77,3 +77,18 @@ These links are private (anyone with them can see your booked dates), which is w
 Minimum stay is `booking.minNights` in `src/data/site.ts`. If the feeds ever fail to load, the calendar still works and shows "we'll confirm."
 
 Once you switch to a booking system (OwnerRez etc.) and paste its embed code into `booking.embedHtml`, its own calendar replaces this one.
+
+## Map with hot spots
+
+The "Where you'll be" section shows a Google map pinned on the house. To change how far out it's zoomed, edit `map.zoom` in `src/data/site.ts` (10 = whole lake, 11 = your part of the lake, 13 = the cove).
+
+To show your favorite spots as pins too (free, about 10 minutes):
+
+1. Go to google.com/mymaps → **Create a new map**.
+2. Search the house address → **Add to map**. Do the same for Lake Burger, Lil Bass Hole, Coconuts, Jolly Rogers, Maggie's on the Lake, gas docks, etc.
+3. Optional: change the house pin to a star or house icon in red.
+4. Click **Share** → turn on "Anyone with the link can view".
+5. Click the ⋮ menu → **Embed on my site** → copy just the `src="..."` URL (looks like `https://www.google.com/maps/d/embed?mid=...`).
+6. Paste it into `map.myMapsEmbedUrl` in `src/data/site.ts`. It replaces the basic map.
+
+Edits you make in My Maps later show up on the site automatically.

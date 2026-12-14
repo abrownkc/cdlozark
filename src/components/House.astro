@@ -28,29 +28,26 @@ import { sleeping, amenities, photos } from '../data/site';
 </section>
 
 <style>
-  .house { background: var(--paper); padding: clamp(5rem, 10vw, 9rem) 0 clamp(3rem, 6vw, 5rem); }
-  .house__grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  h2 { font-size: clamp(2.3rem, 4.6vw, 4rem); margin-bottom: 1.5rem; }
-  .house__lede { font-size: 1.15rem; color: var(--muted); max-width: 32rem; margin-bottom: 2.5rem; }
+  .house { padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); }
+  .house__grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1.25rem; }
+  .house__lede { font-size: 1.05rem; color: var(--muted); max-width: 32rem; margin-bottom: 1.75rem; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 1rem 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
+  th, td { text-align: left; padding: 0.7rem 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
   tr:last-child th, tr:last-child td { border-bottom: 1px solid var(--rule); }
   th { font-weight: 600; width: 40%; }
   td:last-child { color: var(--muted); font-size: 0.9rem; text-align: right; }
-  .house__photo { margin: 4rem calc(-1 * (max(0px, (100vw - var(--max)) / 2) + var(--gutter))) 0 0; }
-  figcaption { padding-right: var(--gutter); }
-  .house__photo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .house__copy { position: relative; z-index: 1; }
-  h2 { width: 125%; }
+  .house__photo { margin: 0; }
+  .house__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
   figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
   .house__amen {
-    margin: clamp(3rem, 6vw, 5rem) 0 0; padding-top: 2rem; border-top: 1px solid var(--navy);
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.7; max-width: 60rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0; padding-top: 1.5rem; border-top: 1px solid var(--navy);
+    font-size: 1.02rem; line-height: 1.7; max-width: 60rem;
   }
   .house__amen span { font-weight: 700; color: var(--signal); }
   @media (max-width: 900px) {
     .house__grid { grid-template-columns: 1fr; }
     .house__photo { margin-top: 0; }
-    h2 { width: auto; }
   }
 </style>

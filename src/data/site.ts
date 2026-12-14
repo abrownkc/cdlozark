@@ -27,17 +27,23 @@ export const site = {
     'Lakefront house in Gravois Mills, Lake of the Ozarks. 3 bedrooms, 3 baths, sleeps 9–12, private dock with a 12×32 slip and swim ladder. Lake Burger is a 60-second walk. Book direct.',
   url: 'https://www.cdlozark.com',
 
-  // Shown publicly. Many hosts only reveal the street address after booking, for security.
   publicLocation: 'Gravois Mills, Lake of the Ozarks',
-  // Used only for search engines (structured data). Leave street blank to keep it private.
   address: {
-    street: '', // e.g. '29461 Mill Creek Marina Rd'. Left blank on purpose; see README
+    street: '29461 Mill Creek Marina Rd',
     city: 'Gravois Mills',
     region: 'MO',
     postalCode: '65037',
     country: 'US',
   },
-  mapQuery: 'Gravois Mills, MO 65037',
+  map: {
+    /** Zoom level for the basic map: 10 = whole lake, 11 = this part of the lake, 13 = the cove. */
+    zoom: 11,
+    /**
+     * Optional: paste a Google "My Maps" embed link here to show your hot spots as pins
+     * (see README → Map with hot spots). It replaces the basic single-pin map.
+     */
+    myMapsEmbedUrl: '',
+  },
 
   stats: { bedrooms: 3, bathrooms: 3, sleepsInBeds: 9, maxGuests: 12 },
   since: 2013,
@@ -164,6 +170,7 @@ export const faqs = [
   { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
   { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
   { q: 'Bachelorette, birthday, guys’ trip?', a: 'Yep. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
+  { q: 'What about the Fourth of July?', a: 'Best seat on the lake. Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock without going anywhere.' },
   { q: 'Why book here instead of Airbnb?', a: 'Same house, same people, no platform fees. And you text us, not a call center.' },
   { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' }, // TODO confirm
   { q: 'Can the dog come?', a: 'Plenty of our guests have brought theirs. Just tell us when you book so we can go over the details.' }, // TODO add pet fee / limits

@@ -5,11 +5,11 @@
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Dock from '../../components/Dock.astro';
-import Nearby from '../../components/Nearby.astro';
 import Gallery from '../../components/Gallery.astro';
 import Reviews from '../../components/Reviews.astro';
+import Location from '../../components/Location.astro';
 import Booking from '../../components/Booking.astro';
-import Faq from '../../components/Faq.astro';
+import Details from '../../components/Details.astro';
 import { landingPages, photos } from '../../data/site';
 
 export function getStaticPaths() {
@@ -34,23 +34,23 @@ const reviewTag = page.slug === 'family-lake-vacation' ? 'family' : page.slug ==
     </div>
   </section>
 
+  <Gallery />
   <Reviews tag={reviewTag} />
   <Dock />
-  <Nearby />
-  <Gallery />
+  <Location />
   <Booking />
-  <Faq />
+  <Details />
 </Base>
 
 <style>
-  .points { padding: clamp(4rem, 9vw, 7rem) 0; }
+  .points { padding: clamp(3rem, 6vw, 4.5rem) 0 0; }
   .points__grid { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .points__intro { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.05; }
+  .points__intro { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.05; text-transform: none; }
   ol { list-style: none; padding: 0; margin: 0; }
   li {
     display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline;
-    padding: 1.4rem 0; border-top: 1px solid var(--rule);
-    font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 500;
+    padding: 1rem 0; border-top: 1px solid var(--rule);
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 500;
   }
   li span { color: var(--signal); font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   @media (max-width: 800px) { .points__grid { grid-template-columns: 1fr; } }

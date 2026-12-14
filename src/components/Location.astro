@@ -1,25 +1,63 @@
 ---
-import { site } from '../data/site';
-import Icon from './Icon.astro';
-const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&z=11&output=embed`;
+/** Map + "where we'd send you". Address is public. */
+import { localSpots, site } from '../data/site';
+const a = site.address;
+const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
+const q = encodeURIComponent(full);
+const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=${site.map.zoom}&output=embed`;
+const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 ---
-<section class="section" id="location">
-  <div class="container loc">
-    <div>
-      <span class="eyebrow">Location</span>
-      <h2>On the water in Gravois Mills</h2>
-      <p class="lead">
-        Casa Del Lago sits right on the water in Gravois Mills, with easy access to Lake of the Ozarks marinas, waterfront restaurants and boat rentals.
-      </p>
-      <p class="addr"><Icon name="pin" size={20} /> {site.publicLocation}. Exact address shared after booking.</p>
+<section class="loc" id="nearby">
+  <div class="wrap loc__grid">
+    <div class="loc__map">
+      <iframe
+        src={mapSrc}
+        title={`Map of ${site.name}, ${full}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
     </div>
-    <iframe title="Map of Gravois Mills, Missouri" src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="loc__side">
+      <h2 class="display">Where you’ll be</h2>
+      <p class="loc__lede">Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a boat ride away.</p>
+      <address class="loc__addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</address>
+      <p class="loc__links">
+        <a class="link" href={dirUrl} target="_blank" rel="noopener" data-track="directions">Get directions</a>
+        <a class="link" href={openUrl} target="_blank" rel="noopener" data-track="open_map">Open in Google Maps</a>
+      </p>
+      <h3 class="loc__h3">Where we’d send you</h3>
+      <ul class="spots">
+        {localSpots.map((s) => (
+          <li>
+            <span class="spots__name">{s.name}</span>
+            <span class="spots__how">{s.how === 'Walk' ? `${s.time} on foot` : 'By boat'}</span>
+            {s.note && <span class="spots__note">{s.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 
 <style>
-  .loc { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow); background: var(--sand); }
-  .addr { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; color: var(--navy-800); }
-  @media (max-width: 900px) { .loc { grid-template-columns: 1fr; } }
+  .loc { padding: clamp(3.5rem, 7vw, 6rem) 0; background: var(--paper-dark); }
+  .loc__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: stretch; }
+  .loc__map { position: relative; min-height: 460px; border: 2px solid var(--navy); background: #dfe6ea; }
+  .loc__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: 0.75rem; }
+  .loc__lede { color: var(--muted); margin: 0 0 1rem; }
+  .loc__addr { font-style: normal; font-weight: 700; line-height: 1.4; }
+  .loc__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.75rem 0 1.75rem; }
+  .loc__h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.5rem; }
+  .spots { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--navy); }
+  .spots li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+  .spots__name { font-weight: 700; }
+  .spots__how { color: var(--signal); font-weight: 600; font-size: 0.9rem; }
+  .spots__note { flex-basis: 100%; color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 860px) {
+    .loc__grid { grid-template-columns: 1fr; }
+    .loc__map { min-height: 340px; order: 2; }
+  }
 </style>

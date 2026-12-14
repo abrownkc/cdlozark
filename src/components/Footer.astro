@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
     <div>
       <p><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
       {site.contact.phone && <p><a href={`tel:${site.contact.phone}`}>{site.contact.phone}</a></p>}
-      <p class="muted">{site.publicLocation}</p>
+      <p class="muted">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</p>
     </div>
     <ul>
       {landingPages.map((p) => <li><a href={`/stay/${p.slug}`}>{p.audience}</a></li>)}
@@ -28,15 +28,15 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { background: var(--navy); color: rgba(255, 255, 255, 0.8); padding: clamp(4rem, 8vw, 6rem) 0 6rem; }
-  .footer__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; padding-bottom: 3rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
-  .footer__top :global(.logo-full) { width: 210px; }
-  .footer__line { font-size: clamp(2rem, 4vw, 3.2rem); color: #ffd27a; margin: 0; }
-  .footer__cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-top: 2.5rem; }
+  .footer { background: var(--navy); color: rgba(255, 255, 255, 0.8); padding: clamp(2.5rem, 5vw, 3.5rem) 0 5rem; }
+  .footer__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; padding-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+  .footer__top :global(.logo-full) { width: 130px; }
+  .footer__line { font-size: clamp(1.6rem, 3vw, 2.4rem); color: #ffd27a; margin: 0; }
+  .footer__cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-top: 1.75rem; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; align-content: start; }
   a { text-decoration: none; }
   a:hover { color: var(--white); text-decoration: underline; }
   .muted { opacity: 0.6; }
-  .footer__base { margin-top: 3rem; font-size: 0.8rem; opacity: 0.5; }
+  .footer__base { margin-top: 2rem; font-size: 0.8rem; opacity: 0.5; }
   @media (max-width: 700px) { .footer__cols { grid-template-columns: 1fr 1fr; } .footer__cols > div { grid-column: 1 / -1; } }
 </style>
