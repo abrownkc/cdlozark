@@ -3,7 +3,7 @@
  * guide on the old site. Edit freely; each list renders in order.
  * Directions links open Google Maps from the guest's own location.
  */
-import lakeBurger from '../assets/guide/lake-burger-logo.jpg';
+import lakeBurger from '../assets/guide/lake-burger-gravois-mills-logo.png';
 import jollyRogers from '../assets/guide/jolly-rogers-grub-and-grog-logo.png';
 import coconuts from '../assets/guide/coconuts-caribbean-beach-bar-logo.png';
 import tavern from '../assets/guide/tavern-trattoria-logo.jpg';
