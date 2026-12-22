@@ -20,6 +20,8 @@ import moffitt from '../assets/guide/moffitt-point-market-logo.png';
 import carmelitas from '../assets/guide/carmelitas-mexican-restaurant-laurie-logo.jpg';
 import bombay from '../assets/guide/bombay-boat-rental-logo.png';
 import sandman from '../assets/guide/sandman-charters-logo.png';
+import waterTaxi from '../assets/guide/lake-of-the-ozarks-water-taxi-logo.png';
+import playinHooky from '../assets/guide/playin-hooky-water-taxi-charters-logo.png';
 import grill from '../assets/guide/weber-gas-grill-on-the-deck.jpg';
 import dockSpeakers from '../assets/guide/dock-bluetooth-speaker-instructions.jpg';
 
@@ -144,19 +146,24 @@ export const guide = {
         { label: 'Jet skis', icon: 'jet-ski' },
       ],
       list: [
-        { label: 'Franky & Louie’s', href: 'https://www.frankyandlouies.com/boat-rentals', logo: frankyLouies },
-        { label: 'Coconuts', href: 'https://www.coconutsrvresort.com/book-online/?availability_facility_hire', logo: coconuts },
-        { label: 'BomBay Boat Rental Co.', href: 'https://www.bombayboatrental.com/', logo: bombay },
-      ] as { label: string; href: string; logo?: ImageMetadata; icon?: string }[],
+        { label: 'Coconuts', href: 'https://www.coconutsrvresort.com/book-online/?availability_facility_hire', logo: coconuts, note: 'Rentals from the Coconuts RV Resort marina on the Gravois Arm. Book online.' },
+        { label: 'BomBay Boat Rental', href: 'https://www.bombayboatrental.com/', logo: bombay, note: 'Tritoons, Cobalt ski boats and WaveRunners from five docks around the lake. Drivers 21+.' },
+        { label: 'Franky & Louie’s', href: 'https://www.frankyandlouies.com/boat-rentals', logo: frankyLouies, note: 'Full- and half-day rentals, including new tritoons, from their beachfront marina at the 10 mile marker.' },
+      ] as { label: string; href: string; logo?: ImageMetadata; icon?: string; note?: string }[],
       tip: 'Renting a boat or jet ski? Keep it in our slip or on the PWC lift for your whole stay.',
     },
     ride: {
-      text: 'Rather not drive? Get a ride on the water:',
+      text: 'Rather not drive? Let a captain handle it. A few good options:',
+      types: [
+        { label: 'Private charters', icon: 'ship' },
+        { label: 'Water taxis', icon: 'pontoon' },
+        { label: 'Bar-hop cruises', icon: 'party-popper' },
+      ],
+      // Each shows as a logo card like the rental companies.
       list: [
-        { label: 'Sandman Charters', icon: 'ship', logo: sandman, href: 'https://www.sandman-charters.com/', note: 'Private charters on a 42′ yacht for up to 12, with a licensed captain and first mate. Sunset cruises, too, or hire a captain for your own boat.' },
-        { label: 'Anchor', icon: 'smartphone', href: 'https://www.anchorrides.com/home', note: 'Download the app and get picked up anywhere, like Uber for the water.' },
-        { label: 'Lake of the Ozarks Water Taxi', icon: 'pontoon', href: 'https://www.lakeozarkswatertaxi.com/', note: 'Point A to point B by boat.' },
-        { label: 'Playin’ Hooky', icon: 'party-popper', href: 'https://playinhookyatthelake.com/', note: 'Group bar-hopping charters, several a day on in-season weekends.' },
+        { label: 'Sandman Charters', icon: 'ship', logo: sandman, href: 'https://www.sandman-charters.com/', note: 'Private charters on a 42′ yacht for up to 12, with a licensed captain and first mate.' },
+        { label: 'LOZ Water Taxi', icon: 'pontoon', logo: waterTaxi, href: 'https://www.lakeozarkswatertaxi.com/', note: 'Point A to point B by boat.' },
+        { label: 'Playin’ Hooky', icon: 'party-popper', logo: playinHooky, href: 'https://playinhookyatthelake.com/', note: 'Group bar-hopping charters, several a day on in-season weekends.' },
       ],
     },
   },

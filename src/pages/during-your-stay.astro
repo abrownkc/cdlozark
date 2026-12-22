@@ -94,38 +94,8 @@ const sections: [string, string, string, GuideItem[]][] = [
   <section class="g-boats" id="boats" aria-labelledby="boats-h">
     <Image src={photos.exteriorLakeside} alt="" class="g-boats__img" widths={[750, 1200, 1800]} sizes="100vw" />
     <div class="wrap g-boats__body">
-      <h2 id="boats-h" class="display g-title g-title--light">Boat &amp; jet ski rentals <span class="accent">Get out on the water.</span></h2>
+      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals <span class="accent">Get out on the water.</span></h2>
       <p class="g-sub"><Icon name="map-pin" size={16} /> We’re at the 4 mile marker on the Gravois Arm.</p>
-      <div class="g-boats__grid">
-        <div class="g-panel">
-          <h3><span class="g-ico g-ico--gold"><Icon name="pontoon" size={22} /></span> Drive your own</h3>
-          <ul class="g-types">
-            {guide.boats.rent.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
-          </ul>
-          <p>{guide.boats.rent.text}</p>
-          <ul class="g-renters">
-            {guide.boats.rent.list.map((l) => (
-              <li>
-                <a href={l.href} {...ext}>
-                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon || 'pontoon'} size={40} />}</span>
-                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p class="g-tip g-tip--dark"><Icon name="anchor" size={16} /> {guide.boats.rent.tip}</p>
-        </div>
-        <div class="g-panel">
-          <h3><span class="g-ico g-ico--gold"><Icon name="ship" size={22} /></span> Have someone drive you</h3>
-          <p>{guide.boats.ride.text}</p>
-          <ul class="g-rides">
-            {guide.boats.ride.list.map((l) => (
-              <li><span class="g-rides__ico"><Icon name={l.icon} size={20} /></span><div>{l.logo && <span class="g-rides__logo"><Image src={l.logo} alt="" width={150} densities={[1, 2]} loading="lazy" /></span>}<a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> <span>{l.note}</span></div></li>
-            ))}
-          </ul>
-        </div>
-      </div>
       {(() => { const r = guide.boats.ramp; return (
         <article class="g-ramp">
           {r.logo && <div class="g-ramp__logo"><Image src={r.logo} alt="Missouri Department of Conservation logo" width={140} densities={[1, 2]} loading="lazy" /></div>}
@@ -140,6 +110,47 @@ const sections: [string, string, string, GuideItem[]][] = [
           </div>
         </article>
       ); })()}
+      <div class="g-boats__grid">
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="pontoon" size={22} /></span> Drive your own</h3>
+          <ul class="g-types">
+            {guide.boats.rent.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
+          </ul>
+          <p class="g-panel__intro">{guide.boats.rent.text}</p>
+          <ul class="g-renters">
+            {guide.boats.rent.list.map((l) => (
+              <li>
+                <a href={l.href} {...ext}>
+                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon || 'pontoon'} size={40} />}</span>
+                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
+                  {l.note && <span class="g-renters__note">{l.note}</span>}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="g-tip g-tip--dark"><Icon name="anchor" size={16} /> {guide.boats.rent.tip}</p>
+        </div>
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="ship" size={22} /></span> Have someone drive you</h3>
+          <ul class="g-types">
+            {guide.boats.ride.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
+          </ul>
+          <p class="g-panel__intro">{guide.boats.ride.text}</p>
+          <ul class="g-renters">
+            {guide.boats.ride.list.map((l) => (
+              <li>
+                <a href={l.href} {...ext}>
+                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon} size={40} />}</span>
+                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
+                  <span class="g-renters__note">{l.note}</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -267,7 +278,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-subnav a.is-active { border-bottom-color: var(--signal); }
 
   /* Boat ramp */
-  .g-ramp { display: grid; grid-template-columns: 200px 1fr; margin-top: 1.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); }
+  .g-ramp { display: grid; grid-template-columns: 200px 1fr; margin-bottom: 1.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); }
   .g-ramp__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
   .g-ramp__logo :global(img) { width: 100%; max-width: 140px; height: auto; }
   .g-ramp__body { padding: 1.25rem 1.5rem; }
@@ -312,15 +323,17 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-boats__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .g-boats::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(6, 20, 42, 0.86); }
   .g-sub { display: flex; align-items: center; gap: 0.4rem; margin: -1rem 0 2rem; color: #ffd27a; font-weight: 600; }
-  .g-boats__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .g-boats__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  /* Both panels share rows (heading, chips, intro, logo cards, tip) so the logo cards line up side by side. */
+  .g-boats__grid > .g-panel { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; align-content: start; }
+  .g-panel__intro { align-self: end; }
+  .g-panel__intro { margin: 0; }
+  .g-boats__grid .g-renters { align-self: stretch; }
   .g-panel { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); padding: 1.5rem; backdrop-filter: blur(4px); }
   .g-panel h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; margin: 0 0 0.9rem; }
   .g-ico--gold { position: static; background: #ffd27a; color: var(--navy); box-shadow: none; }
   .g-panel p { color: rgba(255, 255, 255, 0.85); }
   .g-tip--dark { color: #fff !important; }
-  .g-rides { list-style: none; padding: 0; margin: 1rem 0 0; }
-  .g-rides li { padding: 0.75rem 0; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.8); }
-  .g-rides a { color: #fff; font-weight: 700; display: block; margin-bottom: 0.15rem; }
 
   .g-types { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .g-types li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border: 1px solid rgba(255, 210, 122, 0.45); color: #ffd27a; font-weight: 700; font-size: 0.85rem; }
@@ -329,11 +342,17 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-renters a:hover, .g-renters a:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
   .g-renters__logo { height: 96px; display: grid; place-items: center; padding: 0.75rem; color: var(--navy); }
   .g-renters__logo :global(img) { max-height: 72px; max-width: 100%; width: auto; height: auto; }
-  .g-renters__name { padding: 0.55rem 0.6rem; font-weight: 700; font-size: 0.85rem; text-align: center; border-top: 1px solid var(--rule); margin-top: auto; }
-  .g-rides li { display: flex; gap: 0.75rem; align-items: flex-start; }
-  .g-rides__logo { display: inline-block; background: #fff; padding: 0.35rem 0.6rem; margin-bottom: 0.4rem; }
-  .g-rides__logo :global(img) { display: block; height: 34px; width: auto; }
-  .g-rides__ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #ffd27a; color: var(--navy); margin-top: 2px; }
+  .g-renters__name { padding: 0.55rem 0.6rem; font-weight: 700; font-size: 0.85rem; text-align: center; border-top: 1px solid var(--rule); }
+  .g-renters__note { padding: 0 0.7rem 0.7rem; margin-top: -0.2rem; font-size: 0.78rem; line-height: 1.35; color: var(--muted); text-align: center; }
+  .g-renters__logo { flex: none; }
+  /* Phones: one card per row, logo left, name and note right. */
+  @media (max-width: 560px) {
+    .g-renters { grid-template-columns: 1fr; }
+    .g-renters a { display: grid; grid-template-columns: 112px 1fr; grid-template-rows: auto 1fr; }
+    .g-renters__logo { grid-row: 1 / 3; height: auto; min-height: 88px; border-right: 1px solid var(--rule); }
+    .g-renters__name { border-top: 0; text-align: left; padding: 0.7rem 0.8rem 0.2rem; }
+    .g-renters__note { text-align: left; margin-top: 0; padding: 0 0.8rem 0.75rem; }
+  }
 
   /* Featured: Lake Burger */
   .g-feature { display: grid; grid-template-columns: 200px 240px 1fr; margin-bottom: 2rem; background: var(--paper); box-shadow: 0 1px 2px rgba(6, 20, 42, 0.06); }
@@ -385,6 +404,8 @@ const sections: [string, string, string, GuideItem[]][] = [
   @media (max-width: 760px) {
     .g-jump { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .g-boats__grid, .g-feature, .g-ramp { grid-template-columns: 1fr; }
+    .g-boats__grid { row-gap: 1.5rem; }
+    .g-boats__grid > .g-panel { display: block; }
     .g-ramp__logo { padding: 1rem; }
     .g-subnav { margin-top: 1.25rem; }
     .g-subnav a { padding: 0.75rem 0.7rem; font-size: 0.85rem; }
