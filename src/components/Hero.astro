@@ -89,6 +89,8 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
   .hero__facts { border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.9rem; }
   .hero__facts .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 2.25rem; padding-block: 1.1rem; }
   .hero__proof { margin-left: auto; color: #ffd27a; }
+  /* Phones: size the headline so "The dock’s open." stays on one line. */
+  @media (max-width: 480px) { h1.hero__title--script { font-size: 9.6vw; } }
   @media (max-width: 700px) {
     .hero__proof { margin-left: 0; }
     .hero__loc { display: none; }

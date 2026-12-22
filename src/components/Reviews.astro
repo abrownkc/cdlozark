@@ -104,6 +104,7 @@ const boards = [
   .reviews__lead blockquote {
     margin: 0; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; text-transform: none;
   }
+  @media (min-width: 861px) { .reviews__lead { max-width: none; } .reviews__lead blockquote { white-space: nowrap; } }
   .reviews__lead-rest { font-size: 1.1rem; max-width: 44rem; margin: 1rem 0 0; }
   .reviews__lead figcaption { margin-top: 1rem; font-weight: 600; color: var(--signal); display: flex; align-items: center; gap: 0.75rem; }
   .marquee { display: grid; gap: 1.25rem; overflow: hidden; padding: 0.5rem 0;

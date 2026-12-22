@@ -104,7 +104,7 @@ const sections: [string, string, string, GuideItem[]][] = [
             <h3>{r.name}</h3>
             <p class="g-travel g-travel--light"><span><Icon name="car" size={15} /> {r.travel.car}<span class="sr-only"> by car</span></span></p>
             {r.tags && <ul class="g-tags g-tags--dark">{r.tags.map((t) => <li>{t}</li>)}</ul>}
-            {r.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {r.address}</p>}
+            {r.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {r.address}</p>}
             {r.notes.map((n) => <p>{n}</p>)}
             {r.links && <p class="g-links g-links--light">{r.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {r.name} (opens in a new tab)</span></a>)}</p>}
           </div>
@@ -169,10 +169,12 @@ const sections: [string, string, string, GuideItem[]][] = [
             {f.logo && <div class="g-feature__logo"><Image src={f.logo} alt={`${f.name} logo`} width={220} densities={[1, 2]} /></div>}
             <div class="g-feature__body">
               <p class="g-feature__kicker">Right up the road</p>
-              <h3>{f.name}</h3>
-              {f.tags && <ul class="g-tags">{f.tags.map((t) => <li>{t}</li>)}</ul>}
+              <div class="g-feature__head">
+                <h3>{f.name}</h3>
+                {f.tags && <ul class="g-tags">{f.tags.map((t) => <li>{t}</li>)}</ul>}
+              </div>
               {f.notes.map((n) => <p>{n}</p>)}
-              {f.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {f.address}</p>}
+              {f.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {f.address}</p>}
               {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {f.name} (opens in a new tab)</span></a>)}</p>}
             </div>
           </article>
@@ -199,7 +201,7 @@ const sections: [string, string, string, GuideItem[]][] = [
                 </div>
               </div>
               {p.tags && <ul class="g-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
-              {p.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {p.address}</p>}
+              {p.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {p.address}</p>}
               {p.notes.map((n) => <p>{n}</p>)}
               {p.links && (
                 <p class="g-links">
@@ -365,6 +367,11 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-feature__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.4rem; }
   .g-feature h3 { font-size: 1.5rem; margin: 0 0 0.5rem; }
   .g-feature p { color: var(--muted); margin: 0 0 0.5rem; }
+  /* Name and tags share one line to save vertical space; tags are white boxes on the paper card. */
+  .g-feature__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-bottom: 0.6rem; }
+  .g-feature__head h3 { margin: 0; }
+  .g-feature__head .g-tags { margin: 0; }
+  .g-feature__head .g-tags li { background: #fff; }
 
   /* Place cards */
   .g-places { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 1.25rem; }
@@ -383,7 +390,9 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-tags { list-style: none; padding: 0; margin: 0 0 0.65rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
   .g-tags li { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.55rem; background: var(--paper); color: var(--navy); }
   .g-place p { color: var(--muted); margin: 0 0 0.45rem; font-size: 0.95rem; }
-  .g-addr { display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem !important; }
+  .g-addr { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.9rem !important; }
+  /* Keep every pin the same size, even when the address wraps to two lines. */
+  .g-addr :global(svg), .g-sub :global(svg) { flex: none; width: 16px; height: 16px; margin-top: 0.15em; }
   .g-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.6rem !important; }
   .g-links a { font-weight: 700; font-size: 0.9rem; color: var(--navy); white-space: nowrap; }
   .g-links a:hover { color: var(--signal); }

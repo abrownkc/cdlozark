@@ -412,7 +412,7 @@ export const landingPages = [
     subhead: 'Swim off your own dock, Lake Burger a 60-second walk away, three full baths so nobody fights over the shower.',
     heroImage: 'privateDock',
     points: ['Easy WetSteps ladder in and out of the lake', 'Three full bathrooms', 'Shaded dock for the grown-ups', 'Bring the boat: 12′ × 32′ slip'],
-    noindex: false,
+    noindex: true,
   },
   {
     slug: 'bachelorette-weekend',

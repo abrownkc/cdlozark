@@ -1,6 +1,10 @@
 ---
-import { site, landingPages } from '../data/site';
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
 import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import airbnbMark from '../assets/brand/airbnb-mark-white.png';
+import vrboMark from '../assets/brand/vrbo-mark-white.png';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
@@ -15,16 +19,15 @@ const year = new Date().getFullYear();
       <p class="muted">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</p>
     </div>
     <ul>
-      {landingPages.map((p) => <li><a href={`/stay/${p.slug}`}>{p.audience}</a></li>)}
-    </ul>
-    <ul>
       <li><a href="/#book">Check dates</a></li>
       <li><a href="/during-your-stay">During your stay</a></li>
       <li><a href="/house-rules">House rules</a></li>
-      <li><a href={site.booking.airbnbUrl} target="_blank" rel="noopener">Airbnb</a></li>
-      <li><a href={site.booking.vrboUrl} target="_blank" rel="noopener">Vrbo</a></li>
-      {site.social.instagram && <li><a href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
-      {site.social.facebook && <li><a href={site.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></li>}
+    </ul>
+    <ul class="footer__icons">
+      <li><a href={site.booking.airbnbUrl} target="_blank" rel="noopener" aria-label="Airbnb (opens in a new tab)" title="Airbnb"><Image src={airbnbMark} alt="" height={22} densities={[1, 2]} format="webp" /></a></li>
+      <li><a href={site.booking.vrboUrl} target="_blank" rel="noopener" aria-label="Vrbo (opens in a new tab)" title="Vrbo"><Image src={vrboMark} alt="" height={22} densities={[1, 2]} format="webp" /></a></li>
+      {site.social.instagram && <li><a href={site.social.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)" title="Instagram"><Icon name="instagram" size={22} /></a></li>}
+      {site.social.facebook && <li><a href={site.social.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook (opens in a new tab)" title="Facebook"><Icon name="facebook" size={22} /></a></li>}
     </ul>
   </div>
   <div class="wrap footer__base">© {year} {site.name}</div>
@@ -40,6 +43,10 @@ const year = new Date().getFullYear();
   a { text-decoration: none; }
   a:hover { color: var(--white); text-decoration: underline; }
   .muted { opacity: 0.6; }
+  .footer__icons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .footer__icons a { display: grid; place-items: center; width: 46px; height: 46px; color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.55); border-radius: 2px; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+  .footer__icons a:hover, .footer__icons a:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: #fff; transform: translateY(-2px); text-decoration: none; }
+  .footer__icons :global(img) { height: 22px; width: auto; }
   .footer__base { margin-top: 2rem; font-size: 0.8rem; opacity: 0.5; }
-  @media (max-width: 700px) { .footer__cols { grid-template-columns: 1fr 1fr; } .footer__cols > div { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .footer__cols { grid-template-columns: 1fr 1fr; } .footer__cols > div, .footer__icons { grid-column: 1 / -1; } }
 </style>
