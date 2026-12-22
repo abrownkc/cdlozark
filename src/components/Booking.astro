@@ -4,7 +4,8 @@ import { site } from '../data/site';
 import airbnbMark from '../assets/brand/airbnb-mark-white.png';
 import vrboMark from '../assets/brand/vrbo-mark-white.png';
 import Calendar from './Calendar.astro';
-const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
+const { embedHtml, ratesCalendarHtml, airbnbUrl, vrboUrl } = site.booking;
+const fees = site.fees;
 const formKey = site.forms.web3formsKey;
 ---
 <section class="book" id="book">
@@ -27,7 +28,17 @@ const formKey = site.forms.web3formsKey;
 
   <div class="book__main">
     {embedHtml ? (
-      <div class="book__embed" set:html={embedHtml} />
+      <>
+        {ratesCalendarHtml && (
+          <div class="book__rates">
+            <h3 class="book__label">Nightly rates</h3>
+            <div class="book__rates-cal" set:html={ratesCalendarHtml} />
+            <p class="book__note">Per night. The quote below adds the ${fees.cleaning} cleaning fee, tax, and any pet or extra-guest fees.</p>
+          </div>
+        )}
+        <h3 class="book__label">Book or ask a question</h3>
+        <div class="book__embed" set:html={embedHtml} />
+      </>
     ) : (
       <form name="inquiry" method="POST" action="https://api.web3forms.com/submit" data-key={formKey ? 'yes' : ''}>
         <input type="hidden" name="access_key" value={formKey} />
@@ -185,6 +196,11 @@ const formKey = site.forms.web3formsKey;
   form { display: grid; gap: 1.5rem; max-width: 720px; }
   /* Room for the OwnerRez widget while it loads, so the page doesn't jump. */
   .book__embed { max-width: 720px; min-height: 620px; }
+  .book__rates { max-width: 720px; margin-bottom: 2.5rem; }
+  .book__rates-cal { min-height: 380px; }
+  .book__rates-cal :global(iframe) { width: 100% !important; border: 0; color-scheme: light; }
+  .book__label { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.15rem; margin: 0 0 1rem; color: var(--navy); }
+  .book__note { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--muted); }
   .book__embed :global(iframe) { width: 100% !important; border: 0; color-scheme: light; }
   .row { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 1.5rem; }
   .row--2 { grid-template-columns: 1fr 1fr; }

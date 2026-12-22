@@ -132,6 +132,8 @@ export const site = {
      */
     embedHtml: `<div class="ownerrez-widget" data-propertyId="0de5129b9e624cc38c5496c8888c1541" data-widget-type="Casa Del Lago - Booking - Booking/Inquiry" data-widgetId="b889e54ac5ce4b9faf53753139eb5038"></div>
 <script src="https://app.ownerrez.com/widget.js"></script>`, // OwnerRez "Casa Del Lago - Booking" widget. Its styles live in OwnerRez (docs/ownerrez-booking-widget.css).
+    /** OwnerRez "Multiple Month Calendar" widget: shows nightly rates above the booking form. Leave '' to hide. */
+    ratesCalendarHtml: `<div class="ownerrez-widget" data-propertyId="0de5129b9e624cc38c5496c8888c1541" data-widget-type="Casa Del Lago - Multiple Month Calendar" data-widgetId="14417fbc860c4f5185b64a6045bc5f3e"></div>`, // styles: docs/ownerrez-widget.css
     airbnbUrl: 'https://www.airbnb.com/p/cdlozark',
     vrboUrl: 'https://www.vrbo.com/1584269',
     /** Booked dates come from your Airbnb + Vrbo calendars (see README → Availability calendar). */
