@@ -8,7 +8,9 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // Run worker/index.js before serving files, so the cdlozark.com → www redirect also applies to real pages.
+    "run_worker_first": true
   },
   // Keep variables you set in the dashboard when the site redeploys.
   "keep_vars": true,
