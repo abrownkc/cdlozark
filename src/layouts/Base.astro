@@ -37,7 +37,7 @@ const jsonLd = {
   ...(site.contact.phone && { telephone: site.contact.phone }),
   ...(site.contact.email && { email: site.contact.email }),
   ...(site.geo && { geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon } }),
-  ...([site.social.instagram, site.social.facebook].some(Boolean) && { sameAs: [site.social.instagram, site.social.facebook].filter(Boolean) }),
+  ...([site.social.instagram, site.social.facebook, site.social.linkedin].some(Boolean) && { sameAs: [site.social.instagram, site.social.facebook, site.social.linkedin].filter(Boolean) }),
   address: {
     '@type': 'PostalAddress',
     ...(site.address.street && { streetAddress: site.address.street }),

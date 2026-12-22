@@ -100,6 +100,7 @@ export const site = {
     instagram: 'https://www.instagram.com/cdlozark/',
     instagramHandle: 'cdlozark',
     facebook: 'https://www.facebook.com/cdlozark/',
+    linkedin: 'https://www.linkedin.com/company/cdlozark/',
     /**
      * Live Instagram feed (optional). Make a free feed at behold.so, connect your Instagram,
      * choose "JSON", and paste the feed URL here, e.g. 'https://feeds.behold.so/AbC123'.
