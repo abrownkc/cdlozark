@@ -8,8 +8,8 @@ import { guide, type GuideItem, type Place } from '../data/guide';
 const jump = [
   ['inside', 'Inside', 'tv'],
   ['outside', 'Decks & dock', 'speaker'],
-  ['boats', 'Boats', 'pontoon'],
-  ['supplies', 'Groceries & ramp', 'shopping-cart'],
+  ['boats', 'Boats & ramp', 'pontoon'],
+  ['supplies', 'Groceries', 'shopping-cart'],
   ['food', 'Food & drinks', 'utensils'],
 ];
 const facts = [
@@ -49,6 +49,12 @@ const sections: [string, string, string, GuideItem[]][] = [
       <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
     ))}
   </ul>
+
+  <nav class="g-subnav" aria-label="Guide sections" data-subnav>
+    <div class="wrap g-subnav__inner">
+      {jump.map(([id, label, icon]) => <a href={`#${id}`} data-sec={id}><Icon name={icon} size={17} /><span>{label}</span></a>)}
+    </div>
+  </nav>
 
   {sections.map(([id, title, script, items]) => (
     <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
@@ -93,9 +99,20 @@ const sections: [string, string, string, GuideItem[]][] = [
       <div class="g-boats__grid">
         <div class="g-panel">
           <h3><span class="g-ico g-ico--gold"><Icon name="pontoon" size={22} /></span> Drive your own</h3>
+          <ul class="g-types">
+            {guide.boats.rent.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
+          </ul>
           <p>{guide.boats.rent.text}</p>
-          <ul class="g-pills">
-            {guide.boats.rent.list.map((l) => <li><a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>)}
+          <ul class="g-renters">
+            {guide.boats.rent.list.map((l) => (
+              <li>
+                <a href={l.href} {...ext}>
+                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon || 'pontoon'} size={40} />}</span>
+                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
           </ul>
           <p class="g-tip g-tip--dark"><Icon name="anchor" size={16} /> {guide.boats.rent.tip}</p>
         </div>
@@ -104,15 +121,29 @@ const sections: [string, string, string, GuideItem[]][] = [
           <p>{guide.boats.ride.text}</p>
           <ul class="g-rides">
             {guide.boats.ride.list.map((l) => (
-              <li><a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> <span>{l.note}</span></li>
+              <li><span class="g-rides__ico"><Icon name={l.icon} size={20} /></span><div>{l.logo && <span class="g-rides__logo"><Image src={l.logo} alt="" width={150} densities={[1, 2]} loading="lazy" /></span>}<a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> <span>{l.note}</span></div></li>
             ))}
           </ul>
         </div>
       </div>
+      {(() => { const r = guide.boats.ramp; return (
+        <article class="g-ramp">
+          {r.logo && <div class="g-ramp__logo"><Image src={r.logo} alt="Missouri Department of Conservation logo" width={140} densities={[1, 2]} loading="lazy" /></div>}
+          <div class="g-ramp__body">
+            <p class="g-ramp__kicker">Bringing your own boat?</p>
+            <h3>{r.name}</h3>
+            <p class="g-travel g-travel--light"><span><Icon name="car" size={15} /> {r.travel.car}<span class="sr-only"> by car</span></span></p>
+            {r.tags && <ul class="g-tags g-tags--dark">{r.tags.map((t) => <li>{t}</li>)}</ul>}
+            {r.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {r.address}</p>}
+            {r.notes.map((n) => <p>{n}</p>)}
+            {r.links && <p class="g-links g-links--light">{r.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {r.name} (opens in a new tab)</span></a>)}</p>}
+          </div>
+        </article>
+      ); })()}
     </div>
   </section>
 
-  {[['supplies', 'Groceries & boat ramp', 'Forgot the ice?', guide.supplies, null], ['food', 'Food & drinks', 'Hungry yet?', restaurants, featured]].map(([id, title, script, places, feat]) => (
+  {[['supplies', 'Groceries & supplies', 'Forgot the ice?', guide.supplies, null], ['food', 'Food & drinks', 'Hungry yet?', restaurants, featured]].map(([id, title, script, places, feat]) => (
     <section class="g-sec" id={id as string} aria-labelledby={`${id}-h`}>
       <div class="wrap">
         <h2 id={`${id}-h`} class="display g-title">{title as string} <span class="accent">{script as string}</span></h2>
@@ -130,6 +161,7 @@ const sections: [string, string, string, GuideItem[]][] = [
               <h3>{f.name}</h3>
               {f.tags && <ul class="g-tags">{f.tags.map((t) => <li>{t}</li>)}</ul>}
               {f.notes.map((n) => <p>{n}</p>)}
+              {f.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {f.address}</p>}
               {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {f.name} (opens in a new tab)</span></a>)}</p>}
             </div>
           </article>
@@ -186,6 +218,23 @@ const sections: [string, string, string, GuideItem[]][] = [
   </section>
 </Base>
 
+<script>
+  // Highlight the section in view in the floating menu, and keep the active link visible.
+  const sub = document.querySelector<HTMLElement>('[data-subnav]');
+  if (sub && 'IntersectionObserver' in window) {
+    const links = new Map([...sub.querySelectorAll<HTMLAnchorElement>('a[data-sec]')].map((a) => [a.dataset.sec!, a]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.classList.remove('is-active'));
+        const a = links.get(e.target.id);
+        if (a) { a.classList.add('is-active'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+</script>
+
 <style>
   /* Header */
   .g-head { position: relative; isolation: isolate; color: #fff; padding: clamp(4rem, 9vw, 7rem) 0 clamp(2.5rem, 5vw, 3.5rem); overflow: hidden; }
@@ -208,8 +257,30 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-facts strong { font-size: 1.35rem; font-weight: 800; color: var(--navy); line-height: 1.1; }
   .g-facts li > span:last-child { font-size: 0.85rem; color: var(--muted); }
 
+  /* Floating section menu */
+  .g-subnav { position: sticky; top: 76px; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); margin-top: 2rem; }
+  .g-subnav__inner { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+  .g-subnav__inner::-webkit-scrollbar { display: none; }
+  .g-subnav a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.85rem 0.9rem; font-weight: 700; font-size: 0.9rem; color: var(--navy); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s; }
+  .g-subnav a :global(.icon) { color: var(--signal); }
+  .g-subnav a:hover { color: var(--signal); }
+  .g-subnav a.is-active { border-bottom-color: var(--signal); }
+
+  /* Boat ramp */
+  .g-ramp { display: grid; grid-template-columns: 200px 1fr; margin-top: 1.5rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); }
+  .g-ramp__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
+  .g-ramp__logo :global(img) { width: 100%; max-width: 140px; height: auto; }
+  .g-ramp__body { padding: 1.25rem 1.5rem; }
+  .g-ramp__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffd27a; margin: 0 0 0.3rem; }
+  .g-ramp h3 { font-size: 1.25rem; margin: 0 0 0.35rem; }
+  .g-ramp p { color: rgba(255, 255, 255, 0.85); margin: 0 0 0.45rem; }
+  .g-travel--light { color: #ffd27a !important; margin-bottom: 0.6rem !important; }
+  .g-tags--dark li { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  .g-links--light a { color: #fff; }
+  .g-links--light a:hover { color: #ffd27a; }
+
   /* Sections */
-  .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 70px; }
+  .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 140px; }
   .g-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0 0 2rem; }
   .g-title .accent { display: block; position: relative; color: var(--signal); font-size: 0.85em; line-height: 0.9; margin: -0.05em 0 0 0.5em; transform: rotate(-3deg); transform-origin: left center; text-transform: none; }
   .g-title--light { color: #fff; }
@@ -237,7 +308,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-tip :global(.icon) { flex: none; margin-top: 3px; }
 
   /* Boats */
-  .g-boats { position: relative; isolation: isolate; color: #fff; margin-top: clamp(3.5rem, 7vw, 5rem); padding: clamp(3.5rem, 7vw, 5rem) 0; scroll-margin-top: 70px; overflow: hidden; }
+  .g-boats { position: relative; isolation: isolate; color: #fff; margin-top: clamp(3.5rem, 7vw, 5rem); padding: clamp(3.5rem, 7vw, 5rem) 0; scroll-margin-top: 140px; overflow: hidden; }
   .g-boats__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .g-boats::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(6, 20, 42, 0.86); }
   .g-sub { display: flex; align-items: center; gap: 0.4rem; margin: -1rem 0 2rem; color: #ffd27a; font-weight: 600; }
@@ -246,13 +317,23 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-panel h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; margin: 0 0 0.9rem; }
   .g-ico--gold { position: static; background: #ffd27a; color: var(--navy); box-shadow: none; }
   .g-panel p { color: rgba(255, 255, 255, 0.85); }
-  .g-pills { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .g-pills a { display: inline-block; padding: 0.55rem 1rem; background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; transition: background 0.15s, color 0.15s; }
-  .g-pills a:hover, .g-pills a:focus-visible { background: var(--signal); color: #fff; }
   .g-tip--dark { color: #fff !important; }
   .g-rides { list-style: none; padding: 0; margin: 1rem 0 0; }
   .g-rides li { padding: 0.75rem 0; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.8); }
   .g-rides a { color: #fff; font-weight: 700; display: block; margin-bottom: 0.15rem; }
+
+  .g-types { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .g-types li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border: 1px solid rgba(255, 210, 122, 0.45); color: #ffd27a; font-weight: 700; font-size: 0.85rem; }
+  .g-renters { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .g-renters a { display: flex; flex-direction: column; height: 100%; background: #fff; color: var(--navy); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+  .g-renters a:hover, .g-renters a:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+  .g-renters__logo { height: 96px; display: grid; place-items: center; padding: 0.75rem; color: var(--navy); }
+  .g-renters__logo :global(img) { max-height: 72px; max-width: 100%; width: auto; height: auto; }
+  .g-renters__name { padding: 0.55rem 0.6rem; font-weight: 700; font-size: 0.85rem; text-align: center; border-top: 1px solid var(--rule); margin-top: auto; }
+  .g-rides li { display: flex; gap: 0.75rem; align-items: flex-start; }
+  .g-rides__logo { display: inline-block; background: #fff; padding: 0.35rem 0.6rem; margin-bottom: 0.4rem; }
+  .g-rides__logo :global(img) { display: block; height: 34px; width: auto; }
+  .g-rides__ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #ffd27a; color: var(--navy); margin-top: 2px; }
 
   /* Featured: Lake Burger */
   .g-feature { display: grid; grid-template-columns: 200px 240px 1fr; margin-bottom: 2rem; background: var(--paper); box-shadow: 0 1px 2px rgba(6, 20, 42, 0.06); }
@@ -261,14 +342,13 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-feature__stat span { font-family: var(--font-accent); font-style: var(--accent-style); font-size: 1.3rem; }
   .g-feature__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
   .g-feature__logo :global(img) { width: 100%; max-width: 200px; height: auto; }
-  .g-feature__body { padding: 1.5rem 1.75rem; }
+  .g-feature__body { padding: 1.25rem 1.75rem; align-self: center; }
   .g-feature__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.4rem; }
-  .g-feature h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; margin: 0 0 0.75rem; }
+  .g-feature h3 { font-size: 1.5rem; margin: 0 0 0.5rem; }
   .g-feature p { color: var(--muted); margin: 0 0 0.5rem; }
 
   /* Place cards */
   .g-places { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 1.25rem; }
-  .g-places--supplies { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
   .g-place { border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 0 1.3rem 1rem; background: #fff; display: flex; flex-direction: column; transition: box-shadow 0.2s, transform 0.2s; }
   .g-place:hover { box-shadow: 0 10px 26px rgba(6, 20, 42, 0.1); transform: translateY(-2px); }
   .g-logo { margin: 0 -1.3rem 1.1rem; height: 150px; overflow: hidden; position: relative; display: grid; place-items: center; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--rule); }
@@ -285,8 +365,8 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-tags li { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.55rem; background: var(--paper); color: var(--navy); }
   .g-place p { color: var(--muted); margin: 0 0 0.45rem; font-size: 0.95rem; }
   .g-addr { display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem !important; }
-  .g-links { display: flex; gap: 1rem; margin-top: 0.6rem !important; }
-  .g-links a { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+  .g-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.6rem !important; }
+  .g-links a { font-weight: 700; font-size: 0.9rem; color: var(--navy); white-space: nowrap; }
   .g-links a:hover { color: var(--signal); }
 
   /* Help */
@@ -304,7 +384,10 @@ const sections: [string, string, string, GuideItem[]][] = [
   @media (max-width: 900px) { .g-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     .g-jump { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .g-boats__grid, .g-feature { grid-template-columns: 1fr; }
+    .g-boats__grid, .g-feature, .g-ramp { grid-template-columns: 1fr; }
+    .g-ramp__logo { padding: 1rem; }
+    .g-subnav { margin-top: 1.25rem; }
+    .g-subnav a { padding: 0.75rem 0.7rem; font-size: 0.85rem; }
     .g-feature__logo { padding: 1rem; }
     .g-feature__logo :global(img) { max-width: 160px; }
     .g-feature__stat { flex-direction: row; gap: 0.6rem; padding: 1rem; }

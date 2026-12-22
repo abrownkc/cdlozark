@@ -17,6 +17,9 @@ import townCountry from '../assets/guide/town-and-country-supermarket-laurie-mo.
 import woods from '../assets/guide/woods-supermarket-sunrise-beach-mo.jpg';
 import laptopMenu from '../assets/guide/laptop-menu-casa-del-lago.jpg';
 import moffitt from '../assets/guide/moffitt-point-market-logo.png';
+import carmelitas from '../assets/guide/carmelitas-mexican-restaurant-laurie-logo.jpg';
+import bombay from '../assets/guide/bombay-boat-rental-logo.png';
+import sandman from '../assets/guide/sandman-charters-logo.png';
 import grill from '../assets/guide/weber-gas-grill-on-the-deck.jpg';
 import dockSpeakers from '../assets/guide/dock-bluetooth-speaker-instructions.jpg';
 
@@ -57,17 +60,14 @@ export const guide = {
     {
       title: 'Wi-Fi',
       icon: 'wifi',
-      img: laptopMenu,
-      alt: 'Laptop screen showing the Casa Del Lago logo with a network menu open',
       code: { label: 'Network', value: 'CDL Ozark', icon: 'wifi' },
       text: ['The password is in your welcome email. High-speed internet, up to 100 Mbps, so streaming and video calls are no problem.'],
     },
     {
       title: 'Smart TVs',
       icon: 'tv',
-      photo: 'basementLiving',
-      pos: '72% 45%',
-      alt: 'Downstairs living room with the 55-inch smart TV and sectional',
+      img: laptopMenu,
+      alt: 'Laptop AirPlay menu listing the Casa Del Lago Basement and Casa Del Lago Kitchen TVs',
       text: [
         'There are two: a 55″ TV in the basement and a 34″ TV in the kitchen. There’s no cable at the lake, so sign in to your own Netflix, Hulu and so on, or stream music to set the mood.',
         'To cast from your phone, tablet or laptop, use Apple AirPlay or Google Chromecast. Turn the TV on first, then look for “Casa Del Lago Basement” or “Casa Del Lago Kitchen”.',
@@ -109,6 +109,7 @@ export const guide = {
       icon: 'grill-hot',
       img: grill,
       alt: 'The Weber gas grill on the deck overlooking the lake',
+      text: ['All the grilling tools are here: flipper, tongs and grill scraper.'],
       steps: [
         'Take off the grill cover and set it aside.',
         'Open the grill lid.',
@@ -121,39 +122,73 @@ export const guide = {
   ] as GuideItem[],
 
   boats: {
-    rent: {
-      text: 'Plenty of companies rent pontoons, tritoons, ski boats and jet skis. Book early so one’s waiting when you arrive. These are ones our guests have used:',
-      list: [
-        { label: 'Franky & Louie’s', href: 'https://www.frankyandlouies.com/boat-rentals' },
-        { label: 'Coconuts', href: 'https://www.coconutsrvresort.com/book-online/?availability_facility_hire' },
-        { label: 'BomBay', href: 'https://www.bombayboatrental.com/' },
-        { label: 'Anchor', href: 'https://www.anchorrides.com/' },
+    ramp: {
+      name: 'Gravois Mills Public Access',
+      icon: 'pontoon',
+      logo: mdc,
+      travel: { car: '8–10 min' },
+      tags: ['Free boat ramp', 'Parking', 'Picnic tables'],
+      address: '25705 MO-5, Gravois Mills, MO 65037',
+      notes: ['The closest free public boat launch we know of. Turn east off Highway 5 at the brown Conservation sign, at the north end of Gravois Mills.'],
+      links: [
+        { label: 'Website', href: 'https://mdc.mo.gov/discover-nature/places/gravois-mills-access' },
+        { label: 'Directions', href: dir('Gravois Mills Access, 25705 MO-5, Gravois Mills, MO 65037') },
       ],
+    } as Place,
+    rent: {
+      text: 'Book early so one’s waiting when you arrive. These are companies our guests have used:',
+      types: [
+        { label: 'Pontoons', icon: 'pontoon' },
+        { label: 'Tritoons', icon: 'pontoon' },
+        { label: 'Ski boats', icon: 'ship' },
+        { label: 'Jet skis', icon: 'jet-ski' },
+      ],
+      list: [
+        { label: 'Franky & Louie’s', href: 'https://www.frankyandlouies.com/boat-rentals', logo: frankyLouies },
+        { label: 'Coconuts', href: 'https://www.coconutsrvresort.com/book-online/?availability_facility_hire', logo: coconuts },
+        { label: 'BomBay Boat Rental Co.', href: 'https://www.bombayboatrental.com/', logo: bombay },
+      ] as { label: string; href: string; logo?: ImageMetadata; icon?: string }[],
       tip: 'Renting a boat or jet ski? Keep it in our slip or on the PWC lift for your whole stay.',
     },
     ride: {
       text: 'Rather not drive? Get a ride on the water:',
       list: [
-        { label: 'Skyfall Yacht Charters', href: 'https://www.skyfallcharter.com/', note: 'Captain and crew. An amazing experience; highly recommended.' },
-        { label: 'Anchor', href: 'https://www.anchorrides.com/home', note: 'Download the app and get picked up anywhere, like Uber for the water.' },
-        { label: 'Lake of the Ozarks Water Taxi', href: 'https://www.lakeozarkswatertaxi.com/', note: 'Point A to point B by boat.' },
-        { label: 'Playin’ Hooky', href: 'https://playinhookyatthelake.com/', note: 'Group bar-hopping charters, several a day on in-season weekends.' },
+        { label: 'Sandman Charters', icon: 'ship', logo: sandman, href: 'https://www.sandman-charters.com/', note: 'Private charters on a 42′ yacht for up to 12, with a licensed captain and first mate. Sunset cruises, too, or hire a captain for your own boat.' },
+        { label: 'Anchor', icon: 'smartphone', href: 'https://www.anchorrides.com/home', note: 'Download the app and get picked up anywhere, like Uber for the water.' },
+        { label: 'Lake of the Ozarks Water Taxi', icon: 'pontoon', href: 'https://www.lakeozarkswatertaxi.com/', note: 'Point A to point B by boat.' },
+        { label: 'Playin’ Hooky', icon: 'party-popper', href: 'https://playinhookyatthelake.com/', note: 'Group bar-hopping charters, several a day on in-season weekends.' },
       ],
     },
   },
 
+  // Ordered closest first.
   supplies: [
     {
       name: 'Moffitt Point Market',
       icon: 'store',
       logo: moffitt,
       travel: { note: 'Right up the street' },
-      tags: ['New'],
-      notes: ['A newer market, right up the street from the house.'],
+      tags: ['New', 'Hunt Brothers Pizza', 'Beer & ice', 'Grocery staples'],
+      address: '29049 Moffitt Point, Gravois Mills, MO 65037',
+      notes: ['A newer, family-owned market right up the street from the house.'],
       links: [
         { label: 'Website', href: 'https://www.moffittpointmarket.com/' },
+        { label: 'Directions', href: dir('Moffitt Point Market, 29049 Moffitt Point, Gravois Mills, MO 65037') },
         { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61577368760992' },
         { label: 'Instagram', href: 'https://www.instagram.com/moffittpointmarket/' },
+      ],
+    },
+    {
+      name: 'Mermaid Cove Sea Store',
+      icon: 'store',
+      logo: mermaidCove,
+      travel: { car: '2–4 min' },
+      tags: ['Snacks & drinks', 'Beer & ice', 'Lake gear'],
+      address: '16319 P Rd., Gravois Mills, MO 65037',
+      notes: ['The marina’s store, for anything you forgot. Their boat ramp is no longer open to the public.'],
+      links: [
+        { label: 'Website', href: 'https://mermaidcovemarinarvresort.com/sea-store/' },
+        { label: 'Directions', href: dir('Mermaid Cove Marina & RV Resort, 16319 P Rd, Gravois Mills, MO 65037') },
       ],
     },
     {
@@ -161,9 +196,9 @@ export const guide = {
       icon: 'shopping-cart',
       logo: townCountry, logoType: 'photo',
       travel: { car: '13 min' },
-      tags: ['Groceries', 'Liquor & beer'],
+      tags: ['Groceries', 'Liquor', 'Beer'],
       address: '220 North Main St., Laurie, MO 65038',
-      notes: ['Formerly G2M. The closest full grocery: just about everything, plus liquor and beer.'],
+      notes: ['Formerly G2M. The closest full grocery store, with just about everything you need.'],
       links: [{ label: 'Directions', href: dir('Town & Country Supermarket, 220 N Main St, Laurie, MO 65038') }],
     },
     {
@@ -171,82 +206,70 @@ export const guide = {
       icon: 'shopping-basket',
       logo: woods, logoType: 'photo',
       travel: { car: '23 min' },
-      tags: ['Groceries'],
+      tags: ['Groceries', 'Produce', 'Meat'],
       address: '13655 MO-5, Sunrise Beach, MO 65079',
       notes: ['A bit farther, in case Town & Country doesn’t have it.'],
       links: [{ label: 'Directions', href: dir('Woods Supermarket, 13655 MO-5, Sunrise Beach, MO 65079') }],
     },
-    {
-      name: 'Mermaid Cove Marina',
-      icon: 'store',
-      logo: mermaidCove,
-      travel: { car: '2–4 min' },
-      tags: ['Convenience store'],
-      notes: ['Mini convenience store for anything you forgot. Their boat ramp is no longer open to the public.'],
-      links: [{ label: 'Website', href: 'https://mmcove.com/marina/' }],
-    },
-    {
-      name: 'Gravois Mills Public Access',
-      icon: 'pontoon',
-      logo: mdc,
-      travel: { car: '8–10 min' },
-      tags: ['Free boat ramp'],
-      notes: ['The closest free public boat launch we know of.'],
-      links: [
-        { label: 'Website', href: 'https://mdc.mo.gov/discover-nature/places/gravois-mills-access' },
-        { label: 'Directions', href: dir('Gravois Mills Access, Gravois Mills, MO') },
-      ],
-    },
   ] as Place[],
 
+  // Ordered closest first (quickest way there, by boat or car).
   food: [
     {
       name: 'Lake Burger',
       icon: 'hamburger',
       logo: lakeBurger,
       travel: { walk: '60 sec', note: 'we timed it' },
-      tags: ['Huge burgers', 'Lazy river & slides', 'April–October'],
-      notes: [
-        'Huge burgers, and a fun spot day or night. New in 2025: a lazy river, water slides and a splash pad.',
-        'Open April–October, 11a until close. Check Facebook for specials and events.',
+      tags: ['Huge burgers', 'Lazy river & slides', 'Splash pad', 'April–October'],
+      address: '29475 Mill Creek Marina Rd., Gravois Mills, MO 65037',
+      notes: ['A fun spot day or night, with a lazy river, water slides and a splash pad (new in 2025). Open April–October, 11a until close; check Facebook for specials and events.'],
+      links: [
+        { label: 'Website', href: 'https://lakeburger.com/' },
+        { label: 'Directions', href: dir('Lake Burger, 29475 Mill Creek Marina Rd, Gravois Mills, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/lakeburgerloz/' },
       ],
-      links: [{ label: 'Website', href: 'https://lakeburger.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/lakeburgerloz/' }],
     },
     {
       name: 'Jolly Rogers',
       icon: 'skull',
       logo: jollyRogers,
       travel: { boat: '~5 min', car: '~1 hr' },
-      tags: ['Best onion rings', 'Kid-friendly', 'Live music'],
+      tags: ['Best onion rings', 'Kid-friendly', 'Pirate ship', 'Live music'],
+      address: '28443 Polk Dr., Rocky Mount, MO 65072',
       notes: ['Probably the best onion rings on the lake. Great for kids: photos with the parrot and a pirate ship (also available for private charter). Specials and live music.'],
-      links: [{ label: 'Website', href: 'https://www.grubngrog.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/jollyrogersgrubngrog/' }],
-    },
-    {
-      name: 'Coconuts Caribbean Beach Bar & Grill',
-      icon: 'tree-palm',
-      logo: coconuts,
-      travel: { boat: '13 min', car: '13 min' },
-      tags: ['Swim-up bars', 'Live music & DJs', 'Kids’ pool'],
-      notes: ['Lake Burger’s sister spot and the daytime party: pools with swim-up bars, live music and DJs, and a full restaurant. There’s a separate kids-only pool, too.'],
-      links: [{ label: 'Website', href: 'https://www.coconutsatthelake.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/coconutsloz/' }],
+      links: [
+        { label: 'Website', href: 'https://www.grubngrog.com/' },
+        { label: 'Directions', href: dir('Jolly Rogers Grub & Grog, 28443 Polk Dr, Rocky Mount, MO 65072') },
+        { label: 'Facebook', href: 'https://www.facebook.com/jollyrogersgrubngrog/' },
+      ],
     },
     {
       name: 'The Tavern Trattoria',
       icon: 'utensils-crossed',
       logo: tavern,
       travel: { car: '12 min', note: 'land only' },
-      tags: ['New in 2024'],
-      notes: ['Opened in 2024. We haven’t been yet; tell us how it is.'],
-      links: [{ label: 'Facebook', href: 'https://www.facebook.com/taverntrattoria' }],
+      tags: ['Italian', 'Wine', 'Dinner', 'New in 2024'],
+      address: '630 N. Main St., Laurie, MO 65037',
+      notes: ['Italian spot that opened in 2024. We haven’t been yet; tell us how it is.'],
+      links: [
+        { label: 'Website', href: 'https://www.taverntrattoria.com/' },
+        { label: 'Directions', href: dir('The Tavern Trattoria, 630 N Main St, Laurie, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/taverntrattoria' },
+      ],
     },
     {
       name: 'Outer Limits',
       icon: 'pizza',
       logo: outerLimits,
       travel: { boat: '10–15 min', car: '22 min' },
-      tags: ['Waterfront', 'Pizza & wings'],
-      notes: ['Waterfront restaurant that opened in 2025. Tasty pizza, wings and more.'],
-      links: [{ label: 'Website', href: 'https://outerlimits7mm.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/p/OuterLimits-Lake-of-the-Ozarks-61575906780504/' }],
+      tags: ['Waterfront', 'Pizza & wings', 'Pool', 'Gas dock'],
+      address: '32701 Green Hills Rd., Gravois Mills, MO 65037',
+      notes: ['Waterfront restaurant that opened in 2025 at the 7.5 mile marker. Tasty pizza, wings and more.'],
+      links: [
+        { label: 'Website', href: 'https://outerlimits7mm.com/' },
+        { label: 'Directions', href: dir('OuterLimits, 32701 Green Hills Rd, Gravois Mills, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/p/OuterLimits-Lake-of-the-Ozarks-61575906780504/' },
+      ],
     },
     {
       name: 'Tap & Grill Lakeside Brew Haus',
@@ -254,17 +277,55 @@ export const guide = {
       logo: tapGrill,
       travel: { boat: '10–15 min', car: '22 min' },
       tags: ['Swim-up bar', 'Cabanas', 'Live music & DJs'],
+      address: '31959 Dunwandrin Rd., Gravois Mills, MO 65037',
       notes: ['Another Lake Burger and Coconuts sister. Renovated in 2025: pool with a swim-up bar, private cabanas, indoor and outdoor seating, live music and DJs.'],
-      links: [{ label: 'Website', href: 'https://tapandgrillatthelake.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/tapandgrillatthelake/' }],
+      links: [
+        { label: 'Website', href: 'https://tapandgrillatthelake.com/' },
+        { label: 'Directions', href: dir('Tap & Grill Lakeside Brew Haus, 31959 Dunwandrin Rd, Gravois Mills, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/tapandgrillatthelake/' },
+      ],
+    },
+    {
+      name: 'Coconuts Caribbean Beach Bar & Grill',
+      icon: 'tree-palm',
+      logo: coconuts,
+      travel: { boat: '13 min', car: '13 min' },
+      tags: ['Swim-up bars', 'Live music & DJs', 'Kids’ pool', 'Full restaurant'],
+      address: '15208 Red Hollow Rd., Gravois Mills, MO 65037',
+      notes: ['Lake Burger’s sister spot and the daytime party: pools with swim-up bars, live music and DJs, and a full restaurant. There’s a separate kids-only pool, too.'],
+      links: [
+        { label: 'Website', href: 'https://www.coconutsatthelake.com/' },
+        { label: 'Directions', href: dir('Coconuts Caribbean Beach Bar & Grill, 15208 Red Hollow Rd, Gravois Mills, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/coconutsloz/' },
+      ],
+    },
+    {
+      name: 'Carmelita’s',
+      icon: 'utensils',
+      logo: carmelitas,
+      travel: { car: '~15 min', note: 'land only' },
+      tags: ['Mexican', 'Family-owned', 'Lunch & dinner'],
+      address: '351 S. Main St., Laurie, MO 65037',
+      notes: ['Good, family-owned Mexican restaurant in Laurie. Reachable by road only. Closed Mondays; check hours before you go.'],
+      links: [
+        { label: 'Website', href: 'https://carmelitasloz.com/' },
+        { label: 'Directions', href: dir('Carmelita’s Mexican Restaurant, 351 S Main St, Laurie, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/CarmelitasMexicanRestaurant/' },
+      ],
     },
     {
       name: 'Franky & Louie’s Beachfront Bar & Grill',
       icon: 'volleyball',
       logo: frankyLouies,
       travel: { boat: '20–25 min', car: '23 min' },
-      tags: ['Andy’s pick', 'Beach & volleyball', 'Live music'],
+      tags: ['Best frozen drinks', 'Beach & volleyball', 'Live music'],
+      address: '1028 Deer Valley Rd., Sunrise Beach, MO 65079',
       notes: ['One of Andy’s favorites on the water. Great food and service (Eileen is the best), lunch or dinner. A full beach and sand volleyball for the kids, and lots of live music in summer.'],
-      links: [{ label: 'Website', href: 'https://frankyandlouies.com/' }, { label: 'Facebook', href: 'https://www.facebook.com/frankyandlouies/' }],
+      links: [
+        { label: 'Website', href: 'https://frankyandlouies.com/' },
+        { label: 'Directions', href: dir('Franky & Louie’s, 1028 Deer Valley Rd, Sunrise Beach, MO 65079') },
+        { label: 'Facebook', href: 'https://www.facebook.com/frankyandlouies/' },
+      ],
     },
     {
       name: '1932 Reserve',
@@ -272,8 +333,13 @@ export const guide = {
       logo: reserve1932,
       travel: { boat: '40–50 min', car: '43 min' },
       tags: ['Cocktails', 'Outdoor patio', 'Date night'],
+      address: '1202 Procter Dr., Osage Beach, MO 65065',
       notes: ['Done with bar food? Amazing cocktails, delicious food and a great outdoor patio.'],
-      links: [{ label: 'Website', href: 'https://1932reserve.com/reserve.htm' }, { label: 'Facebook', href: 'https://www.facebook.com/1932Reserve/' }],
+      links: [
+        { label: 'Website', href: 'https://1932reserve.com/reserve.htm' },
+        { label: 'Directions', href: dir('1932 Reserve, 1202 Procter Dr, Osage Beach, MO 65065') },
+        { label: 'Facebook', href: 'https://www.facebook.com/1932Reserve/' },
+      ],
     },
   ] as Place[],
 };
