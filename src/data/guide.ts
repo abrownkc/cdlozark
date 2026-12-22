@@ -28,6 +28,7 @@ import dockSpeakers from '../assets/guide/dock-bluetooth-speaker-instructions.jp
 const dir = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 
 export type GuideItem = {
+  art?: 'wifi'; // draw a built-in illustration instead of a photo
   title: string;
   icon: string;
   photo?: string; // key in photos (site.ts)
@@ -62,7 +63,8 @@ export const guide = {
     {
       title: 'Wi-Fi',
       icon: 'wifi',
-      code: { label: 'Network', value: 'CDL Ozark', icon: 'wifi' },
+      art: 'wifi',
+      code: { label: 'Network', value: 'Casa Del Lago', icon: 'wifi' },
       text: ['The password is in your welcome email. High-speed internet, up to 100 Mbps, so streaming and video calls are no problem.'],
     },
     {
@@ -131,7 +133,7 @@ export const guide = {
       travel: { car: '8–10 min' },
       tags: ['Free boat ramp', 'Parking', 'Picnic tables'],
       address: '25705 MO-5, Gravois Mills, MO 65037',
-      notes: ['The closest free public boat launch we know of. Turn east off Highway 5 at the brown Conservation sign, at the north end of Gravois Mills.'],
+      notes: ['Turn east off Highway 5 at the brown Conservation sign, at the north end of Gravois Mills.'],
       links: [
         { label: 'Website', href: 'https://mdc.mo.gov/discover-nature/places/gravois-mills-access' },
         { label: 'Directions', href: dir('Gravois Mills Access, 25705 MO-5, Gravois Mills, MO 65037') },

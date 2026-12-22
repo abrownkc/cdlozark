@@ -21,6 +21,9 @@ const facts = [
 const { phone, phoneDisplay } = site.contact;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 const [featured, ...restaurants] = guide.food;
+// Link buttons are icons; the label stays as the tooltip and the screen-reader name.
+const linkIcon: Record<string, string> = { Website: 'globe', Directions: 'navigation', Facebook: 'facebook', Instagram: 'instagram' };
+const linkName = (label: string, name: string) => (label === 'Directions' ? `Directions to ${name}` : label === 'Website' ? `${name} website` : `${name} on ${label}`);
 const sections: [string, string, string, GuideItem[]][] = [
   ['inside', 'Inside the house', 'Cozy nights in', guide.inside],
   ['outside', 'Decks, dock & grill', 'Turn it up (a little)', guide.outside],
@@ -69,6 +72,19 @@ const sections: [string, string, string, GuideItem[]][] = [
                     <source media="(prefers-reduced-motion: reduce)" srcset={it.anim.still} />
                     <img src={it.anim.src} alt={it.alt || ''} width="480" height="480" loading="lazy" decoding="async" />
                   </picture>
+                ) : it.art === 'wifi' ? (
+                  <div class="g-wifi" aria-hidden="true">
+                    <div class="g-wifi__phone">
+                      <div class="g-wifi__bar"><span>9:41</span><span class="g-wifi__status"><Icon name="wifi" size={11} /><Icon name="battery-full" size={13} /></span></div>
+                      <p class="g-wifi__title">Wi-Fi</p>
+                      <div class="g-wifi__row g-wifi__row--toggle"><span>Wi-Fi</span><span class="g-wifi__toggle"></span></div>
+                      <div class="g-wifi__row g-wifi__row--on"><Icon name="check" size={13} /><strong>{it.code?.value}</strong><span class="g-wifi__icons"><Icon name="lock" size={11} /><Icon name="wifi" size={13} /></span></div>
+                      <div class="g-wifi__pw"><span class="g-wifi__dots">••••••••••</span><span class="g-wifi__hint"><Icon name="mail" size={11} /> In your welcome email</span></div>
+                      <p class="g-wifi__other">Other networks</p>
+                      <div class="g-wifi__row g-wifi__row--ghost"><span class="g-wifi__line"></span><span class="g-wifi__icons"><Icon name="lock" size={11} /><Icon name="wifi" size={13} /></span></div>
+                      <div class="g-wifi__row g-wifi__row--ghost"><span class="g-wifi__line g-wifi__line--short"></span><span class="g-wifi__icons"><Icon name="lock" size={11} /><Icon name="wifi" size={13} /></span></div>
+                    </div>
+                  </div>
                 ) : it.img || it.photo ? (
                   <Image src={it.img || photos[it.photo as PhotoKey]} alt={it.alt || ''} widths={[400, 700]} sizes="(max-width: 760px) 100vw, 380px" style={it.pos ? `object-position:${it.pos}` : undefined} />
                 ) : (
@@ -101,12 +117,16 @@ const sections: [string, string, string, GuideItem[]][] = [
           {r.logo && <div class="g-ramp__logo"><Image src={r.logo} alt="Missouri Department of Conservation logo" width={140} densities={[1, 2]} loading="lazy" /></div>}
           <div class="g-ramp__body">
             <p class="g-ramp__kicker">Bringing your own boat?</p>
-            <h3>{r.name}</h3>
-            <p class="g-travel g-travel--light"><span><Icon name="car" size={15} /> {r.travel.car}<span class="sr-only"> by car</span></span></p>
-            {r.tags && <ul class="g-tags g-tags--dark">{r.tags.map((t) => <li>{t}</li>)}</ul>}
-            {r.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {r.address}</p>}
+            <div class="g-ramp__head">
+              <h3>{r.name}</h3>
+              {r.tags && <ul class="g-tags g-tags--dark">{r.tags.map((t) => <li>{t}</li>)}</ul>}
+            </div>
+            <div class="g-ramp__meta">
+              <p class="g-travel g-travel--light"><span><Icon name="car" size={15} /> {r.travel.car}<span class="sr-only"> by car</span></span></p>
+              {r.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {r.address}</p>}
+            </div>
             {r.notes.map((n) => <p>{n}</p>)}
-            {r.links && <p class="g-links g-links--light">{r.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {r.name} (opens in a new tab)</span></a>)}</p>}
+            {r.links && <p class="g-links g-links--light">{r.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, r.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}</p>}
           </div>
         </article>
       ); })()}
@@ -175,7 +195,7 @@ const sections: [string, string, string, GuideItem[]][] = [
               </div>
               {f.notes.map((n) => <p>{n}</p>)}
               {f.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {f.address}</p>}
-              {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {f.name} (opens in a new tab)</span></a>)}</p>}
+              {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, f.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}</p>}
             </div>
           </article>
         ); })()}
@@ -205,7 +225,7 @@ const sections: [string, string, string, GuideItem[]][] = [
               {p.notes.map((n) => <p>{n}</p>)}
               {p.links && (
                 <p class="g-links">
-                  {p.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {p.name} (opens in a new tab)</span></a>)}
+                  {p.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, p.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}
                 </p>
               )}
             </li>
@@ -287,10 +307,15 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-ramp__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffd27a; margin: 0 0 0.3rem; }
   .g-ramp h3 { font-size: 1.25rem; margin: 0 0 0.35rem; }
   .g-ramp p { color: rgba(255, 255, 255, 0.85); margin: 0 0 0.45rem; }
+  /* Name + tags on one line, drive time + address on the next, to keep the card short. */
+  .g-ramp__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-bottom: 0.5rem; }
+  .g-ramp__head h3, .g-ramp__head .g-tags { margin: 0; }
+  .g-ramp__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-bottom: 0.45rem; }
+  .g-ramp__meta p { margin: 0; }
   .g-travel--light { color: #ffd27a !important; margin-bottom: 0.6rem !important; }
   .g-tags--dark li { background: rgba(255, 255, 255, 0.12); color: #fff; }
-  .g-links--light a { color: #fff; }
-  .g-links--light a:hover { color: #ffd27a; }
+  .g-links.g-links--light a { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+  .g-links.g-links--light a:hover, .g-links.g-links--light a:focus-visible { color: #ffd27a; border-color: #ffd27a; }
 
   /* Sections */
   .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 140px; }
@@ -309,6 +334,27 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-card__art { position: absolute; inset: 0; display: grid; place-items: center; color: #ffd27a; background: radial-gradient(circle at 50% 60%, #17345e 0%, var(--navy) 70%); }
   .g-ico { position: absolute; left: 1.25rem; bottom: -19px; display: grid; place-items: center; width: 40px; height: 40px; background: var(--signal); color: #fff; box-shadow: 0 4px 12px rgba(6, 20, 42, 0.25); }
   .g-card__body { padding: 1.75rem 1.5rem 1.25rem; }
+  /* Wi-Fi card: a phone's Wi-Fi settings screen with our network connected. Decorative; the text below says the same. */
+  .g-wifi { position: absolute; inset: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding-top: 7%; background: radial-gradient(circle at 50% 70%, #17345e 0%, var(--navy) 70%); }
+  .g-wifi__phone { width: 62%; max-width: 250px; aspect-ratio: 9 / 15; background: #f2f2f7; border: 6px solid #0a0f1a; border-bottom: 0; border-radius: 26px 26px 0 0; padding: 0.55rem 0.7rem; color: #1c1c1e; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); font-size: 0.68rem; transform: translateY(6%); }
+  .g-wifi__bar { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.62rem; padding: 0 0.2rem 0.35rem; }
+  .g-wifi__status { display: inline-flex; gap: 0.25rem; align-items: center; }
+  .g-wifi__title { font-weight: 800; font-size: 1.05rem; margin: 0.1rem 0 0.45rem !important; color: #1c1c1e !important; }
+  .g-wifi__row { display: flex; align-items: center; gap: 0.4rem; background: #fff; padding: 0.45rem 0.55rem; border-bottom: 1px solid #e5e5ea; }
+  .g-wifi__row--toggle { border-radius: 8px; margin-bottom: 0.45rem; border: 0; justify-content: space-between; font-weight: 600; }
+  .g-wifi__toggle { width: 26px; height: 16px; border-radius: 8px; background: #34c759; position: relative; }
+  .g-wifi__toggle::after { content: ''; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .g-wifi__row--on { border-radius: 8px 8px 0 0; color: #0a84ff; }
+  .g-wifi__row--on strong { color: #1c1c1e; font-size: 0.74rem; }
+  .g-wifi__icons { margin-left: auto; display: inline-flex; gap: 0.25rem; align-items: center; color: #1c1c1e; }
+  .g-wifi__pw { background: #fff; border-radius: 0 0 8px 8px; padding: 0.35rem 0.55rem 0.5rem; display: grid; gap: 0.15rem; }
+  .g-wifi__dots { letter-spacing: 0.08em; font-size: 0.8rem; color: #1c1c1e; }
+  .g-wifi__hint { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.6rem; font-weight: 700; color: var(--signal); }
+  .g-wifi__other { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.06em; color: #8e8e93 !important; margin: 0.6rem 0 0.25rem 0.3rem !important; }
+  .g-wifi__row--ghost { opacity: 0.55; }
+  .g-wifi__row--ghost:first-of-type { border-radius: 8px 8px 0 0; }
+  .g-wifi__line { display: block; height: 7px; width: 55%; border-radius: 4px; background: #d1d1d6; }
+  .g-wifi__line--short { width: 38%; }
   .g-card h3 { font-size: 1.2rem; margin: 0 0 0.8rem; }
   .g-card p, .g-card li { color: var(--muted); margin: 0 0 0.75rem; }
   .g-code { display: inline-flex; align-items: center; gap: 0.45rem; background: #fff; border: 1.5px dashed var(--navy); padding: 0.4rem 0.75rem; color: var(--navy) !important; }
@@ -393,9 +439,9 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-addr { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.9rem !important; }
   /* Keep every pin the same size, even when the address wraps to two lines. */
   .g-addr :global(svg), .g-sub :global(svg) { flex: none; width: 16px; height: 16px; margin-top: 0.15em; }
-  .g-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin-top: 0.6rem !important; }
-  .g-links a { font-weight: 700; font-size: 0.9rem; color: var(--navy); white-space: nowrap; }
-  .g-links a:hover { color: var(--signal); }
+  .g-links { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem !important; }
+  .g-links a { display: grid; place-items: center; width: 38px; height: 38px; color: var(--navy); border: 1.5px solid var(--rule); border-radius: 2px; transition: color 0.15s, border-color 0.15s, transform 0.15s; }
+  .g-links a:hover, .g-links a:focus-visible { color: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
 
   /* Help */
   .g-help { background: var(--paper); padding: clamp(3rem, 6vw, 4.5rem) 0; margin-top: clamp(3.5rem, 7vw, 5rem); }
