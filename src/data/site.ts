@@ -241,7 +241,7 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
       { label: 'Covered upper & lower decks', icon: 'smile-shades' },
       { label: 'Bluetooth speakers on the upper deck', icon: 'speaker' },
       { label: 'Bluetooth speakers on the dock', icon: 'speaker' },
-      { label: 'Weber gas grill', icon: 'grill-hot' },
+      { label: 'Weber gas grill + grilling tools', icon: 'grill-hot' },
     ],
   },
   {

@@ -131,3 +131,7 @@ Line icons come from Lucide (lucide.dev, installed as `lucide-static`). To chang
 `icon` name in `src/data/site.ts` (amenities, sleeping, day agenda) to any name from lucide.dev.
 The custom bed and air-mattress icons, plus the Facebook and Instagram logos, live in
 `src/components/Icon.astro`.
+
+## Reminders
+
+- Take a new photo of the new grill. Replace `src/assets/guide/weber-gas-grill-on-the-deck.jpg` with it (same file name), or send it to Claude.

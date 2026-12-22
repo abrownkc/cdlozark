@@ -2,19 +2,28 @@
 import Logo from './Logo.astro';
 interface Props { overlay?: boolean }
 const { overlay = true } = Astro.props;
+const links = [
+  ['/#photos', 'Photos'],
+  ['/#dock', 'Dock'],
+  ['/#house', 'House'],
+  ['/#reviews', 'Reviews'],
+  ['/#nearby', 'Map'],
+  ['/#faq', 'FAQ'],
+  ['/during-your-stay', 'During your stay'],
+];
+const path = Astro.url.pathname.replace(/\/$/, '');
 ---
 <header class:list={['header', { 'header--overlay': overlay }]} data-header>
   <div class="header__inner">
     <a href="/" class="brand" aria-label="Casa Del Lago home"><Logo /></a>
-    <nav aria-label="Main">
-      <a href="/#photos">Photos</a>
-      <a href="/#dock">Dock</a>
-      <a href="/#house">House</a>
-      <a href="/#reviews">Reviews</a>
-      <a href="/#nearby">Map</a>
-      <a href="/#faq">FAQ</a>
+    <nav aria-label="Main" id="main-nav">
+      {links.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <a href="#book" class="header__book" data-track="click_book_header">Check dates</a>
+    <a href="/#book" class="header__book" data-track="click_book_header">Check dates</a>
+    <button class="header__menu" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>
+      <span class="header__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="sr-only">Menu</span>
+    </button>
   </div>
 </header>
 
@@ -24,6 +33,17 @@ const { overlay = true } = Astro.props;
     const onScroll = () => h.classList.toggle('is-solid', scrollY > 40);
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  }
+  // "Check dates" links point to /#book; on pages that have their own booking form, stay on the page.
+  if (document.getElementById('book')) document.querySelectorAll<HTMLAnchorElement>('a[href="/#book"]').forEach((a) => (a.href = '#book'));
+  // Phone menu
+  const btn = h?.querySelector<HTMLButtonElement>('[data-menu]');
+  const nav = h?.querySelector<HTMLElement>('#main-nav');
+  if (btn && nav && h) {
+    const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); h.classList.toggle('is-open', open); };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
   }
 </script>
 
@@ -43,7 +63,15 @@ const { overlay = true } = Astro.props;
   nav { margin-left: auto; display: flex; gap: clamp(1.1rem, 2vw, 2rem); font-size: 0.92rem; }
   nav a { text-decoration: none; opacity: 0.92; white-space: nowrap; }
   .header--overlay:not(.is-solid) { text-shadow: 0 1px 8px rgba(6, 20, 42, 0.6); }
-  nav a:hover { opacity: 1; }
+  nav a:hover, nav a[aria-current='page'] { opacity: 1; }
+  nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .header__menu { display: none; background: none; border: 0; color: inherit; padding: 0.5rem; margin-right: -0.5rem; cursor: pointer; }
+  .header__bars { display: grid; gap: 5px; width: 24px; }
+  .header__bars span { display: block; height: 2px; background: currentColor; border-radius: 1px; transition: transform 0.2s, opacity 0.2s; }
+  .is-open .header__bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .is-open .header__bars span:nth-child(2) { opacity: 0; }
+  .is-open .header__bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .header__book {
     font-weight: 600; font-size: 0.92rem; text-decoration: none; white-space: nowrap;
     padding: 0.6rem 1rem; border: 1.5px solid currentColor; border-radius: 2px;
@@ -51,8 +79,19 @@ const { overlay = true } = Astro.props;
   .header__book:hover { background: var(--white); color: var(--navy); }
   .header--overlay:not(.is-solid) .header__book { opacity: 0; pointer-events: none; }
   .header__book { transition: opacity 0.2s ease; }
-  @media (max-width: 820px) {
-    nav { display: none; }
+  @media (max-width: 1100px) { .header__inner { gap: 1.5rem; } nav { gap: 1.1rem; font-size: 0.88rem; } }
+  @media (max-width: 900px) {
+    .header__inner { gap: 0.75rem; }
+    .header__menu { display: block; }
     .header__book { margin-left: auto; }
+    nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 0.5rem var(--gutter) 1rem; background: var(--navy); box-shadow: 0 12px 24px rgba(6, 20, 42, 0.3); font-size: 1.05rem; }
+    .is-open nav { display: flex; }
+    .is-open { background: var(--navy); }
+    nav a { padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    nav a:last-child { border-bottom: 0; }
+  }
+  @media (max-width: 520px) {
+    .header__book { display: none; }
+    .header__menu { margin-left: auto; }
   }
 </style>
