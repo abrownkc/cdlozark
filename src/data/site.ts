@@ -392,7 +392,7 @@ export const faqs = [
   { q: 'How many people fit?', a: 'Nine sleep comfortably: two kings, a queen, a full fold-out and the deep couch. Up to 12 if the extras bring air mattresses. Each guest over 9 is $50 per night.' },
   { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
   { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. Rather float? There are 6 big noodle floats that hold up adults just fine. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
-  { q: 'Bachelor, bachelorette, birthday, guys’ trip?', a: 'Yep. We’ve hosted plenty of bachelor and bachelorette parties, plus family and friend-group trips. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
+  { q: 'Bachelor, bachelorette, birthday, guys’ trip?', a: 'Yep. We’ve hosted plenty of bachelor and bachelorette parties, plus family and friend-group trips. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' },
   { q: 'What about the Fourth of July?', a: 'Best seat on the lake. Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock without going anywhere.' },
   { q: 'Why book here instead of Airbnb?', a: 'Same house, same people, no platform fees. And you text us, not a call center.' },
   { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' },
