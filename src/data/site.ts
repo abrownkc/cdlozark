@@ -49,7 +49,7 @@ export const site = {
   since: 2013,
 
   contact: {
-    email: 'stay@cdlozark.com', // TODO: your real booking email
+    email: 'andy@cdlozark.com',
     phone: '', // optional
   },
   social: {
@@ -63,7 +63,7 @@ export const site = {
    * The key is safe to be public; it only lets the form send to your inbox.
    */
   forms: {
-    web3formsKey: '', // TODO
+    web3formsKey: 'c90db243-f41b-4221-97a4-caf5fc4ac165',
   },
 
   booking: {
