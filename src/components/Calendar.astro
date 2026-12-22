@@ -1,13 +1,18 @@
 ---
 /**
  * Availability calendar + date-range picker.
- * Booked nights come from /api/availability (Airbnb + Vrbo iCal feeds).
- * Writes the chosen dates into hidden check_in / check_out inputs for the form.
+ * source="ical": booked nights from /api/availability (Airbnb + Vrbo iCal feeds).
+ * source="ownerrez": booked nights AND nightly rates from /api/booking/calendar (OwnerRez).
+ * Writes the chosen dates into hidden check_in / check_out inputs for the form, and fires
+ * cal:change, cal:loaded and cal:error events on the element.
  */
 import { site } from '../data/site';
+interface Props { source?: 'ical' | 'ownerrez' }
+const { source = 'ical' } = Astro.props;
 const { availabilityUrl, minNights } = site.booking;
+const url = source === 'ownerrez' ? '/api/booking/calendar' : availabilityUrl;
 ---
-<div class="cal" data-cal data-url={availabilityUrl} data-min={JSON.stringify(minNights)} data-phone={site.contact.phone} data-phone-display={site.contact.phoneDisplay}>
+<div class:list={['cal', { 'cal--rates': source === 'ownerrez' }]} data-cal data-url={url} data-min={JSON.stringify(minNights)} data-phone={site.contact.phone} data-phone-display={site.contact.phoneDisplay}>
   <input type="hidden" name="check_in" />
   <input type="hidden" name="check_out" />
 
@@ -64,6 +69,8 @@ const { availabilityUrl, minNights } = site.booking;
     const MAX_MONTHS = 18;
     let offset = 0;
     let booked = new Set<string>();
+    let rates: Record<string, number> = {};
+    let maxArrival: string | null = null;
     let checkIn: string | null = null;
     let checkOut: string | null = null;
     let hover: string | null = null;
@@ -85,7 +92,7 @@ const { availabilityUrl, minNights } = site.booking;
       } else if (checkIn) {
         status.textContent = `Arriving ${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })}. ${minFor(checkIn)}-night minimum${isSummer(checkIn) ? ' in summer' : ''}. Now pick your check-out day.`;
       } else {
-        status.textContent = loadedOk ? 'Pick your arrival day.' : 'Live availability didn’t load. Pick your dates and we’ll confirm.';
+        status.textContent = loadedOk ? (Object.keys(rates).length ? 'Pick your arrival day. Prices are per night.' : 'Pick your arrival day.') : 'Live availability didn’t load. Pick your dates and we’ll confirm.';
       }
     }
 
@@ -107,6 +114,7 @@ const { availabilityUrl, minNights } = site.booking;
           const d = iso(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), day)));
           const isBooked = booked.has(d);
           const past = d < today;
+          const rate = !isBooked && !past ? rates[d] : undefined;
           const choosingOut = !!checkIn && !checkOut;
           // When picking check-out: allow up to (and including) the first booked night.
           const validOut = choosingOut && d > checkIn! && (!limit || d <= limit) && nightsBetween(checkIn!, d) >= minFor(checkIn!);
@@ -120,19 +128,20 @@ const { availabilityUrl, minNights } = site.booking;
           }
           const noRoom = gap > 0 && gap < minFor(d);
           // Short-gap days stay clickable so we can explain why (and offer a text).
-          const disabled = past || tooShort || (isBooked && !validOut);
+          const pastWindow = !choosingOut && !!maxArrival && d > maxArrival;
+          const disabled = past || tooShort || pastWindow || (isBooked && !validOut);
           const cls = ['cal__day'];
           if (isBooked) cls.push('is-booked');
           if (past) cls.push('is-past');
-          if (beyond || tooShort || noRoom) cls.push('is-muted');
+          if (beyond || tooShort || noRoom || pastWindow) cls.push('is-muted');
           if (d === today) cls.push('is-today');
           if (d === checkIn) cls.push('is-start');
           if (d === checkOut) cls.push('is-end');
           if (checkIn && rangeEnd && d > checkIn && d < rangeEnd) cls.push('is-between');
           if (!checkOut && hover && d === hover && validOut) cls.push('is-hover-end');
-          const label = `${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${isBooked ? ', booked' : ''}`;
+          const label = `${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${isBooked ? ', booked' : ''}${rate ? `, $${rate} a night` : ''}`;
           const gapLabel = noRoom ? `, only ${gap} night${gap > 1 ? 's' : ''} open before the next booking` : '';
-          html += `<button type="button" class="${cls.join(' ')}" data-date="${d}" ${noRoom ? `data-gap="${gap}"` : ''} ${disabled ? 'disabled' : ''} aria-label="${label}${gapLabel}" aria-pressed="${d === checkIn || d === checkOut}">${day}</button>`;
+          html += `<button type="button" class="${cls.join(' ')}" data-date="${d}" ${noRoom ? `data-gap="${gap}"` : ''} ${disabled ? 'disabled' : ''} aria-label="${label}${gapLabel}" aria-pressed="${d === checkIn || d === checkOut}"><span class="cal__num">${day}</span>${rate ? `<span class="cal__rate">$${rate}</span>` : ''}</button>`;
         }
         html += '</div>';
         wrap.innerHTML = html;
@@ -182,12 +191,18 @@ const { availabilityUrl, minNights } = site.booking;
     render();
     fetch(root.dataset.url!)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((data: { blocked: Range[] }) => {
+      .then((data: { blocked: Range[]; rates?: Record<string, number>; maxArrival?: string }) => {
         const s = new Set<string>();
         for (const [a, b] of data.blocked) for (let d = a; d < b; d = addDays(d, 1)) s.add(d);
         booked = s; loadedOk = true;
+        if (data.rates) rates = data.rates;
+        if (data.maxArrival) maxArrival = data.maxArrival;
+        root.dispatchEvent(new CustomEvent('cal:loaded', { bubbles: true }));
       })
-      .catch(() => { loadedOk = false; root.classList.add('is-offline'); })
+      .catch(() => {
+        loadedOk = false; root.classList.add('is-offline');
+        root.dispatchEvent(new CustomEvent('cal:error', { bubbles: true }));
+      })
       .finally(() => { setStatus(); render(); });
   });
 </script>
@@ -219,6 +234,13 @@ const { availabilityUrl, minNights } = site.booking;
   .cal__months :global(.is-past) { color: rgba(11, 31, 58, 0.25); }
   .cal__months :global(.is-muted) { color: rgba(11, 31, 58, 0.3); }
   .cal__months :global(.cal__day[data-gap]) { cursor: help; }
+  /* With nightly rates: number on top, price underneath */
+  .cal--rates { --cell: clamp(46px, 5.4vw, 56px); }
+  .cal__months :global(.cal__day) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; }
+  .cal__months :global(.cal__rate) { font-size: 0.68rem; font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
+  .cal__months :global(.is-start .cal__rate), .cal__months :global(.is-end .cal__rate), .cal__months :global(.is-hover-end .cal__rate) { color: rgba(255, 255, 255, 0.8); }
+  .cal__months :global(.is-muted .cal__rate) { opacity: 0.5; }
+  .cal--rates .cal__months :global(.is-today)::after { bottom: auto; top: 5px; left: auto; right: 5px; margin-left: 0; }
   .cal__status :global(a) { color: var(--signal); font-weight: 700; }
   /* Booked: a solid tinted tile with darker stripes, so taken nights read at a glance. */
   .cal__months :global(.is-booked) {

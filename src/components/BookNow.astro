@@ -1,0 +1,244 @@
+---
+/**
+ * The site's own booking form, backed by OwnerRez (worker: src/lib/ownerrez.mjs).
+ * Calendar with nightly rates → party size → live quote → contact → Book now,
+ * which opens OwnerRez's secure checkout (rental agreement + payment).
+ * If OwnerRez's data doesn't load, it swaps itself for the OwnerRez widget (site.booking.embedHtml).
+ */
+import { site } from '../data/site';
+import Calendar from './Calendar.astro';
+const max = site.stats.maxGuests;
+const petMax = site.fees.petMax;
+---
+<form class="bn" data-booknow data-max={max} data-phone={site.contact.phoneDisplay} data-fallback={site.booking.embedHtml} novalidate>
+  <fieldset class="bn__dates">
+    <legend class="bn__label">1. Pick your dates</legend>
+    <Calendar source="ownerrez" />
+  </fieldset>
+
+  <fieldset class="bn__party">
+    <legend class="bn__label">2. Who’s coming? <span>Up to {max} people</span></legend>
+    <div class="bn__row bn__row--3">
+      <label>Adults (21+)
+        <select name="adults" data-q>
+          {Array.from({ length: max }, (_, i) => <option value={i + 1} selected={i + 1 === 4}>{i + 1}</option>)}
+        </select>
+      </label>
+      <label>Youngsters (under 21)
+        <select name="children" data-q>
+          {Array.from({ length: max }, (_, i) => <option value={i}>{i}</option>)}
+        </select>
+      </label>
+      <label>Pets
+        <select name="pets" data-q>
+          {Array.from({ length: petMax + 1 }, (_, i) => <option value={i}>{i === 0 ? 'No pets' : `${i} pet${i > 1 ? 's' : ''}`}</option>)}
+        </select>
+      </label>
+    </div>
+    <p class="bn__err" data-party-err hidden>That’s more than {max} people. The house sleeps {site.stats.sleepsInBeds} in beds and {max} max with air mattresses.</p>
+  </fieldset>
+
+  <div class="bn__quote" data-quote aria-live="polite">
+    <p class="bn__quote-empty" data-quote-empty>Pick your dates to see your total.</p>
+    <p class="bn__quote-loading" data-quote-loading hidden>Getting your total…</p>
+    <div class="bn__quote-body" data-quote-body hidden>
+      <p class="bn__total"><span data-total></span> <span class="bn__total-for" data-total-for></span></p>
+      <table class="bn__charges"><tbody data-charges></tbody></table>
+    </div>
+    <ul class="bn__quote-errs" data-quote-errs hidden></ul>
+  </div>
+
+  <fieldset class="bn__you">
+    <legend class="bn__label">3. Your details</legend>
+    <div class="bn__row bn__row--2">
+      <label>First name<input name="firstName" autocomplete="given-name" required /></label>
+      <label>Last name<input name="lastName" autocomplete="family-name" required /></label>
+    </div>
+    <div class="bn__row bn__row--2">
+      <label>Email<input type="email" name="email" autocomplete="email" required /></label>
+      <label>Phone<input type="tel" name="phone" autocomplete="tel" required /></label>
+    </div>
+    <label>Anything else? <span>(optional) Boat size, dog breeds, early check-in…</span><textarea name="comments" rows="3"></textarea></label>
+    <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+  </fieldset>
+
+  <div class="bn__go">
+    <ul class="bn__errs" data-errs role="alert" hidden></ul>
+    <button class="btn bn__btn" type="submit" data-submit disabled>Book now <span class="arrow">→</span></button>
+    <p class="bn__fine">Next you’ll sign the rental agreement and pay securely on OwnerRez, our booking system.</p>
+  </div>
+</form>
+<div class="bn-fallback" data-booknow-fallback hidden></div>
+
+<script>
+  const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const gtag = (...a: unknown[]) => (window as any).gtag?.(...a);
+
+  document.querySelectorAll<HTMLFormElement>('[data-booknow]').forEach((form) => {
+    const max = Number(form.dataset.max || 12);
+    const q = <T extends Element>(sel: string) => form.querySelector<T>(sel)!;
+    const ci = q<HTMLInputElement>('[name=check_in]');
+    const co = q<HTMLInputElement>('[name=check_out]');
+    const submit = q<HTMLButtonElement>('[data-submit]');
+    const errs = q<HTMLUListElement>('[data-errs]');
+    const partyErr = q<HTMLElement>('[data-party-err]');
+    const box = {
+      empty: q<HTMLElement>('[data-quote-empty]'), loading: q<HTMLElement>('[data-quote-loading]'),
+      body: q<HTMLElement>('[data-quote-body]'), errs: q<HTMLUListElement>('[data-quote-errs]'),
+      total: q<HTMLElement>('[data-total]'), totalFor: q<HTMLElement>('[data-total-for]'), charges: q<HTMLElement>('[data-charges]'),
+    };
+    const val = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value;
+    const party = () => Number(val('adults')) + Number(val('children'));
+
+    let quoteOk = false;
+    let lastTotal = 0;
+    let seq = 0;
+
+    const showList = (ul: HTMLUListElement, items: string[]) => {
+      ul.innerHTML = '';
+      items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      ul.hidden = !items.length;
+    };
+    const updateButton = () => { submit.disabled = !quoteOk || party() > max; };
+
+    async function quote() {
+      const my = ++seq;
+      quoteOk = false; updateButton();
+      partyErr.hidden = party() <= max;
+      showList(box.errs, []);
+      if (!ci.value || !co.value) {
+        box.empty.hidden = false; box.loading.hidden = true; box.body.hidden = true; return;
+      }
+      if (party() > max) { box.empty.hidden = true; box.body.hidden = true; return; }
+      box.empty.hidden = true; box.loading.hidden = false;
+      const params = new URLSearchParams({ arrival: ci.value, departure: co.value, adults: val('adults'), children: val('children'), pets: val('pets') });
+      try {
+        const r = await fetch('/api/booking/quote?' + params);
+        const d = await r.json();
+        if (my !== seq) return; // a newer request is on its way
+        box.loading.hidden = true;
+        if (d.total != null && d.charges?.length) {
+          box.total.textContent = money(d.total);
+          box.totalFor.textContent = `for ${d.nights} night${d.nights === 1 ? '' : 's'}, all in`;
+          box.charges.innerHTML = '';
+          for (const c of d.charges) {
+            const tr = document.createElement('tr');
+            const a = document.createElement('td'); a.textContent = c.label;
+            const b = document.createElement('td'); b.textContent = money(c.amount);
+            tr.append(a, b); box.charges.appendChild(tr);
+          }
+          box.body.hidden = false;
+        } else box.body.hidden = true;
+        quoteOk = !!d.ok;
+        showList(box.errs, d.ok ? [] : d.errors?.length ? d.errors : ['Those dates can’t be booked online. Call or text us and we’ll sort it out.']);
+        if (d.ok) { lastTotal = d.total; gtag('event', 'view_quote', { value: d.total, currency: 'USD', nights: d.nights }); }
+      } catch {
+        if (my !== seq) return;
+        box.loading.hidden = true;
+        showList(box.errs, ['The live price didn’t load. Try again in a moment.']);
+      }
+      updateButton();
+    }
+
+    form.addEventListener('cal:change', quote);
+    form.querySelectorAll('[data-q]').forEach((el) => el.addEventListener('change', quote));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showList(errs, []);
+      const missing: string[] = [];
+      for (const [name, label] of [['firstName', 'first name'], ['lastName', 'last name'], ['email', 'email'], ['phone', 'phone number']]) {
+        const el = form.elements.namedItem(name) as HTMLInputElement;
+        el.removeAttribute('aria-invalid');
+        if (!el.value.trim() || (name === 'email' && !el.checkValidity())) { missing.push(label); el.setAttribute('aria-invalid', 'true'); }
+      }
+      if (missing.length) {
+        showList(errs, [`Add your ${missing.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`]);
+        (form.querySelector('[aria-invalid=true]') as HTMLElement)?.focus();
+        return;
+      }
+      submit.disabled = true;
+      const label = submit.innerHTML;
+      submit.textContent = 'Opening secure checkout…';
+      try {
+        const r = await fetch('/api/booking/book', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            arrival: ci.value, departure: co.value,
+            adults: val('adults'), children: val('children'), pets: val('pets'),
+            firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'),
+            comments: val('comments'), website: val('website'), referrer: document.referrer,
+          }),
+        });
+        const d = await r.json();
+        if (d.ok && d.url) {
+          gtag('event', 'begin_checkout', { value: lastTotal, currency: 'USD', transport_type: 'beacon' });
+          location.href = d.url;
+          return;
+        }
+        showList(errs, d.errors?.length ? d.errors : ['That didn’t go through. Try again.']);
+      } catch {
+        showList(errs, [`That didn’t go through. Try again, or call or text ${form.dataset.phone}.`]);
+      }
+      submit.innerHTML = label;
+      updateButton();
+    });
+
+    // Safety net: if OwnerRez's data doesn't load, show the regular OwnerRez booking widget instead.
+    form.addEventListener('cal:error', () => {
+      const html = form.dataset.fallback;
+      const fb = form.nextElementSibling as HTMLElement | null;
+      if (!html || !fb) return;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      tpl.content.querySelectorAll('script').forEach((old) => {
+        const s = document.createElement('script'); s.src = (old as HTMLScriptElement).src; old.replaceWith(s);
+      });
+      fb.appendChild(tpl.content);
+      fb.hidden = false; form.hidden = true;
+      gtag('event', 'booking_fallback');
+    });
+  });
+</script>
+
+<style>
+  .bn { display: grid; gap: 2rem; max-width: 720px; }
+  .bn[hidden] { display: none; }
+  .bn fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
+  .bn__label { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.15rem; color: var(--navy); padding: 0; margin-bottom: 1rem; }
+  .bn__label span { font-family: var(--font-body); font-stretch: 100%; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
+  .bn__row { display: grid; gap: 1.25rem; }
+  .bn__row--2 { grid-template-columns: 1fr 1fr; }
+  .bn__row--3 { grid-template-columns: 1fr 1fr 1fr; }
+  .bn label { display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.85rem; }
+  .bn label span { font-weight: 400; color: var(--muted); }
+  .bn input, .bn select, .bn textarea {
+    font: inherit; font-size: 1.05rem; font-weight: 400; color: var(--ink);
+    background: transparent; border: 0; border-bottom: 1.5px solid var(--navy); border-radius: 0; padding: 0.55rem 0;
+  }
+  .bn textarea { resize: vertical; }
+  .bn input:focus, .bn select:focus, .bn textarea:focus { outline: none; border-bottom-color: var(--signal); }
+  .bn [aria-invalid='true'] { border-bottom-color: var(--signal); }
+  .bn .hp { position: absolute; left: -9999px; }
+  .bn__err, .bn__errs { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
+  .bn__errs { padding-left: 1.1rem; }
+
+  .bn__quote { background: var(--white); border-top: 3px solid var(--navy); padding: 1.25rem 1.4rem; }
+  .bn__quote-empty, .bn__quote-loading { margin: 0; color: var(--muted); }
+  .bn__total { margin: 0 0 0.75rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .bn__total [data-total] { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1; color: var(--navy); }
+  .bn__total-for { color: var(--muted); font-weight: 600; }
+  .bn__charges { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  .bn__charges :global(td) { padding: 0.45rem 0; border-top: 1px solid var(--rule); }
+  .bn__charges :global(td:last-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .bn__quote-errs { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--signal); font-weight: 600; font-size: 0.92rem; }
+
+  .bn__go { display: grid; gap: 0.75rem; justify-items: start; }
+  .bn__btn { background: var(--signal); font-size: 1.05rem; padding-inline: 1.75rem; }
+  .bn__btn:hover:not(:disabled) { background: #b93a21; }
+  .bn__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .bn__fine { margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .bn-fallback { max-width: 720px; min-height: 620px; }
+  .bn-fallback :global(iframe) { width: 100% !important; border: 0; }
+  @media (max-width: 560px) { .bn__row--2, .bn__row--3 { grid-template-columns: 1fr; } }
+</style>
