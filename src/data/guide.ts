@@ -198,6 +198,8 @@ export const guide = {
       links: [
         { label: 'Website', href: 'https://mermaidcovemarinarvresort.com/sea-store/' },
         { label: 'Directions', href: dir('Mermaid Cove Marina & RV Resort, 16319 P Rd, Gravois Mills, MO 65037') },
+        { label: 'Facebook', href: 'https://www.facebook.com/mermaidcoveozarks' },
+        { label: 'Instagram', href: 'https://www.instagram.com/mermaidcoveozarks/' },
       ],
     },
     {
@@ -208,7 +210,12 @@ export const guide = {
       tags: ['Groceries', 'Liquor', 'Beer'],
       address: '220 North Main St., Laurie, MO 65038',
       notes: ['Formerly G2M. The closest full grocery store, with just about everything you need.'],
-      links: [{ label: 'Directions', href: dir('Town & Country Supermarket, 220 N Main St, Laurie, MO 65038') }],
+      links: [
+        { label: 'Website', href: 'https://tcmarkets.com/store-finder/laurie/' },
+        { label: 'Directions', href: dir('Town & Country Supermarket, 220 N Main St, Laurie, MO 65038') },
+        { label: 'Facebook', href: 'https://www.facebook.com/mytcmarkets' },
+        { label: 'Instagram', href: 'https://www.instagram.com/tcmarkets' },
+      ],
     },
     {
       name: 'Woods Supermarket',
@@ -218,7 +225,12 @@ export const guide = {
       tags: ['Groceries', 'Produce', 'Meat'],
       address: '13655 MO-5, Sunrise Beach, MO 65079',
       notes: ['A bit farther, in case Town & Country doesn’t have it.'],
-      links: [{ label: 'Directions', href: dir('Woods Supermarket, 13655 MO-5, Sunrise Beach, MO 65079') }],
+      links: [
+        { label: 'Website', href: 'https://www.woodssupermarket.com/store/woods-supermarket/storefront' },
+        { label: 'Directions', href: dir('Woods Supermarket, 13655 MO-5, Sunrise Beach, MO 65079') },
+        { label: 'Facebook', href: 'https://www.facebook.com/WoodsSupermarket' },
+        { label: 'Instagram', href: 'https://www.instagram.com/woodssupermarket/' },
+      ],
     },
   ] as Place[],
 
@@ -295,7 +307,7 @@ export const guide = {
       ],
     },
     {
-      name: 'Coconuts Caribbean Beach Bar & Grill',
+      name: 'Coconuts Bar & Grill',
       icon: 'tree-palm',
       logo: coconuts,
       travel: { boat: '13 min', car: '13 min' },
@@ -323,7 +335,7 @@ export const guide = {
       ],
     },
     {
-      name: 'Franky & Louie’s Beachfront Bar & Grill',
+      name: 'Franky & Louie’s',
       icon: 'volleyball',
       logo: frankyLouies,
       travel: { boat: '20–25 min', car: '23 min' },

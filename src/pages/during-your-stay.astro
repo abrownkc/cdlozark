@@ -203,31 +203,28 @@ const sections: [string, string, string, GuideItem[]][] = [
         <ul class:list={['g-places', `g-places--${id}`]}>
           {(places as Place[]).map((p) => (
             <li class="g-place">
-              {p.logo && (
-                <div class:list={['g-logo', { 'g-logo--photo': p.logoType === 'photo' }]}>
-                  <Image src={p.logo} alt={p.logoType === 'photo' ? `${p.name} storefront` : `${p.name} logo`} width={p.logoType === 'photo' ? 520 : 260} densities={[1, 2]} loading="lazy" />
-                </div>
-              )}
-              <div class="g-place__top">
-                <span class="g-badge"><Icon name={p.icon} size={22} /></span>
-                <div>
-                  <h3>{p.name}</h3>
-                  <p class="g-travel">
-                    {p.travel.walk && <span><Icon name="footprints" size={15} /> {p.travel.walk}<span class="sr-only"> walk</span></span>}
-                    {p.travel.boat && <span><Icon name="pontoon" size={15} /> {p.travel.boat}<span class="sr-only"> by boat</span></span>}
-                    {p.travel.car && <span><Icon name="car" size={15} /> {p.travel.car}<span class="sr-only"> by car</span></span>}
-                    {p.travel.note && <em>{p.travel.note}</em>}
-                  </p>
-                </div>
+              {/* Seven rows shared across each row of cards (CSS subgrid), so every part lines up card to card. */}
+              <div class:list={['g-logo', { 'g-logo--photo': p.logoType === 'photo', 'g-logo--none': !p.logo }]}>
+                {p.logo && <Image src={p.logo} alt={p.logoType === 'photo' ? `${p.name} storefront` : `${p.name} logo`} width={p.logoType === 'photo' ? 520 : 260} densities={[1, 2]} loading="lazy" />}
+                <span class="g-badge"><Icon name={p.icon} size={20} /></span>
               </div>
-              {p.tags && <ul class="g-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
-              {p.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {p.address}</p>}
-              {p.notes.map((n) => <p>{n}</p>)}
-              {p.links && (
+              <h3>{p.name}</h3>
+              <p class="g-travel">
+                {p.travel.walk && <span><Icon name="footprints" size={15} /> {p.travel.walk}<span class="sr-only"> walk</span></span>}
+                {p.travel.boat && <span><Icon name="pontoon" size={15} /> {p.travel.boat}<span class="sr-only"> by boat</span></span>}
+                {p.travel.car && <span><Icon name="car" size={15} /> {p.travel.car}<span class="sr-only"> by car</span></span>}
+                {p.travel.note && <em>{p.travel.note}</em>}
+              </p>
+              {p.tags ? <ul class="g-tags">{p.tags.map((t) => <li>{t}</li>)}</ul> : <span />}
+              {p.address ? (() => { const i = p.address.indexOf(', '); return (
+                <p class="g-addr"><Icon name="map-pin" size={16} /><span>{i > 0 ? <>{p.address.slice(0, i)}<br />{p.address.slice(i + 2)}</> : p.address}</span></p>
+              ); })() : <span />}
+              <div class="g-place__notes">{p.notes.map((n) => <p>{n}</p>)}</div>
+              {p.links ? (
                 <p class="g-links">
                   {p.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, p.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}
                 </p>
-              )}
+              ) : <span />}
             </li>
           ))}
         </ul>
@@ -421,15 +418,21 @@ const sections: [string, string, string, GuideItem[]][] = [
 
   /* Place cards */
   .g-places { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 1.25rem; }
-  .g-place { border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 0 1.3rem 1rem; background: #fff; display: flex; flex-direction: column; transition: box-shadow 0.2s, transform 0.2s; }
+  .g-place { border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 0 1.3rem 1rem; background: #fff; display: grid; grid-template-rows: subgrid; grid-row: span 7; row-gap: 0; align-content: start; transition: box-shadow 0.2s, transform 0.2s; }
+  @supports not (grid-template-rows: subgrid) { .g-place { display: flex; flex-direction: column; } }
   .g-place:hover { box-shadow: 0 10px 26px rgba(6, 20, 42, 0.1); transform: translateY(-2px); }
-  .g-logo { margin: 0 -1.3rem 1.1rem; height: 150px; overflow: hidden; position: relative; display: grid; place-items: center; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--rule); }
+  .g-logo { margin: 0 -1.3rem 1.5rem; height: 150px; position: relative; display: grid; place-items: center; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--rule); }
   .g-logo :global(img) { max-width: 100%; max-height: 118px; width: auto; height: auto; object-fit: contain; }
   .g-logo--photo { padding: 0; }
+  .g-logo--none { height: 60px; }
   .g-logo--photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
-  .g-place__top { display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem; }
-  .g-badge { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #ffd27a; }
-  .g-place h3 { font-size: 1.05rem; margin: 0 0 0.25rem; line-height: 1.25; }
+  /* Category badge sits on the logo's bottom edge, so the name gets the card's full width. */
+  .g-badge { position: absolute; left: 1.3rem; bottom: -19px; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #ffd27a; box-shadow: 0 0 0 3px #fff; }
+  .g-place h3 { font-size: 1.02rem; margin: 0 0 0.3rem; line-height: 1.25; text-wrap: balance; }
+  .g-place > * { align-self: start; }
+  .g-place > .g-travel { margin-bottom: 0.75rem; }
+  .g-tags { align-items: flex-start; }
+  .g-place__notes p:last-child { margin-bottom: 0.2rem; }
   .g-travel { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--signal); }
   .g-travel > span { display: inline-flex; align-items: center; gap: 0.25rem; }
   .g-travel em { font-weight: 500; color: var(--muted); }

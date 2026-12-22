@@ -20,7 +20,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     <nav aria-label="Main" id="main-nav">
       {links.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <a href="/#book" class="header__book" data-track="click_book_header">Check dates</a>
+    <a href="/#book" class="header__book" data-track="click_book_header"><span class="header__label">Check dates</span><span class="header__arrow" aria-hidden="true">→</span></a>
     <button class="header__menu" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>
       <span class="header__bars" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="sr-only">Menu</span>
@@ -89,13 +89,23 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   .is-open .header__bars span:nth-child(2) { opacity: 0; }
   .is-open .header__bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Solid orange so it stands out; on hover it deepens, lifts and an arrow slides in. */
   .header__book {
-    font-weight: 600; font-size: 0.92rem; text-decoration: none; white-space: nowrap;
-    padding: 0.6rem 1rem; border: 1.5px solid currentColor; border-radius: 2px;
+    display: inline-flex; align-items: center;
+    font-weight: 700; font-size: 0.92rem; text-decoration: none; white-space: nowrap; color: var(--white);
+    padding: 0.65rem 1.1rem 0.65rem 0.75rem; background: var(--signal); border-radius: 2px;
+    box-shadow: 0 4px 14px rgba(212, 70, 42, 0.35);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
-  .header__book:hover { background: var(--white); color: var(--navy); }
+  /* Same width at rest and on hover (no nudging the menu): the label sits centered, then slides left as the arrow fades in. */
+  .header__label, .header__arrow { display: inline-block; transition: transform 0.2s ease, opacity 0.2s ease; }
+  .header__label { transform: translateX(0.7em); }
+  .header__arrow { width: 1em; margin-left: 0.4rem; opacity: 0; transform: translateX(-0.4em); }
+  .header__book:hover, .header__book:focus-visible { background: #b93a21; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212, 70, 42, 0.45); }
+  .header__book:hover .header__label, .header__book:focus-visible .header__label { transform: none; }
+  .header__book:hover .header__arrow, .header__book:focus-visible .header__arrow { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .header__book, .header__label, .header__arrow { transition: none; } .header__book:hover { transform: none; } }
   .header--overlay:not(.is-solid) .header__book { opacity: 0; pointer-events: none; }
-  .header__book { transition: opacity 0.2s ease; }
   @media (max-width: 1100px) { .header__inner { gap: 1.5rem; } nav { gap: 1.1rem; font-size: 0.88rem; } }
   @media (max-width: 1000px) {
     .header__inner { gap: 0.75rem; }
