@@ -13,7 +13,9 @@ const formKey = site.forms.web3formsKey;
     <p>Same house as the Airbnb and Vrbo listings, same host, minus the platform service fee. </p>
     <ol class="book__steps">
       <li><div><strong>Pick your dates.</strong> Booked nights are crossed out.</div></li>
-      <li><div><strong>We reply with a total.</strong> Usually within a few hours.</div></li>
+      {embedHtml
+        ? <li><div><strong>See your total right away.</strong> Questions first? Hit Send Inquiry.</div></li>
+        : <li><div><strong>We reply with a total.</strong> Usually within a few hours.</div></li>}
       <li><div><strong>Sign & pay online.</strong> Door code shows up before you do.</div></li>
     </ol>
     <div class="book__alt">
@@ -25,7 +27,7 @@ const formKey = site.forms.web3formsKey;
 
   <div class="book__main">
     {embedHtml ? (
-      <div set:html={embedHtml} />
+      <div class="book__embed" set:html={embedHtml} />
     ) : (
       <form name="inquiry" method="POST" action="https://api.web3forms.com/submit" data-key={formKey ? 'yes' : ''}>
         <input type="hidden" name="access_key" value={formKey} />
@@ -94,6 +96,17 @@ const formKey = site.forms.web3formsKey;
 </section>
 
 <script>
+  // OwnerRez widget → Google Analytics. The widget runs in a frame, so its "Conversion Tracking"
+  // snippets (set in OwnerRez) post a message here and we record the event on the site.
+  window.addEventListener('message', (e) => {
+    if (e.origin !== 'https://app.ownerrez.com') return;
+    const kind = e.data && typeof e.data === 'object' ? (e.data as { cdl?: string }).cdl : undefined;
+    const gtag = (window as any).gtag;
+    if (!kind || !gtag) return;
+    if (kind === 'booking_started') gtag('event', 'begin_checkout', { method: 'ownerrez' });
+    if (kind === 'inquiry_sent') gtag('event', 'generate_lead', { method: 'ownerrez' });
+  });
+
   const params = new URLSearchParams(location.search);
   ['utm_source', 'utm_campaign'].forEach((k) => { const v = params.get(k); if (v) sessionStorage.setItem(k, v); });
   if (!sessionStorage.getItem('landing_page')) sessionStorage.setItem('landing_page', location.pathname);
@@ -170,6 +183,9 @@ const formKey = site.forms.web3formsKey;
   .book__app:hover, .book__app:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: #fff; transform: translateY(-2px); }
   .book__main { background: var(--paper); padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
   form { display: grid; gap: 1.5rem; max-width: 720px; }
+  /* Room for the OwnerRez widget while it loads, so the page doesn't jump. */
+  .book__embed { max-width: 720px; min-height: 620px; }
+  .book__embed :global(iframe) { width: 100% !important; border: 0; color-scheme: light; }
   .row { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 1.5rem; }
   .row--2 { grid-template-columns: 1fr 1fr; }
   .row--3 { grid-template-columns: 1fr 1fr 1fr; }

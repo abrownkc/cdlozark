@@ -130,7 +130,8 @@ export const site = {
      * Paste the embed code from your booking system (OwnerRez, Hospitable, Lodgify…) here.
      * Until it's set, the site shows an inquiry form plus Airbnb/VRBO links.
      */
-    embedHtml: '',
+    embedHtml: `<div class="ownerrez-widget" data-propertyId="0de5129b9e624cc38c5496c8888c1541" data-widget-type="Casa Del Lago - Booking - Booking/Inquiry" data-widgetId="b889e54ac5ce4b9faf53753139eb5038"></div>
+<script src="https://app.ownerrez.com/widget.js"></script>`, // OwnerRez "Casa Del Lago - Booking" widget. Its styles live in OwnerRez (docs/ownerrez-booking-widget.css).
     airbnbUrl: 'https://www.airbnb.com/p/cdlozark',
     vrboUrl: 'https://www.vrbo.com/1584269',
     /** Booked dates come from your Airbnb + Vrbo calendars (see README → Availability calendar). */
