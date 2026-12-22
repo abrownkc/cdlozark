@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { site, ratings } from '../data/site';
+import WeatherFx from './WeatherFx.astro';
 
 interface Props {
   image: ImageMetadata;
@@ -15,7 +16,12 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
 <section class="hero">
   <Image src={image} alt={alt} class="hero__img" widths={[750, 1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
   <div class="hero__shade"></div>
+  <WeatherFx />
   <div class="hero__body wrap">
+    <p class="wx" data-wx hidden aria-live="polite">
+      <span class="wx__where">Right now in {site.address.city}</span>
+      <span class="wx__now"><span class="wx__icon" data-wx-icon></span><strong data-wx-temp></strong> <span data-wx-text></span></span>
+    </p>
     {kicker && <p class="hero__kicker">{kicker}</p>}
     <h1 class="display">{headline}</h1>
     <div class="hero__row">
@@ -49,6 +55,16 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
       linear-gradient(0deg, rgba(6, 20, 42, 0.92) 0%, rgba(6, 20, 42, 0.6) 38%, rgba(6, 20, 42, 0.1) 72%);
   }
   .hero__body { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .wx {
+    display: inline-flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; padding: 0.4rem 0.85rem 0.4rem 0.75rem;
+    border-radius: 999px; background: rgba(6, 20, 42, 0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.85rem; line-height: 1.2;
+  }
+  .wx[hidden] { display: none; }
+  .wx__where { opacity: 0.75; }
+  .wx__now { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .wx__icon { display: inline-flex; color: #ffd27a; }
+  .wx strong { font-weight: 800; }
   .hero__kicker { font-family: var(--font-accent); font-style: var(--accent-style); font-size: clamp(1.5rem, 2.6vw, 2.2rem); color: #ffd27a; margin-bottom: 0.5rem; }
   h1 { font-size: clamp(2.6rem, min(7.5vw, 11.5vh), 6.5rem); max-width: 14ch; }
   .hero__row {

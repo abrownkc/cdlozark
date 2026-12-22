@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { home, photos } from '../data/site';
+import Icon from './Icon.astro';
 ---
 <section class="dock" id="dock">
   <div class="wrap dock__grid">
@@ -15,11 +16,21 @@ import { home, photos } from '../data/site';
     </div>
   </div>
   <div class="wrap">
-    <ol class="dock__day" aria-label="A pretty good day here">
-      {home.day.map((d) => (
-        <li><span>{d.time}</span> <strong>{d.title}.</strong> {d.text}</li>
-      ))}
-    </ol>
+    <div class="agenda">
+      <div class="agenda__head">
+        <h3 class="agenda__title">{home.dayIntro.title} <span class="accent">{home.dayIntro.aside}</span></h3>
+        <p>{home.dayIntro.text}</p>
+      </div>
+      <ol class="dock__day" aria-label={home.dayIntro.title}>
+        {home.day.map((d) => (
+          <li>
+            <span class="dock__ico"><Icon name={d.icon} size={22} /></span>
+            <time>{d.time}</time>
+            <strong>{d.title}.</strong> {d.text}
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -33,15 +44,28 @@ import { home, photos } from '../data/site';
   dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--rule); }
   dt { color: var(--muted); }
   dd { margin: 0; font-weight: 600; text-align: right; }
+  .agenda { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 2px solid var(--navy); padding-top: 1.5rem; }
+  .agenda__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.75rem; }
+  .agenda__title { font-family: var(--font-display); font-weight: 800; font-stretch: var(--display-stretch, 100%); font-size: clamp(1.5rem, 2.4vw, 2rem); margin: 0; }
+  .agenda__title .accent { color: var(--signal); font-weight: 400; font-size: 0.9em; margin-left: 0.3rem; white-space: nowrap; }
+  .agenda__head p { margin: 0; color: var(--muted); max-width: 30rem; }
   .dock__day {
-    list-style: none; padding: 1.5rem 0 0; margin: clamp(2rem, 4vw, 3rem) 0 0; border-top: 2px solid var(--navy);
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; font-size: 0.92rem; color: var(--muted);
+    list-style: none; padding: 0; margin: 0; position: relative;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.75rem; font-size: 0.92rem; color: var(--muted);
   }
-  .dock__day span { display: block; font-family: var(--font-display); font-weight: 800; font-stretch: var(--display-stretch, 100%); font-size: 1.3rem; color: var(--signal); }
+  /* the timeline line running through the icons */
+  .dock__day::before { content: ''; position: absolute; left: 22px; right: 22px; top: 22px; border-top: 2px dashed rgba(11, 31, 58, 0.25); }
+  .dock__day li { position: relative; }
+  .dock__ico {
+    position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--navy); color: #ffd27a; margin-bottom: 0.9rem; box-shadow: 0 0 0 6px var(--paper);
+  }
+  .dock__day time { display: block; font-family: var(--font-display); font-weight: 800; font-stretch: var(--display-stretch, 100%); font-size: 1.3rem; color: var(--signal); }
   .dock__day strong { color: var(--ink); }
   @media (max-width: 900px) {
     .dock__grid { grid-template-columns: 1fr; }
     .dock__day { grid-template-columns: 1fr 1fr; }
+    .dock__day::before { display: none; }
   }
   @media (max-width: 480px) { .dock__day { grid-template-columns: 1fr; } }
 </style>

@@ -10,6 +10,7 @@ import Reviews from '../../components/Reviews.astro';
 import Location from '../../components/Location.astro';
 import Booking from '../../components/Booking.astro';
 import Details from '../../components/Details.astro';
+import LastMinute from '../../components/LastMinute.astro';
 import { landingPages, photos } from '../../data/site';
 
 export function getStaticPaths() {
@@ -40,6 +41,7 @@ const reviewTag = page.slug === 'family-lake-vacation' ? 'family' : page.slug ==
   <Location />
   <Booking />
   <Details />
+  <LastMinute />
 </Base>
 
 <style>

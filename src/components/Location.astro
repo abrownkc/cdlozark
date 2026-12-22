@@ -1,6 +1,9 @@
 ---
 /** Map + "where we'd send you". Address is public. */
 import { localSpots, site } from '../data/site';
+import Icon from './Icon.astro';
+const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
+const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
 const a = site.address;
 const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
 const q = encodeURIComponent(full);
@@ -28,22 +31,44 @@ const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
         <a class="link" href={openUrl} target="_blank" rel="noopener" data-track="open_map">Open in Google Maps</a>
       </p>
       <h3 class="loc__h3">Where we’d send you</h3>
-      <ul class="spots">
-        {localSpots.map((s) => (
-          <li>
-            <span class="spots__name">{s.name}</span>
-            <span class="spots__how">{s.how === 'Walk' ? `${s.time} on foot` : 'By boat'}</span>
-            {s.note && <span class="spots__note">{s.note}</span>}
-          </li>
-        ))}
-      </ul>
+      <table class="spots">
+        <caption class="sr-only">Nearby spots with travel times from the house</caption>
+        <thead>
+          <tr>
+            <th scope="col">Spot</th>
+            <th scope="col" class="t"><Icon name="car" size={16} /> By car</th>
+            <th scope="col" class="t"><Icon name="sailboat" size={16} /> By water</th>
+          </tr>
+        </thead>
+        <tbody>
+          {localSpots.map((s) => (
+            <tr>
+              <th scope="row">
+                <span class="spots__name">{s.name}</span>
+                <span class="spots__links">
+                  {(Object.keys(linkIcons) as (keyof typeof linkIcons)[]).map((k) => s.links[k] && (
+                    <a href={s.links[k]} target="_blank" rel="noopener noreferrer" title={`${s.name} ${linkLabels[k]}`} data-track={`spot_${k}`}>
+                      <Icon name={linkIcons[k]} size={15} />
+                      <span class="sr-only">{s.name} on {linkLabels[k]} (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </span>
+                {s.note && <span class="spots__note">{s.note}</span>}
+              </th>
+              <td class="t">{s.car}</td>
+              <td class="t">{s.water}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="spots__fine">Times are rough and depend on traffic, wake and how many snack stops you make.</p>
     </div>
   </div>
 </section>
 
 <style>
   .loc { padding: clamp(3.5rem, 7vw, 6rem) 0; background: var(--paper-dark); }
-  .loc__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: stretch; }
+  .loc__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: stretch; }
   .loc__map { position: relative; min-height: 460px; border: 2px solid var(--navy); background: #dfe6ea; }
   .loc__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: 0.75rem; }
@@ -51,11 +76,19 @@ const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
   .loc__addr { font-style: normal; font-weight: 700; line-height: 1.4; }
   .loc__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.75rem 0 1.75rem; }
   .loc__h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.5rem; }
-  .spots { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--navy); }
-  .spots li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
-  .spots__name { font-weight: 700; }
-  .spots__how { color: var(--signal); font-weight: 600; font-size: 0.9rem; }
-  .spots__note { flex-basis: 100%; color: var(--muted); font-size: 0.88rem; }
+  .spots { width: 100%; border-collapse: collapse; }
+  .spots thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; text-align: left; padding: 0 0 0.5rem; border-bottom: 2px solid var(--navy); white-space: nowrap; }
+  .spots thead :global(.icon) { vertical-align: -3px; margin-right: 0.15rem; }
+  .spots tbody th, .spots tbody td { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
+  .spots thead th.t, .spots tbody td.t { text-align: right; white-space: nowrap; padding-left: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .spots tbody td.t { color: var(--signal); font-size: 0.92rem; }
+  .spots__name { font-weight: 700; margin-right: 0.5rem; }
+  .spots__links { display: inline-flex; gap: 0.15rem; vertical-align: -2px; }
+  .spots__links a { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border-radius: 50%; color: var(--navy); transition: background 0.15s, color 0.15s; }
+  .spots__links a:hover, .spots__links a:focus-visible { background: var(--navy); color: #fff; }
+  .spots__note { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
+  .spots__fine { font-size: 0.78rem; color: var(--muted); margin: 0.6rem 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 860px) {
     .loc__grid { grid-template-columns: 1fr; }
     .loc__map { min-height: 340px; order: 2; }

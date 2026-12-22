@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
   <div class="wrap footer__cols">
     <div>
       <p><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
-      {site.contact.phone && <p><a href={`tel:${site.contact.phone}`}>{site.contact.phone}</a></p>}
+      {site.contact.phone && <p><a href={`tel:${site.contact.phone}`}>{site.contact.phoneDisplay || site.contact.phone}</a></p>}
       <p class="muted">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</p>
     </div>
     <ul>
@@ -22,6 +22,8 @@ const year = new Date().getFullYear();
       <li><a href="/house-rules">House rules</a></li>
       <li><a href={site.booking.airbnbUrl} target="_blank" rel="noopener">Airbnb</a></li>
       <li><a href={site.booking.vrboUrl} target="_blank" rel="noopener">Vrbo</a></li>
+      {site.social.instagram && <li><a href={site.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
+      {site.social.facebook && <li><a href={site.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></li>}
     </ul>
   </div>
   <div class="wrap footer__base">© {year} {site.name}</div>

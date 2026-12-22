@@ -7,7 +7,7 @@
 import { site } from '../data/site';
 const { availabilityUrl, minNights } = site.booking;
 ---
-<div class="cal" data-cal data-url={availabilityUrl} data-min={minNights}>
+<div class="cal" data-cal data-url={availabilityUrl} data-min={JSON.stringify(minNights)}>
   <input type="hidden" name="check_in" />
   <input type="hidden" name="check_out" />
 
@@ -46,7 +46,16 @@ const { availabilityUrl, minNights } = site.booking;
     const inIn = root.querySelector<HTMLInputElement>('[name=check_in]')!;
     const inOut = root.querySelector<HTMLInputElement>('[name=check_out]')!;
     const clearBtn = root.querySelector<HTMLButtonElement>('[data-clear]')!;
-    const minNights = Number(root.dataset.min || 1);
+    // Seasonal minimum stay, based on the arrival date.
+    const rule = JSON.parse(root.dataset.min || '{}') as { offSeason?: number; summer?: number; summerEnd?: string };
+    const summerStart = (year: number) => {
+      // Memorial Day = last Monday in May; summer starts the Friday before it.
+      const may31 = new Date(Date.UTC(year, 4, 31));
+      const memorial = 31 - ((may31.getUTCDay() + 6) % 7);
+      return iso(new Date(Date.UTC(year, 4, memorial - 3)));
+    };
+    const isSummer = (d: string) => d >= summerStart(Number(d.slice(0, 4))) && d.slice(5) <= (rule.summerEnd || '09-15');
+    const minFor = (d: string) => (isSummer(d) ? rule.summer : rule.offSeason) || 1;
 
     const now = new Date();
     const today = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
@@ -73,7 +82,7 @@ const { availabilityUrl, minNights } = site.booking;
         const n = nightsBetween(checkIn, checkOut);
         status.innerHTML = `<strong>${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })} → ${fmt(checkOut, { weekday: 'short', month: 'short', day: 'numeric' })}</strong> · ${n} night${n > 1 ? 's' : ''}`;
       } else if (checkIn) {
-        status.textContent = `Arriving ${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })}. Now pick your check-out day.`;
+        status.textContent = `Arriving ${fmt(checkIn, { weekday: 'short', month: 'short', day: 'numeric' })}. ${minFor(checkIn)}-night minimum${isSummer(checkIn) ? ' in summer' : ''}. Now pick your check-out day.`;
       } else {
         status.textContent = loadedOk ? 'Pick your arrival day.' : 'Live availability didn’t load. Pick your dates and we’ll confirm.';
       }
@@ -99,14 +108,17 @@ const { availabilityUrl, minNights } = site.booking;
           const past = d < today;
           const choosingOut = !!checkIn && !checkOut;
           // When picking check-out: allow up to (and including) the first booked night.
-          const validOut = choosingOut && d > checkIn! && (!limit || d <= limit) && nightsBetween(checkIn!, d) >= minNights;
-          const tooShort = choosingOut && d > checkIn! && nightsBetween(checkIn!, d) < minNights;
+          const validOut = choosingOut && d > checkIn! && (!limit || d <= limit) && nightsBetween(checkIn!, d) >= minFor(checkIn!);
+          const tooShort = choosingOut && d > checkIn! && nightsBetween(checkIn!, d) < minFor(checkIn!);
           const beyond = choosingOut && limit && d > limit;
-          const disabled = past || tooShort || (isBooked && !validOut);
+          // As an arrival day: there must be room for the minimum stay before the next booking.
+          let noRoom = false;
+          if (!choosingOut && !isBooked && !past) for (let i = 1; i < minFor(d); i++) if (booked.has(addDays(d, i))) noRoom = true;
+          const disabled = past || tooShort || noRoom || (isBooked && !validOut);
           const cls = ['cal__day'];
           if (isBooked) cls.push('is-booked');
           if (past) cls.push('is-past');
-          if (beyond || tooShort) cls.push('is-muted');
+          if (beyond || tooShort || noRoom) cls.push('is-muted');
           if (d === today) cls.push('is-today');
           if (d === checkIn) cls.push('is-start');
           if (d === checkOut) cls.push('is-end');

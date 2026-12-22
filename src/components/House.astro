@@ -1,53 +1,125 @@
 ---
 import { Image } from 'astro:assets';
 import { sleeping, amenities, photos } from '../data/site';
+import Icon from './Icon.astro';
+
+// Group bedrooms that share a bath; overflow (couch, air mattresses) comes after.
+const rooms = sleeping.filter((s) => !s.overflow);
+const groups: { bath?: string; shared: boolean; rows: typeof rooms }[] = [];
+for (const r of rooms) {
+  const last = groups[groups.length - 1];
+  if (last && r.bath && last.bath === r.bath) { last.rows.push(r); last.shared = true; }
+  else groups.push({ bath: r.bath, shared: false, rows: [r] });
+}
+const overflow = sleeping.filter((s) => s.overflow);
+const couch = overflow.filter((s) => s.icon !== 'air-mattress');
+const air = overflow.filter((s) => s.icon === 'air-mattress');
+const range = ([a, b]: [number, number]) => (a === b ? `${a}` : `${a}–${b}`);
+const sum = (list: typeof sleeping) => list.reduce((n, s) => n + s.sleeps[1], 0);
+const inBeds = sum(rooms) + sum(couch);
+const maxTotal = inBeds + sum(air);
 ---
 <section class="house" id="house">
   <div class="wrap house__grid">
     <div class="house__copy">
       <h2 class="display">Three bedrooms. Three bathrooms. Nobody waits.</h2>
-      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home. Also: real kitchen utensils, a downstairs TV and bar area, and more room than the photos let on.</p>
-      <table>
-        <tbody>
-          {sleeping.map((s) => (
-            <tr><th scope="row">{s.room}</th><td>{s.beds}</td><td>{s.note}</td></tr>
+      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home.</p>
+
+      <table class="beds">
+        <caption class="sr-only">Sleeping arrangements</caption>
+        <thead>
+          <tr><th scope="col">Room</th><th scope="col">Bed</th><th scope="col" class="num">Sleeps</th></tr>
+        </thead>
+        {groups.map((g) => (
+          <tbody class:list={['beds__group', { 'is-shared': g.shared }]}>
+            {g.rows.map((r) => (
+              <tr>
+                <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
+                <td>{r.bed}</td>
+                <td class="num">{range(r.sleeps)}</td>
+              </tr>
+            ))}
+            {g.bath && (
+              <tr class="beds__bath">
+                <td colspan="3"><span class="room"><Icon name="bath" size={16} /> {g.shared ? `Shared: ${g.bath.charAt(0).toLowerCase()}${g.bath.slice(1)}` : g.bath}</span></td>
+              </tr>
+            )}
+          </tbody>
+        ))}
+        <tbody class="beds__group beds__overflow">
+          <tr class="beds__label"><td colspan="3">Overflow</td></tr>
+          {couch.map((r) => (
+            <tr>
+              <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
+              <td>{r.bed}</td>
+              <td class="num">{range(r.sleeps)}</td>
+            </tr>
           ))}
+          <tr class="beds__total"><th scope="row" colspan="2">Sleeps</th><td class="num">{inBeds}</td></tr>
+          {air.map((r) => (
+            <tr>
+              <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
+              <td>{r.bed}</td>
+              <td class="num">+{range(r.sleeps)}</td>
+            </tr>
+          ))}
+          <tr class="beds__total beds__total--max"><th scope="row" colspan="2">Max with air mattresses</th><td class="num">{maxTotal}</td></tr>
         </tbody>
       </table>
     </div>
     <figure class="house__photo">
-      <Image src={photos.livingRoom} alt="Living room with fireplace and Casa Del Lago sign" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 45vw" />
-      <figcaption>The living room. Fireplace works; the sign is a suggestion.</figcaption>
+      <Image src={photos.livingRoom} alt="Upstairs living area with a gas fireplace and windows looking out to the lake" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 45vw" />
+      <figcaption>The main upstairs living area: fireplace on one side, the lake out the windows on the other.</figcaption>
     </figure>
   </div>
+
   <div class="wrap">
-    <p class="house__amen">
-      <span>Also here:</span> {amenities.join(' · ')}
-    </p>
+    <div class="amen">
+      <h3 class="amen__title">What’s here</h3>
+      <ul class="amen__list">
+        {amenities.map((a) => (<li><Icon name={a.icon} size={24} /> <span>{a.label}</span></li>))}
+      </ul>
+    </div>
   </div>
 </section>
 
 <style>
   .house { padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); }
-  .house__grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1.25rem; }
-  .house__lede { font-size: 1.05rem; color: var(--muted); max-width: 32rem; margin-bottom: 1.75rem; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.7rem 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
-  tr:last-child th, tr:last-child td { border-bottom: 1px solid var(--rule); }
-  th { font-weight: 600; width: 40%; }
-  td:last-child { color: var(--muted); font-size: 0.9rem; text-align: right; }
-  .house__photo { margin: 0; }
-  .house__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .house__grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1rem; }
+  .house__lede { font-size: 1.05rem; color: var(--muted); max-width: 32rem; margin-bottom: 1.5rem; }
 
-  figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
-  .house__amen {
-    margin: clamp(2rem, 4vw, 3rem) 0 0; padding-top: 1.5rem; border-top: 1px solid var(--navy);
-    font-size: 1.02rem; line-height: 1.7; max-width: 60rem;
-  }
-  .house__amen span { font-weight: 700; color: var(--signal); }
+  .beds { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+  .beds thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; text-align: left; padding: 0 0 0.5rem; border-bottom: 2px solid var(--navy); }
+  .beds th, .beds td { text-align: left; padding: 0.55rem 0; vertical-align: middle; }
+  .beds tbody th { font-weight: 600; }
+  .room { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .room :global(.icon) { color: var(--navy); flex: none; }
+  .beds .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 4.5rem; }
+  .beds__group { border-bottom: 1px solid var(--rule); }
+  .beds__group.is-shared { background: linear-gradient(90deg, rgba(212, 70, 42, 0.07), transparent 70%); box-shadow: inset 3px 0 0 var(--signal); }
+  .beds__group.is-shared th, .beds__group.is-shared .beds__bath td { padding-left: 0.75rem; }
+  .beds__bath td { font-size: 0.85rem; color: var(--muted); padding-top: 0 !important; }
+  .beds__bath .room { gap: 0.4rem; }
+  .beds__bath :global(.icon) { color: var(--muted); }
+  .beds__label td { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; padding-top: 1rem !important; }
+  .beds__total th, .beds__total td { border-top: 2px solid var(--navy); font-weight: 800; padding: 0.6rem 0 !important; }
+  .beds__total--max th, .beds__total--max td { color: var(--signal); border-top-width: 1px; }
+
+  .house__photo { margin: 0; position: sticky; top: 96px; }
+  .house__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.75rem; }
+
+  .amen { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 2px solid var(--navy); }
+  .amen__title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0 0 1.25rem; }
+  .amen__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; }
+  .amen__list li { display: flex; align-items: center; gap: 0.85rem; font-size: 1rem; padding: 0.35rem 0; }
+  .amen__list :global(.icon) { flex: none; color: var(--navy); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 900px) {
     .house__grid { grid-template-columns: 1fr; }
-    .house__photo { margin-top: 0; }
+    .house__photo { position: static; }
+    .amen__list { grid-template-columns: repeat(2, 1fr); }
   }
+  @media (max-width: 480px) { .amen__list { grid-template-columns: 1fr; gap: 0.25rem; } }
 </style>

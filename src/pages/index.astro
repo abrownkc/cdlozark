@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Intro from '../components/Intro.astro';
 import Gallery from '../components/Gallery.astro';
 import Dock from '../components/Dock.astro';
 import House from '../components/House.astro';
@@ -9,16 +8,21 @@ import Reviews from '../components/Reviews.astro';
 import Location from '../components/Location.astro';
 import Booking from '../components/Booking.astro';
 import Details from '../components/Details.astro';
+import About from '../components/About.astro';
+import Socials from '../components/Socials.astro';
+import LastMinute from '../components/LastMinute.astro';
 import { home, photos } from '../data/site';
 ---
 <Base>
   <Hero image={photos.privateDock} alt="Private covered dock with sun loungers on the Lake of the Ozarks" headline={home.hero.headline} subhead={home.hero.subhead} />
-  <Intro />
   <Gallery />
   <Dock />
   <House />
   <Reviews />
   <Location />
+  <About />
   <Booking />
   <Details />
+  <Socials />
+  <LastMinute />
 </Base>

@@ -75,7 +75,7 @@ The booking form shows a live calendar. Booked nights come from your Airbnb and 
 
 These links are private (anyone with them can see your booked dates), which is why they go in Cloudflare's settings and not in the code.
 
-Minimum stay is `booking.minNights` in `src/data/site.ts`. If the feeds ever fail to load, the calendar still works and shows "we'll confirm."
+Minimum stay is `booking.minNights` in `src/data/site.ts` (2 nights off-season, 3 nights from the Friday of Memorial Day weekend through Sept 15, based on arrival date). Arrival days without room for the minimum before the next booking are greyed out. If the feeds ever fail to load, the calendar still works and shows "we'll confirm."
 
 Once you switch to a booking system (OwnerRez etc.) and paste its embed code into `booking.embedHtml`, its own calendar replaces this one.
 
@@ -93,3 +93,40 @@ To show your favorite spots as pins too (free, about 10 minutes):
 6. Paste it into `map.myMapsEmbedUrl` in `src/data/site.ts`. It replaces the basic map.
 
 Edits you make in My Maps later show up on the site automatically.
+
+## Live weather in the hero
+
+The hero shows "Right now in Gravois Mills" and draws matching weather over the photo:
+sun, stars, clouds, fog, rain, storm or snow. The Worker route `/api/weather` reads the free
+National Weather Service API (no key needed) and caches each result for 10 minutes. If NWS is
+down, the chip and effect stay hidden. People who turn on "reduce motion" get a still frame.
+
+Preview any look by adding `?weather=` to the URL: `clear`, `clear-night`, `partly`,
+`partly-night`, `cloudy`, `fog`, `drizzle`, `rain`, `storm`, `snow`.
+
+## Socials ("Fresh off the dock")
+
+This section stays hidden until you fill in `site.social` in `src/data/site.ts`.
+
+1. Add your Instagram and Facebook URLs, plus your Instagram handle without the @.
+2. The section then shows house photos that link to your profiles.
+3. For your latest posts instead: create a free feed at behold.so, connect Instagram, choose
+   **JSON**, and paste the feed URL into `feedUrl`. New posts show up automatically.
+
+The JSON-LD and the footer also pick up these links, which helps Google connect your profiles to the site.
+
+## Last-Minute List (email sign-ups)
+
+Out of the box, sign-ups arrive in andy@cdlozark.com through Web3Forms with the subject
+"Last-minute list sign-up". Keep a simple list from those emails, or move to a real email tool:
+
+- **MailerLite** (free up to 1,000 subscribers): Forms → Embedded form → HTML code, then copy
+  the `action="…"` URL. Set `emailList: { provider: 'mailerlite', formAction: '<that URL>' }`.
+- **Kit** (formerly ConvertKit): Form → Embed → HTML, then copy the `action` URL and set `provider: 'kit'`.
+
+## Icons
+
+Line icons come from Lucide (lucide.dev, installed as `lucide-static`). To change one, set the
+`icon` name in `src/data/site.ts` (amenities, sleeping, day agenda) to any name from lucide.dev.
+The custom bed and air-mattress icons, plus the Facebook and Instagram logos, live in
+`src/components/Icon.astro`.

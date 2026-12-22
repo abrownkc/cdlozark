@@ -1,0 +1,102 @@
+---
+/**
+ * "Fresh off the dock": latest Instagram posts + links to Instagram/Facebook.
+ * Shows only once at least one social link (or a feed URL) is set in site.social.
+ * Live posts: set site.social.feedUrl to a Behold.so JSON feed (free). Until then: house photos.
+ */
+import { getImage } from 'astro:assets';
+import { site, gallery, photos } from '../data/site';
+import Icon from './Icon.astro';
+
+const { instagram, instagramHandle, facebook, feedUrl } = site.social;
+const show = !!(instagram || facebook || feedUrl);
+const profile = instagram || facebook;
+const tiles = show
+  ? await Promise.all(gallery.slice(0, 5).map(async (g) => ({
+      src: (await getImage({ src: photos[g.key], width: 600, height: 600, fit: 'cover', format: 'webp' })).src,
+      alt: g.alt,
+    })))
+  : [];
+---
+{show && (
+  <section class="social" id="social" data-feed={feedUrl}>
+    <div class="wrap">
+      <div class="social__head">
+        <div>
+          <h2 class="display">Fresh off the dock</h2>
+          <p>Sunsets, catches of the week, and the occasional last-minute opening.{instagramHandle && <> Follow <a href={instagram} target="_blank" rel="noopener noreferrer">@{instagramHandle}</a>.</>}</p>
+        </div>
+        <div class="social__links">
+          {instagram && <a class="act" href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={18} /> Instagram<span class="sr-only"> (opens in a new tab)</span></a>}
+          {facebook && <a class="act" href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={18} /> Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
+        </div>
+      </div>
+      <ul class="social__grid" data-grid>
+        {tiles.map((t) => (
+          <li><a href={profile} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src={t.src} alt={t.alt} loading="lazy" decoding="async" width="600" height="600" /></a></li>
+        ))}
+        <li class="social__cta">
+          <a href={profile} target="_blank" rel="noopener noreferrer">
+            <Icon name={instagram ? 'instagram' : 'facebook'} size={34} />
+            <span>{instagramHandle ? `@${instagramHandle}` : 'Follow along'}</span>
+            <small>See what’s new →</small>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .social { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
+  .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 0.5rem; }
+  .social__head p { margin: 0; color: var(--muted); max-width: 34rem; }
+  .social__head p a { color: var(--signal); font-weight: 700; }
+  .social__links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .act { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border: 1.5px solid var(--navy); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.92rem; transition: background 0.15s, color 0.15s; }
+  .act:hover, .act:focus-visible { background: var(--navy); color: #fff; }
+  .social__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
+  .social__grid li { aspect-ratio: 1; overflow: hidden; background: var(--paper-dark); position: relative; }
+  .social__grid a { display: block; width: 100%; height: 100%; }
+  .social__grid img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease, filter 0.4s ease; }
+  .social__grid a:hover img { transform: scale(1.05); filter: saturate(1.1); }
+  .social__cta a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; background: var(--navy); color: #fff; text-decoration: none; text-align: center; padding: 1rem; }
+  .social__cta span { font-weight: 800; font-size: 1rem; word-break: break-word; }
+  .social__cta small { color: #ffd27a; font-weight: 600; }
+  .social__cta a:hover { background: var(--signal); }
+  :global(.social__post-video)::after { content: '▶'; position: absolute; top: 8px; right: 10px; color: #fff; font-size: 0.8rem; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 900px) { .social__grid { grid-template-columns: repeat(3, 1fr); } }
+</style>
+
+<script>
+  // Swap in the latest Instagram posts when a Behold JSON feed is configured.
+  const section = document.querySelector<HTMLElement>('.social[data-feed]');
+  const url = section?.dataset.feed;
+  if (section && url) {
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const posts: any[] = (Array.isArray(data) ? data : data?.posts) || [];
+        if (!posts.length) return;
+        const grid = section.querySelector('[data-grid]')!;
+        const cta = grid.querySelector('.social__cta');
+        grid.querySelectorAll('li:not(.social__cta)').forEach((li) => li.remove());
+        posts.slice(0, 5).forEach((p) => {
+          const img = p.sizes?.medium?.mediaUrl || (p.mediaType === 'VIDEO' ? p.thumbnailUrl : p.mediaUrl);
+          if (!img) return;
+          const li = document.createElement('li');
+          if (p.mediaType === 'VIDEO') li.className = 'social__post-video';
+          const a = document.createElement('a');
+          a.href = p.permalink; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          const caption = (p.prunedCaption || p.caption || 'Instagram post').slice(0, 120);
+          a.setAttribute('aria-label', `${caption} (opens Instagram in a new tab)`);
+          const im = document.createElement('img');
+          im.src = img; im.alt = caption; im.loading = 'lazy'; im.decoding = 'async'; im.width = 600; im.height = 600;
+          a.appendChild(im); li.appendChild(a); grid.insertBefore(li, cta);
+        });
+      })
+      .catch(() => {});
+  }
+</script>

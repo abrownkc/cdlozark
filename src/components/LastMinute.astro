@@ -1,0 +1,117 @@
+---
+/**
+ * "The Last-Minute List": email sign-up for discounts and cancellation openings only.
+ * Default: sign-ups arrive in Andy's inbox through Web3Forms (same key as the inquiry form).
+ * Later: set site.emailList.provider + formAction to send straight to MailerLite or Kit.
+ */
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+const { provider, formAction } = site.emailList;
+const useProvider = !!(provider && formAction);
+const action = useProvider ? formAction : 'https://api.web3forms.com/submit';
+const emailName = provider === 'mailerlite' ? 'fields[email]' : provider === 'kit' ? 'email_address' : 'email';
+const nameName = provider === 'mailerlite' ? 'fields[name]' : provider === 'kit' ? 'fields[first_name]' : 'first_name';
+---
+<section class="lm" id="last-minute" aria-labelledby="lm-title">
+  <div class="wrap lm__inner">
+    <div class="lm__copy">
+      <p class="lm__tag"><Icon name="alarm-clock" size={18} /> Cancellations happen</p>
+      <h2 id="lm-title" class="display">The Last-Minute List</h2>
+      <p>When a week opens up, this list hears about it first, usually with a discount big enough to justify a Tuesday off.</p>
+      <ul class="lm__promise">
+        <li><Icon name="tag" size={18} /> Discounts, now and then</li>
+        <li><Icon name="zap" size={18} /> Last-minute openings at even bigger discounts</li>
+        <li><Icon name="ban" size={18} /> No newsletters. No “just checking in.” Unsubscribe anytime.</li>
+      </ul>
+    </div>
+
+    <form class="lm__form" method="POST" action={action} data-provider={useProvider ? provider : 'web3forms'} novalidate>
+      {!useProvider && (
+        <>
+          <input type="hidden" name="access_key" value={site.forms.web3formsKey} />
+          <input type="hidden" name="subject" value="Last-minute list sign-up" />
+          <input type="hidden" name="from_name" value="Casa Del Lago website" />
+          <p class="hp"><label>Leave this unchecked <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label></p>
+        </>
+      )}
+      <div class="lm__fields">
+        <label class="lm__field">
+          <span>First name <em>(optional)</em></span>
+          <input type="text" name={nameName} autocomplete="given-name" />
+        </label>
+        <label class="lm__field">
+          <span>Email</span>
+          <input type="email" name={emailName} autocomplete="email" required inputmode="email" />
+        </label>
+      </div>
+      <button type="submit" class="btn lm__btn">Put me on the list</button>
+      <p class="lm__err" role="alert" hidden data-err>That email doesn’t look right. Mind checking it?</p>
+      <p class="lm__fine">We’ll email only when there’s a deal. That’s the whole deal.</p>
+      <div class="lm__ok" role="status" hidden data-ok>
+        <Icon name="party-popper" size={28} />
+        <p><strong>You’re on the list.</strong> Keep your swimsuit somewhere findable.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .lm { background: var(--navy-deep); color: #fff; padding: clamp(3.5rem, 7vw, 5.5rem) 0; position: relative; overflow: hidden; }
+  .lm::before { content: ''; position: absolute; inset: auto -10% -60% auto; width: 520px; height: 520px; border-radius: 50%; border: 60px solid rgba(255, 210, 122, 0.06); pointer-events: none; }
+  .lm__inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; position: relative; }
+  .lm__tag { display: inline-flex; align-items: center; gap: 0.45rem; color: #ffd27a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; margin: 0 0 0.6rem; }
+  h2 { font-size: clamp(2rem, 3.4vw, 2.9rem); margin: 0 0 0.75rem; color: #fff; }
+  .lm__copy > p { color: rgba(255, 255, 255, 0.85); max-width: 32rem; font-size: 1.08rem; }
+  .lm__promise { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.55rem; }
+  .lm__promise li { display: flex; align-items: center; gap: 0.6rem; color: rgba(255, 255, 255, 0.9); }
+  .lm__promise :global(svg) { color: #ffd27a; flex: none; }
+  .lm__form { background: #fff; color: var(--ink); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 10px 10px 0 var(--signal); position: relative; }
+  .lm__fields { display: grid; gap: 0.9rem; margin-bottom: 1rem; }
+  .lm__field { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.92rem; }
+  .lm__field em { font-weight: 400; color: var(--muted); font-style: normal; }
+  .lm__field input { font: inherit; font-weight: 400; padding: 0.75rem 0.85rem; border: 1.5px solid var(--rule); background: var(--paper); color: var(--ink); min-height: 48px; }
+  .lm__field input:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; border-color: var(--navy); }
+  .lm__field input[aria-invalid='true'] { border-color: var(--signal); }
+  .lm__btn { width: 100%; justify-content: center; }
+  .lm__fine { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+  .lm__err { color: var(--signal); font-weight: 700; margin: 0.6rem 0 0; font-size: 0.9rem; }
+  .lm__ok { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.6rem; padding: 1.5rem; }
+  .lm__ok[hidden] { display: none; }
+  .lm__ok :global(svg) { color: var(--signal); }
+  .lm__ok p { margin: 0; font-size: 1.1rem; max-width: 20rem; }
+  .hp { position: absolute; left: -9999px; }
+  @media (max-width: 900px) { .lm__inner { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.lm__form').forEach((form) => {
+    const err = form.querySelector<HTMLElement>('[data-err]')!;
+    const ok = form.querySelector<HTMLElement>('[data-ok]')!;
+    const email = form.querySelector<HTMLInputElement>('input[type=email]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!email.checkValidity() || !email.value.trim()) {
+        err.textContent = 'That email doesn’t look right. Mind checking it?';
+        err.hidden = false; email.setAttribute('aria-invalid', 'true'); email.focus(); return;
+      }
+      err.hidden = true; email.removeAttribute('aria-invalid');
+      btn.disabled = true; btn.textContent = 'Adding you…';
+      try {
+        const viaProvider = form.dataset.provider !== 'web3forms';
+        // Provider embed endpoints don't send CORS headers; no-cors posts still go through.
+        const res = await fetch(form.action, viaProvider
+          ? { method: 'POST', body: new FormData(form), mode: 'no-cors' }
+          : { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!viaProvider && !res.ok) throw new Error(String(res.status));
+        ok.hidden = false;
+        (window as any).dataLayer?.push({ event: 'email_signup', list: 'last_minute' });
+        (window as any).fbq?.('track', 'Lead', { content_name: 'last_minute_list' });
+      } catch {
+        err.textContent = 'Something hiccuped. Try again, or text Andy and he’ll add you.';
+        err.hidden = false; btn.disabled = false; btn.textContent = 'Put me on the list';
+      }
+    });
+  });
+</script>

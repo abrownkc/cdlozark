@@ -11,6 +11,7 @@ import sideDeck from '../assets/photos/side-deck.jpg';
 import upperDeckView from '../assets/photos/upper-deck-view.jpg';
 import livingRoom from '../assets/photos/living-room.jpg';
 import privateDock from '../assets/photos/private-dock.jpg';
+import andyHeadshot from '../assets/photos/andy.jpg';
 
 export const photos = {
   exteriorLakeside,
@@ -18,6 +19,7 @@ export const photos = {
   upperDeckView,
   livingRoom,
   privateDock,
+  andyHeadshot,
 };
 export type PhotoKey = keyof typeof photos;
 
@@ -35,6 +37,9 @@ export const site = {
     postalCode: '65037',
     country: 'US',
   },
+  /** Used for the live weather in the hero. */
+  geo: { lat: 38.2856, lon: -92.8106 },
+
   map: {
     /** Zoom level for the basic map: 10 = whole lake, 11 = this part of the lake, 13 = the cove. */
     zoom: 11,
@@ -46,15 +51,29 @@ export const site = {
   },
 
   stats: { bedrooms: 3, bathrooms: 3, sleepsInBeds: 9, maxGuests: 12 },
-  since: 2013,
 
   contact: {
     email: 'andy@cdlozark.com',
-    phone: '', // optional
+    phone: '+19139082639',
+    phoneDisplay: '913-908-ANDY (2639)',
   },
   social: {
-    instagram: '', // TODO e.g. 'https://instagram.com/cdlozark'
-    facebook: '',
+    instagram: '', // TODO e.g. 'https://www.instagram.com/cdlozark'
+    instagramHandle: '', // TODO e.g. 'cdlozark' (shown as @cdlozark)
+    facebook: '', // TODO e.g. 'https://www.facebook.com/cdlozark'
+    /**
+     * Live Instagram feed (optional). Make a free feed at behold.so, connect your Instagram,
+     * choose "JSON", and paste the feed URL here, e.g. 'https://feeds.behold.so/AbC123'.
+     * Until then the section shows house photos linking to your profiles.
+     */
+    feedUrl: '',
+  },
+
+  /** "Last-minute list" email sign-up. See README → Email list. */
+  emailList: {
+    /** Leave blank to send sign-ups to your inbox via the inquiry form service. */
+    provider: '' as '' | 'mailerlite' | 'kit',
+    formAction: '',
   },
 
   /**
@@ -76,7 +95,11 @@ export const site = {
     vrboUrl: 'https://www.vrbo.com/1584269',
     /** Booked dates come from your Airbnb + Vrbo calendars (see README → Availability calendar). */
     availabilityUrl: '/api/availability',
-    minNights: 2, // TODO: your minimum stay
+    /**
+     * Minimum stay, based on the arrival date.
+     * Summer runs from the Friday of Memorial Day weekend through summerEnd (MM-DD).
+     */
+    minNights: { offSeason: 2, summer: 3, summerEnd: '09-15' },
   },
 
   /** Font style: 'boathouse' | 'pennant' | 'editorial'. See README for previews. */
@@ -95,16 +118,16 @@ export const home = {
     headline: 'The dock’s open.',
     subhead: 'A stone house on the water in Gravois Mills. Your own dock, your own slip, and Lake Burger a 60-second walk up the road.',
   },
-  story: {
-    statement: 'We’ve been coming to this lake every summer since 2013. We bought the house so you could have summers like ours.',
-    body: 'Same dock we swim off. Same deck we grill on. Same view of the fireworks. We just hand you the door code.',
-    signoff: '— Andy', // TODO: change if you'd rather sign it differently
+  dayIntro: {
+    title: 'Today’s agenda',
+    aside: '(subject to naps)',
+    text: 'Nobody’s making you do anything. But if you want a plan, here’s the one we’d follow.',
   },
   day: [
-    { time: '7:30a', title: 'Upper deck, coffee', text: 'Best seat in the house. Ceiling fans, lake view, nobody talking yet.' },
-    { time: '10a', title: 'Ski water', text: 'Morning is glass. Pull the boat out of the slip and get your runs in before the wake crowd shows up.' },
-    { time: '2p', title: 'Dock hours', text: 'Six loungers, one umbrella, a ladder back out of the water. Repeat until hungry.' },
-    { time: '7p', title: 'Grill’s on', text: 'Burgers on the deck. Or walk 60 seconds to Lake Burger for a milkshake and the band.' },
+    { time: '7:30a', icon: 'coffee', title: 'Upper deck, coffee', text: 'Best seat in the house. Ceiling fans, lake view, nobody talking yet.' },
+    { time: '10a', icon: 'ship', title: 'Ski water', text: 'Morning is glass. Pull the boat out of the slip and get your runs in before the wake crowd shows up.' },
+    { time: '2p', icon: 'sun', title: 'Dock hours', text: 'Six loungers, one umbrella, a ladder back out of the water. Repeat until hungry.' },
+    { time: '7p', icon: 'flame', title: 'Grill’s on', text: 'Burgers on the deck. Or walk 60 seconds to Lake Burger for a milkshake and the band.' },
   ],
   dockSpecs: [
     ['Slip', '12′ × 32′'],
@@ -114,33 +137,87 @@ export const home = {
     ['From the back door', 'One short ramp'],
     ['Biggest catch', '45 lb flathead (a guest’s son)'],
   ],
-  fourth: {
-    headline: 'Two fireworks shows. Zero driving.',
-    text: 'Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock on the 4th. Bring a chair. Actually, there are already chairs.',
-  },
 };
 
-export const sleeping = [
-  { room: 'Primary', beds: 'King', note: 'En-suite bath' },
-  { room: 'Bedroom two', beds: 'King', note: '' },
-  { room: 'Bedroom three', beds: 'Queen', note: '' },
-  { room: 'Overflow', beds: 'BYO air mattress', note: 'Up to 12 total' },
+/**
+ * Where everyone sleeps. Rows with the same `bath` are grouped together.
+ * `sleeps` is [min, max]. Beds + couch add up to 9; air mattresses take it to 12.
+ * icon: 'bed-king' | 'bed-queen' | 'bed-full' | 'sofa' | 'air-mattress'
+ */
+export const sleeping: { room: string; bed: string; icon: string; sleeps: [number, number]; bath?: string; overflow?: boolean }[] = [
+  { room: 'Primary bedroom', bed: 'King', icon: 'bed-king', sleeps: [1, 2], bath: 'En-suite bath' },
+  { room: 'Downstairs bedroom', bed: 'King', icon: 'bed-king', sleeps: [1, 2], bath: 'Hallway bath with walk-in shower' },
+  { room: 'Downstairs bedroom', bed: 'Queen', icon: 'bed-queen', sleeps: [1, 2], bath: 'Hallway bath with shower/tub combo' },
+  { room: 'Basement fold-out', bed: 'Full', icon: 'bed-full', sleeps: [1, 2], bath: 'Hallway bath with shower/tub combo' }, // TODO confirm which bath it shares
+  { room: 'Upstairs deep couch', bed: 'Couch', icon: 'sofa', sleeps: [1, 1], overflow: true },
+  { room: 'Air mattresses', bed: 'Bring your own', icon: 'air-mattress', sleeps: [1, 3], overflow: true },
 ];
 
-/** One running list. Shown as plain text, not icons. */
-export const amenities = [
-  'Private covered dock', '12′ × 32′ slip', 'WetSteps ladder', 'Sun deck & loungers',
-  'Covered upper & lower decks', 'Gas grill', 'Gas fireplace', '3 full baths',
-  'Full kitchen (yes, good utensils)', 'Downstairs TV & bar area', 'Games', 'Full-size garage', 'Fishing off the dock', 'Wi-Fi', 'Washer & dryer', 'Self check-in', 'Beach towels', 'Pet friendly',
-]; // TODO confirm Wi-Fi, washer/dryer, parking, towels
+/** Amenities, shown Airbnb-style with an icon each. Icons: any name from lucide.dev/icons. */
+export const amenities: { label: string; icon: string }[] = [
+  { label: 'Private covered dock', icon: 'anchor' },
+  { label: '12′ × 32′ boat slip', icon: 'ship' },
+  { label: 'WetSteps swim ladder', icon: 'waves' },
+  { label: 'Sun deck & loungers', icon: 'sun' },
+  { label: 'Covered upper & lower decks', icon: 'umbrella' },
+  { label: 'Gas grill', icon: 'flame' },
+  { label: 'Gas fireplace', icon: 'flame-kindling' },
+  { label: '3 full baths', icon: 'bath' },
+  { label: 'Full kitchen (yes, good utensils)', icon: 'chef-hat' },
+  { label: 'Downstairs TV & bar area', icon: 'tv' },
+  { label: 'Games', icon: 'dice-5' },
+  { label: 'Fishing off the dock', icon: 'fish' },
+  { label: 'Full-size garage', icon: 'warehouse' },
+  { label: 'Wi-Fi', icon: 'wifi' },
+  { label: 'Washer & dryer', icon: 'washing-machine' },
+  { label: 'Self check-in', icon: 'key' },
+  { label: 'Beach towels', icon: 'shirt' },
+  { label: 'Pet friendly', icon: 'paw-print' },
+]; // TODO confirm Wi-Fi, washer/dryer, towels
 
-export const localSpots = [
-  { name: 'Lake Burger', how: 'Walk', time: '60 sec', note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.' },
-  { name: 'Lil Bass Hole', how: 'Boat', time: 'Minutes', note: 'Our local pick for food and drinks.' },
-  { name: 'Coconuts', how: 'Boat', time: 'Minutes', note: '' },
-  { name: 'Jolly Rogers', how: 'Boat', time: 'Minutes', note: '' },
-  { name: 'Maggie’s on the Lake', how: 'Boat', time: 'Minutes', note: '' },
+/**
+ * Hot spots. `car` and `water` are rough travel times from the house. TODO: Andy, check these.
+ * Links open in a new tab; leave any blank to hide that icon.
+ */
+export const localSpots: {
+  name: string; note: string; car: string; water: string;
+  links: { website?: string; facebook?: string; instagram?: string };
+}[] = [
+  {
+    name: 'Lake Burger', car: '60-sec walk', water: 'Next door',
+    note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.',
+    links: { website: 'https://www.lakeburger.com/' },
+  },
+  {
+    name: 'Lil Bass Hole', car: '~5 min', water: '~10 min',
+    note: 'Our local pick for food and drinks.',
+    links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
+  },
+  {
+    name: 'Coconuts', car: '~15 min', water: '~10 min',
+    note: 'Beach bar on the Gravois Arm. Pull the boat up and stay a while.',
+    links: { website: 'https://www.coconutsatthelake.com/', facebook: 'https://www.facebook.com/coconutsatthelake', instagram: 'https://www.instagram.com/coconutsloz/' },
+  },
+  {
+    name: 'Jolly Rogers', car: '~25 min', water: '~10 min',
+    note: 'Pirate-themed grub and grog across the arm. Big red roof; you can’t miss it.',
+    links: { website: 'https://www.jollyrogersgrubandgrog.com/', facebook: 'https://www.facebook.com/jollyrogersgrubngrog', instagram: 'https://www.instagram.com/jollyrogersgrub/' },
+  },
+  {
+    name: 'Maggie’s on the Lake', car: '~10 min', water: '~10 min',
+    note: 'Waterfront bar and grill with a view.',
+    links: { facebook: 'https://www.facebook.com/people/Maggies-on-the-lake/100063252129346/' },
+  },
 ];
+
+/** "About" section. */
+export const about = {
+  title: 'About Casa Del Lago',
+  text: [
+    'Casa Del Lago was established in 2019 by Andy Brown to be able to give you, your friends and your family a place to go to unwind, relax, and enjoy the lake.',
+    'Andy has been coming down since 2014 and he wants you to enjoy it as much as he does. While Andy lives in Kansas City, he will do what he can for prompt service.',
+  ],
+};
 
 /** Real guest reviews, word for word. Add more any time. The section hides itself if empty. */
 export const reviewsEmbedHtml = ''; // or paste a review-widget embed code (see README)
@@ -219,7 +296,8 @@ export const faqs = [
   { q: 'Bachelorette, birthday, guys’ trip?', a: 'Yep. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
   { q: 'What about the Fourth of July?', a: 'Best seat on the lake. Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock without going anywhere.' },
   { q: 'Why book here instead of Airbnb?', a: 'Same house, same people, no platform fees. And you text us, not a call center.' },
-  { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' }, // TODO confirm
+  { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' },
+  { q: 'Is there a minimum stay?', a: '3 nights from Memorial Day weekend through mid-September, 2 nights the rest of the year. The calendar applies it for you.' },
   { q: 'Can the dog come?', a: 'Plenty of our guests have brought theirs. Just tell us when you book so we can go over the details.' }, // TODO add pet fee / limits
 ];
 
@@ -278,6 +356,6 @@ export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [
   { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'The dock' },
   { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Upper deck' },
   { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
-  { key: 'livingRoom', alt: 'Living room with gas fireplace, navy rug and Casa Del Lago sign', caption: 'Living room' },
+  { key: 'livingRoom', alt: 'Main upstairs living area with a gas fireplace and a view out to the lake', caption: 'Upstairs living area' },
   { key: 'sideDeck', alt: 'Side deck with modern black railing leading toward the lake', caption: 'Side deck' },
 ];
