@@ -233,7 +233,7 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
     items: [
       { label: 'Private covered dock', icon: 'anchor' },
       { label: '12′ × 32′ boat slip', icon: 'ship' },
-      { label: 'PWC lift', icon: 'ship' },
+      { label: 'PWC lift', icon: 'jet-ski' },
       { label: 'WetSteps swim ladder', icon: 'waves' },
       { label: 'Sun deck with 6 loungers', icon: 'sun' },
       { label: '6 adult-size noodle floats', icon: 'life-buoy' },
