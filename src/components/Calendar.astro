@@ -7,7 +7,7 @@
 import { site } from '../data/site';
 const { availabilityUrl, minNights } = site.booking;
 ---
-<div class="cal" data-cal data-url={availabilityUrl} data-min={JSON.stringify(minNights)}>
+<div class="cal" data-cal data-url={availabilityUrl} data-min={JSON.stringify(minNights)} data-phone={site.contact.phone} data-phone-display={site.contact.phoneDisplay}>
   <input type="hidden" name="check_in" />
   <input type="hidden" name="check_out" />
 
@@ -25,6 +25,7 @@ const { availabilityUrl, minNights } = site.booking;
     <ul class="cal__legend" aria-hidden="true">
       <li><span class="sw sw--free"></span>Open</li>
       <li><span class="sw sw--booked"></span>Booked</li>
+      <li><span class="sw sw--gap">7</span>Gap shorter than the minimum</li>
       <li><span class="sw sw--sel"></span>Your stay</li>
     </ul>
     <button type="button" class="cal__clear" data-clear hidden>Clear dates</button>
@@ -112,9 +113,14 @@ const { availabilityUrl, minNights } = site.booking;
           const tooShort = choosingOut && d > checkIn! && nightsBetween(checkIn!, d) < minFor(checkIn!);
           const beyond = choosingOut && limit && d > limit;
           // As an arrival day: there must be room for the minimum stay before the next booking.
-          let noRoom = false;
-          if (!choosingOut && !isBooked && !past) for (let i = 1; i < minFor(d); i++) if (booked.has(addDays(d, i))) noRoom = true;
-          const disabled = past || tooShort || noRoom || (isBooked && !validOut);
+          // Count the open nights before the next booking; fewer than the minimum = a short gap.
+          let gap = 0;
+          if (!choosingOut && !isBooked && !past) {
+            while (gap < minFor(d) && !booked.has(addDays(d, gap))) gap++;
+          }
+          const noRoom = gap > 0 && gap < minFor(d);
+          // Short-gap days stay clickable so we can explain why (and offer a text).
+          const disabled = past || tooShort || (isBooked && !validOut);
           const cls = ['cal__day'];
           if (isBooked) cls.push('is-booked');
           if (past) cls.push('is-past');
@@ -125,7 +131,8 @@ const { availabilityUrl, minNights } = site.booking;
           if (checkIn && rangeEnd && d > checkIn && d < rangeEnd) cls.push('is-between');
           if (!checkOut && hover && d === hover && validOut) cls.push('is-hover-end');
           const label = `${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}${isBooked ? ', booked' : ''}`;
-          html += `<button type="button" class="${cls.join(' ')}" data-date="${d}" ${disabled ? 'disabled' : ''} aria-label="${label}" aria-pressed="${d === checkIn || d === checkOut}">${day}</button>`;
+          const gapLabel = noRoom ? `, only ${gap} night${gap > 1 ? 's' : ''} open before the next booking` : '';
+          html += `<button type="button" class="${cls.join(' ')}" data-date="${d}" ${noRoom ? `data-gap="${gap}"` : ''} ${disabled ? 'disabled' : ''} aria-label="${label}${gapLabel}" aria-pressed="${d === checkIn || d === checkOut}">${day}</button>`;
         }
         html += '</div>';
         wrap.innerHTML = html;
@@ -142,6 +149,14 @@ const { availabilityUrl, minNights } = site.booking;
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
       if (!btn || btn.disabled) return;
       const d = btn.dataset.date!;
+      if (btn.dataset.gap) {
+        const g = Number(btn.dataset.gap);
+        const min = minFor(d);
+        const phone = root.dataset.phone;
+        status.innerHTML = `Arriving ${fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })} leaves only ${g} night${g > 1 ? 's' : ''} before the next booking, and ${isSummer(d) ? 'summer stays are' : 'the minimum is'} ${min} nights.`
+          + (phone ? ` Want just those nights? <a href="sms:${phone}">Text Andy</a> and he’ll see what he can do.` : '');
+        return;
+      }
       const lim = checkIn && !checkOut ? limitAfter(checkIn) : null;
       if (!checkIn || checkOut || d <= checkIn || (lim && d > lim)) {
         if (booked.has(d)) return;
@@ -203,9 +218,15 @@ const { availabilityUrl, minNights } = site.booking;
   .cal__months :global(.cal__day:disabled) { cursor: default; }
   .cal__months :global(.is-past) { color: rgba(11, 31, 58, 0.25); }
   .cal__months :global(.is-muted) { color: rgba(11, 31, 58, 0.3); }
+  .cal__months :global(.cal__day[data-gap]) { cursor: help; }
+  .cal__status :global(a) { color: var(--signal); font-weight: 700; }
+  /* Booked: a solid tinted tile with darker stripes, so taken nights read at a glance. */
   .cal__months :global(.is-booked) {
-    color: rgba(11, 31, 58, 0.4); text-decoration: line-through;
-    background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.09) 0 2px, transparent 2px 7px);
+    color: rgba(11, 31, 58, 0.6); text-decoration: line-through; text-decoration-thickness: 1.5px;
+    background:
+      repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.16) 0 2px, transparent 2px 6px),
+      rgba(11, 31, 58, 0.1);
+    box-shadow: inset 0 0 0 2px var(--paper);
   }
   .cal__months :global(.is-booked:not(:disabled)) { color: var(--ink); text-decoration: none; }
   .cal__months :global(.is-today)::after {
@@ -220,7 +241,8 @@ const { availabilityUrl, minNights } = site.booking;
   .cal__legend { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: var(--muted); }
   .cal__legend li { display: flex; align-items: center; gap: 0.4rem; }
   .sw { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--rule); }
-  .sw--booked { background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.25) 0 2px, transparent 2px 5px); }
+  .sw--booked { background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.3) 0 2px, transparent 2px 5px), rgba(11, 31, 58, 0.12); border-color: rgba(11, 31, 58, 0.35); }
+  .sw--gap { border: 0; font-size: 0.75rem; line-height: 14px; text-align: center; color: rgba(11, 31, 58, 0.3); width: auto; }
   .sw--sel { background: var(--navy); border-color: var(--navy); }
   .cal__clear { background: none; border: 0; font: inherit; font-size: 0.85rem; font-weight: 600; text-decoration: underline; cursor: pointer; color: var(--ink); padding: 0; }
   @media (max-width: 720px) { .cal__months { grid-template-columns: 1fr; } }

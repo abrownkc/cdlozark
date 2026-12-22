@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import { home, photos } from '../data/site';
 import Icon from './Icon.astro';
+
+const catches = home.catches;
 ---
 <section class="dock" id="dock">
   <div class="wrap dock__grid">
@@ -11,7 +13,25 @@ import Icon from './Icon.astro';
     <div class="dock__copy">
       <h2 class="display">Your dock. <span class="accent">Not the neighbors’.</span></h2>
       <dl>
-        {home.dockSpecs.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+        {home.dockSpecs.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            {catches[k] ? (
+              <dd class="catch">
+                <button type="button" class="catch__btn" aria-expanded="false" aria-controls={`catch-${k.replace(/\W+/g, '-')}`}>{v} <Icon name="camera" size={16} /></button>
+                <figure class="catch__pop" id={`catch-${k.replace(/\W+/g, '-')}`}>
+                  <Image src={photos[catches[k].photo]} alt={catches[k].alt} width={320} densities={[1, 2]} />
+                  <figcaption>
+                    {catches[k].caption}
+                    {catches[k].post && <a href={catches[k].post} target="_blank" rel="noopener noreferrer">See it on Instagram<span class="sr-only"> (opens in a new tab)</span> →</a>}
+                  </figcaption>
+                </figure>
+              </dd>
+            ) : (
+              <dd>{v}</dd>
+            )}
+          </div>
+        ))}
       </dl>
     </div>
   </div>
@@ -34,6 +54,26 @@ import Icon from './Icon.astro';
   </div>
 </section>
 
+<script>
+  // Tap to toggle on phones; Esc or tapping elsewhere closes it.
+  const items = [...document.querySelectorAll<HTMLElement>('.catch')];
+  const setOpen = (c: HTMLElement, open: boolean) => {
+    c.classList.toggle('is-open', open);
+    c.querySelector('.catch__btn')?.setAttribute('aria-expanded', String(open));
+  };
+  items.forEach((c) => {
+    const btn = c.querySelector<HTMLButtonElement>('.catch__btn')!;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !c.classList.contains('is-open');
+      items.forEach((o) => setOpen(o, false));
+      setOpen(c, open);
+    });
+  });
+  document.addEventListener('click', (e) => items.forEach((c) => { if (!c.contains(e.target as Node)) setOpen(c, false); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') items.forEach((c) => setOpen(c, false)); });
+</script>
+
 <style>
   .dock { padding: clamp(3.5rem, 7vw, 6rem) 0; background: var(--paper); }
   .dock__grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
@@ -44,6 +84,20 @@ import Icon from './Icon.astro';
   dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--rule); }
   dt { color: var(--muted); }
   dd { margin: 0; font-weight: 600; text-align: right; }
+  .catch { position: relative; }
+  .catch__btn { font: inherit; font-weight: 600; color: var(--navy); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-align: right; border-bottom: 1.5px dashed var(--signal); }
+  .catch__btn :global(.icon) { color: var(--signal); flex: none; }
+  .catch__pop {
+    position: absolute; right: 0; bottom: calc(100% + 10px); z-index: 20; width: min(260px, 75vw); margin: 0;
+    background: #fff; padding: 0.5rem; box-shadow: 8px 8px 0 var(--signal), 0 12px 30px rgba(6, 20, 42, 0.25);
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  }
+  .catch__pop :global(img) { width: 100%; height: auto; display: block; }
+  .catch__pop figcaption { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; font-weight: 600; color: var(--muted); padding: 0.45rem 0.15rem 0.1rem; text-align: left; }
+  .catch__pop a { color: var(--signal); }
+  .catch:hover .catch__pop, .catch:focus-within .catch__pop, .catch.is-open .catch__pop { opacity: 1; visibility: visible; transform: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .catch__pop { transition: none; } }
   .agenda { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 2px solid var(--navy); padding-top: 1.5rem; }
   .agenda__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1.75rem; }
   .agenda__title { font-family: var(--font-display); font-weight: 800; font-stretch: var(--display-stretch, 100%); font-size: clamp(1.5rem, 2.4vw, 2rem); margin: 0; }

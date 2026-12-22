@@ -1,10 +1,8 @@
 ---
 /**
- * Live weather for the hero: a small "right now in Gravois Mills" chip plus a subtle animated
- * overlay that matches the conditions (sun glare, clouds, fog, drizzle, rain, storm, snow, night stars).
- * Data: /api/weather (National Weather Service via the Cloudflare Worker, cached 10 min).
- * Preview any effect by adding ?weather=clear | clear-night | partly | cloudy | fog | drizzle | rain | storm | snow
- * to the page address. Respects "reduce motion" and pauses when the hero is off screen.
+ * "Today's weather" chip in the hero. Data: /api/weather (National Weather Service via the
+ * Cloudflare Worker, cached 10 min). The chip stays hidden if the weather can't be loaded.
+ * Preview a condition by adding ?weather=clear | clear-night | partly | cloudy | fog | drizzle | rain | storm | snow
  */
 import Icon from './Icon.astro';
 const icons = {
@@ -12,31 +10,28 @@ const icons = {
   cloudy: 'cloud', fog: 'cloud-fog', drizzle: 'cloud-drizzle', rain: 'cloud-rain', snow: 'cloud-snow', storm: 'cloud-lightning',
 };
 ---
-<canvas class="wxfx" data-wx-canvas aria-hidden="true"></canvas>
 <template data-wx-icons>
   {Object.entries(icons).map(([k, n]) => (<span data-k={k}><Icon name={n} size={18} /></span>))}
 </template>
 
-<style>
-  .wxfx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-  .wxfx.is-on { opacity: 1; }
-</style>
-
 <script>
   type Kind = 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm';
-  type Wx = { kind: Kind; isDay: boolean; temp?: number | null; unit?: string; text?: string };
+  type Wx = { kind: Kind; isDay: boolean; temp?: number | null; text?: string };
+  const KINDS: Kind[] = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
+  const LABEL: Record<Kind, string> = {
+    clear: 'Clear', partly: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Foggy',
+    drizzle: 'Drizzle', rain: 'Rain', snow: 'Snow', storm: 'Storms',
+  };
 
   const hero = document.querySelector<HTMLElement>('.hero');
-  const canvas = hero?.querySelector<HTMLCanvasElement>('[data-wx-canvas]');
   const chip = hero?.querySelector<HTMLElement>('[data-wx]');
   const tpl = hero?.querySelector<HTMLTemplateElement>('[data-wx-icons]');
-  const KINDS: Kind[] = ['clear', 'partly', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'storm'];
 
   async function getWeather(): Promise<Wx | null> {
     const forced = new URLSearchParams(location.search).get('weather');
     if (forced) {
       const [k, tod] = forced.split('-');
-      if (KINDS.includes(k as Kind)) return { kind: k as Kind, isDay: tod !== 'night', text: `Preview: ${forced}` };
+      if (KINDS.includes(k as Kind)) return { kind: k as Kind, isDay: tod !== 'night', temp: 72 };
     }
     try {
       const res = await fetch('/api/weather');
@@ -46,169 +41,17 @@ const icons = {
     } catch { return null; }
   }
 
-  function showChip(w: Wx) {
-    if (!chip || !tpl) return;
-    const key = w.kind === 'clear' || w.kind === 'partly' ? `${w.kind}-${w.isDay ? 'day' : 'night'}` : w.kind;
-    const icon = tpl.content.querySelector(`[data-k="${key}"]`)?.cloneNode(true);
-    const ico = chip.querySelector('[data-wx-icon]')!;
-    ico.replaceChildren(...(icon ? Array.from((icon as HTMLElement).childNodes) : []));
-    const temp = typeof w.temp === 'number' ? `${Math.round(w.temp)}°` : '';
-    chip.querySelector('[data-wx-temp]')!.textContent = temp;
-    chip.querySelector('[data-wx-text]')!.textContent = w.text || '';
-    chip.hidden = false;
+  if (chip && tpl) {
+    getWeather().then((w) => {
+      if (!w) return;
+      const key = w.kind === 'clear' || w.kind === 'partly' ? `${w.kind}-${w.isDay ? 'day' : 'night'}` : w.kind;
+      const icon = tpl.content.querySelector(`[data-k="${key}"]`);
+      chip.querySelector('[data-wx-icon]')!.replaceChildren(...(icon ? Array.from(icon.cloneNode(true).childNodes) : []));
+      chip.querySelector('[data-wx-temp]')!.textContent = typeof w.temp === 'number' ? `${Math.round(w.temp)}°` : '';
+      // Short forecast text from NWS ("Mostly Sunny"); fall back to a plain label.
+      const text = (w.text || LABEL[w.kind]).toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+      chip.querySelector('[data-wx-text]')!.textContent = text;
+      chip.hidden = false;
+    });
   }
-
-  function startFx(w: Wx) {
-    if (!hero || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    let W = 0, H = 0, t = 0, raf = 0, running = false, flash = 0;
-
-    type Drop = { x: number; y: number; l: number; v: number; a: number };
-    type Flake = { x: number; y: number; r: number; v: number; p: number; a: number };
-    type Star = { x: number; y: number; r: number; s: number; p: number };
-    type Cloud = { x: number; y: number; v: number; img: HTMLCanvasElement; w: number };
-    let drops: Drop[] = [], flakes: Flake[] = [], stars: Star[] = [], clouds: Cloud[] = [], fog: { y: number; v: number; x: number; h: number; a: number }[] = [];
-
-    const k = w.kind;
-    const night = !w.isDay;
-    const wantsRain = k === 'rain' || k === 'storm' || k === 'drizzle';
-    const wantsSun = !night && (k === 'clear' || k === 'partly');
-    const wantsStars = night && (k === 'clear' || k === 'partly');
-    const cloudCount = k === 'partly' ? 4 : k === 'cloudy' ? 8 : wantsRain || k === 'snow' ? 6 : k === 'fog' ? 3 : 0;
-    const tint = k === 'cloudy' ? 'rgba(35,45,60,0.16)' : k === 'rain' || k === 'storm' ? 'rgba(25,35,50,0.26)' : k === 'drizzle' ? 'rgba(35,45,60,0.18)' : k === 'snow' ? 'rgba(190,205,225,0.08)' : k === 'fog' ? 'rgba(220,226,232,0.12)' : '';
-
-    function makeCloud(scale: number) {
-      const w = Math.round(scale), h = Math.round(scale * 0.55);
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d')!;
-      const puffs = 6;
-      for (let i = 0; i < puffs; i++) {
-        const cx = rnd(w * 0.2, w * 0.8), cy = rnd(h * 0.4, h * 0.65), r = rnd(h * 0.28, h * 0.5);
-        const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-        const base = k === 'cloudy' || wantsRain ? '225,230,238' : '255,255,255';
-        grad.addColorStop(0, `rgba(${base},0.22)`); grad.addColorStop(1, `rgba(${base},0)`);
-        g.fillStyle = grad; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      }
-      return c;
-    }
-
-    function init() {
-      const area = W * H;
-      drops = []; flakes = []; stars = []; clouds = []; fog = [];
-      if (wantsRain) {
-        const n = Math.round(area / (k === 'storm' ? 3800 : k === 'rain' ? 6000 : 15000));
-        for (let i = 0; i < n; i++) drops.push({ x: rnd(-100, W), y: rnd(-H, H), l: k === 'drizzle' ? rnd(6, 11) : rnd(14, 26), v: k === 'drizzle' ? rnd(5, 8) : rnd(13, 21), a: rnd(0.18, 0.45) });
-      }
-      if (k === 'snow') {
-        const n = Math.round(area / 7000);
-        for (let i = 0; i < n; i++) flakes.push({ x: rnd(0, W), y: rnd(-H, H), r: rnd(0.8, 3.2), v: rnd(0.35, 1.15), p: rnd(0, 6.28), a: rnd(0.5, 0.95) });
-      }
-      if (wantsStars) {
-        const n = Math.round(area / (k === 'partly' ? 9000 : 5000));
-        for (let i = 0; i < n; i++) stars.push({ x: rnd(0, W), y: rnd(0, H * 0.5), r: rnd(0.5, 1.5), s: rnd(0.01, 0.04), p: rnd(0, 6.28) });
-      }
-      for (let i = 0; i < cloudCount; i++) {
-        const size = rnd(W * 0.22, W * 0.42);
-        clouds.push({ x: rnd(-size, W), y: rnd(-size * 0.15, H * (k === 'cloudy' || wantsRain ? 0.4 : 0.25)), v: rnd(0.06, 0.22), img: makeCloud(size), w: size });
-      }
-      if (k === 'fog') for (let i = 0; i < 4; i++) fog.push({ y: rnd(H * 0.35, H * 0.85), v: rnd(0.1, 0.3), x: rnd(0, W), h: rnd(H * 0.15, H * 0.3), a: rnd(0.12, 0.22) });
-    }
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas!.clientWidth; H = canvas!.clientHeight;
-      canvas!.width = Math.round(W * dpr); canvas!.height = Math.round(H * dpr);
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      init();
-    }
-
-    function frame() {
-      t++;
-      ctx!.clearRect(0, 0, W, H);
-      if (tint) { ctx!.fillStyle = tint; ctx!.fillRect(0, 0, W, H); }
-
-      if (wantsSun) {
-        const sx = W * 0.84, sy = H * 0.06, R = Math.max(W, H) * (k === 'partly' ? 0.45 : 0.6);
-        const pulse = 0.85 + 0.15 * Math.sin(t / 80);
-        ctx!.save(); ctx!.globalCompositeOperation = 'lighter';
-        const g = ctx!.createRadialGradient(sx, sy, 0, sx, sy, R);
-        g.addColorStop(0, `rgba(255,226,160,${(k === 'partly' ? 0.22 : 0.32) * pulse})`);
-        g.addColorStop(0.35, `rgba(255,214,140,${0.08 * pulse})`); g.addColorStop(1, 'rgba(255,214,140,0)');
-        ctx!.fillStyle = g; ctx!.fillRect(0, 0, W, H);
-        // slow-turning light rays
-        ctx!.translate(sx, sy); ctx!.rotate(t * 0.0006);
-        for (let i = 0; i < 10; i++) {
-          ctx!.rotate((Math.PI * 2) / 10);
-          ctx!.fillStyle = `rgba(255,236,190,${0.035 * pulse})`;
-          ctx!.beginPath(); ctx!.moveTo(0, 0); ctx!.lineTo(R * 1.2, -R * 0.05); ctx!.lineTo(R * 1.2, R * 0.05); ctx!.closePath(); ctx!.fill();
-        }
-        ctx!.restore();
-      }
-
-      for (const s of stars) {
-        const a = 0.25 + 0.6 * Math.abs(Math.sin(t * s.s + s.p));
-        ctx!.fillStyle = `rgba(255,255,255,${a})`; ctx!.beginPath(); ctx!.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx!.fill();
-      }
-
-      for (const c of clouds) {
-        c.x += c.v; if (c.x > W) c.x = -c.w;
-        ctx!.drawImage(c.img, c.x, c.y);
-      }
-
-      for (const f of fog) {
-        f.x += f.v; if (f.x > W) f.x -= W;
-        const g = ctx!.createLinearGradient(0, f.y - f.h / 2, 0, f.y + f.h / 2);
-        g.addColorStop(0, 'rgba(235,240,245,0)'); g.addColorStop(0.5, `rgba(235,240,245,${f.a})`); g.addColorStop(1, 'rgba(235,240,245,0)');
-        ctx!.fillStyle = g;
-        const wob = Math.sin((t + f.x) / 120) * 20;
-        ctx!.fillRect(0, f.y - f.h / 2 + wob, W, f.h);
-      }
-
-      if (drops.length) {
-        ctx!.lineWidth = k === 'drizzle' ? 0.8 : 1.1; ctx!.lineCap = 'round';
-        for (const d of drops) {
-          d.y += d.v; d.x += d.v * 0.16;
-          if (d.y > H) { d.y = rnd(-60, -10); d.x = rnd(-100, W); }
-          ctx!.strokeStyle = `rgba(215,228,255,${d.a})`;
-          ctx!.beginPath(); ctx!.moveTo(d.x, d.y); ctx!.lineTo(d.x - d.l * 0.16, d.y - d.l); ctx!.stroke();
-        }
-      }
-
-      for (const f of flakes) {
-        f.y += f.v; f.x += Math.sin(t * 0.012 + f.p) * 0.45 + 0.15;
-        if (f.y > H + 5) { f.y = -5; f.x = rnd(0, W); }
-        if (f.x > W + 5) f.x = -5;
-        ctx!.fillStyle = `rgba(255,255,255,${f.a})`; ctx!.beginPath(); ctx!.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx!.fill();
-      }
-
-      if (k === 'storm') {
-        if (flash < 0.02 && Math.random() < 0.0035) flash = 1;
-        if (flash > 0.02) {
-          ctx!.fillStyle = `rgba(235,240,255,${flash * 0.38})`; ctx!.fillRect(0, 0, W, H);
-          flash *= Math.random() < 0.15 ? 1.4 : 0.82; // a little flicker
-          if (flash > 1) flash = 1;
-        }
-      }
-
-      if (running) raf = requestAnimationFrame(frame);
-    }
-
-    function play() { if (running || reduce) return; running = true; raf = requestAnimationFrame(frame); }
-    function pause() { running = false; cancelAnimationFrame(raf); }
-
-    resize();
-    frame(); // first frame (and the only one with reduced motion)
-    canvas.classList.add('is-on');
-    let visible = true;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible && !document.hidden ? play() : pause(); }).observe(hero);
-    document.addEventListener('visibilitychange', () => (document.hidden || !visible ? pause() : play()));
-    let rt = 0;
-    addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { resize(); if (!running) frame(); }, 150); });
-    play();
-  }
-
-  getWeather().then((w) => { if (!w) return; showChip(w); startFx(w); });
 </script>

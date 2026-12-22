@@ -12,6 +12,24 @@ import upperDeckView from '../assets/photos/upper-deck-view.jpg';
 import livingRoom from '../assets/photos/living-room.jpg';
 import privateDock from '../assets/photos/private-dock.jpg';
 import andyHeadshot from '../assets/photos/andy.jpg';
+import aerialDock from '../assets/photos/aerial-private-dock-lake-of-the-ozarks.jpg';
+import coveredDeck from '../assets/photos/covered-deck-lake-view.jpg';
+import diningView from '../assets/photos/dining-table-lake-view.jpg';
+import kitchenIsland from '../assets/photos/kitchen-island.jpg';
+import kitchen from '../assets/photos/kitchen-stainless-appliances.jpg';
+import openKitchen from '../assets/photos/open-kitchen-dining.jpg';
+import basementLiving from '../assets/photos/basement-living-room.jpg';
+import garage from '../assets/photos/two-car-garage.jpg';
+import flatheadCatch from '../assets/photos/flathead-catfish-45-lb-lake-of-the-ozarks.jpg';
+import catfishCatch from '../assets/photos/catfish-32-lb-lake-of-the-ozarks.jpg';
+import primaryBedroom from '../assets/photos/rooms/primary-bedroom.jpg';
+import kingBedroom from '../assets/photos/rooms/king-bedroom.jpg';
+import queenBedroom from '../assets/photos/rooms/queen-bedroom.jpg';
+import basementFoldout from '../assets/photos/rooms/basement-foldout.jpg';
+import upstairsCouch from '../assets/photos/rooms/upstairs-couch.jpg';
+import bathEnsuite from '../assets/photos/rooms/bath-ensuite.jpg';
+import bathWalkin from '../assets/photos/rooms/bath-walkin.jpg';
+import bathTub from '../assets/photos/rooms/bath-tub.jpg';
 
 export const photos = {
   exteriorLakeside,
@@ -20,6 +38,24 @@ export const photos = {
   livingRoom,
   privateDock,
   andyHeadshot,
+  primaryBedroom,
+  kingBedroom,
+  queenBedroom,
+  basementFoldout,
+  upstairsCouch,
+  bathEnsuite,
+  bathWalkin,
+  bathTub,
+  aerialDock,
+  coveredDeck,
+  diningView,
+  kitchenIsland,
+  kitchen,
+  openKitchen,
+  basementLiving,
+  garage,
+  flatheadCatch,
+  catfishCatch,
 };
 export type PhotoKey = keyof typeof photos;
 
@@ -52,21 +88,24 @@ export const site = {
 
   stats: { bedrooms: 3, bathrooms: 3, sleepsInBeds: 9, maxGuests: 12 },
 
+  /** Fees beyond the nightly rate. Shown in the sleeping table and the FAQ. */
+  fees: { extraGuest: 50, cleaning: 250, pet: 245, petMax: 2 },
+
   contact: {
     email: 'andy@cdlozark.com',
     phone: '+19139082639',
     phoneDisplay: '913-908-ANDY (2639)',
   },
   social: {
-    instagram: '', // TODO e.g. 'https://www.instagram.com/cdlozark'
-    instagramHandle: '', // TODO e.g. 'cdlozark' (shown as @cdlozark)
-    facebook: '', // TODO e.g. 'https://www.facebook.com/cdlozark'
+    instagram: 'https://www.instagram.com/cdlozark/',
+    instagramHandle: 'cdlozark',
+    facebook: 'https://www.facebook.com/cdlozark/',
     /**
      * Live Instagram feed (optional). Make a free feed at behold.so, connect your Instagram,
      * choose "JSON", and paste the feed URL here, e.g. 'https://feeds.behold.so/AbC123'.
      * Until then the section shows house photos linking to your profiles.
      */
-    feedUrl: '',
+    feedUrl: 'https://feeds.behold.so/aD4CSTsKl00Vrff1zGYf',
   },
 
   /** "Last-minute list" email sign-up. See README → Email list. */
@@ -116,7 +155,7 @@ export const site = {
 export const home = {
   hero: {
     headline: 'The dock’s open.',
-    subhead: 'A stone house on the water in Gravois Mills. Your own dock, your own slip, and Lake Burger a 60-second walk up the road.',
+    subhead: 'Your private getaway on Mill Creek Cove at Lake of the Ozarks (Gravois Mills, MO). Your own dock with a boat slip and sun deck, and Lake Burger a 60-second walk up the road.',
   },
   dayIntro: {
     title: 'Today’s agenda',
@@ -127,53 +166,73 @@ export const home = {
     { time: '7:30a', icon: 'coffee', title: 'Upper deck, coffee', text: 'Best seat in the house. Ceiling fans, lake view, nobody talking yet.' },
     { time: '10a', icon: 'ship', title: 'Ski water', text: 'Morning is glass. Pull the boat out of the slip and get your runs in before the wake crowd shows up.' },
     { time: '2p', icon: 'sun', title: 'Dock hours', text: 'Six loungers, one umbrella, a ladder back out of the water. Repeat until hungry.' },
-    { time: '7p', icon: 'flame', title: 'Grill’s on', text: 'Burgers on the deck. Or walk 60 seconds to Lake Burger for a milkshake and the band.' },
+    { time: '7p', icon: 'grill-hot', title: 'Grill’s on', text: 'Burgers on the deck. Or walk 60 seconds to Lake Burger for a milkshake and the band.' },
   ],
   dockSpecs: [
     ['Slip', '12′ × 32′'],
     ['Ladder', 'WetSteps'],
-    ['Loungers', '6'],
+    ['Seating', '6 loungers & 1 table for 4'],
     ['Shade', 'Covered + umbrella'],
     ['From the back door', 'One short ramp'],
-    ['Biggest catch', '45 lb flathead (a guest’s son)'],
+    ['Biggest catch', '45+ lb flathead (Aug 2025)'],
+    ['Runner-up', '32+ lb catfish (Aug 2022)'],
   ],
+  /** Photos that pop up when someone hovers (or taps) a dock spec. Keyed by the spec's label. */
+  catches: {
+    'Biggest catch': { photo: 'flatheadCatch', caption: 'The record: Aug 2025', alt: 'Young guest at night on the Casa Del Lago dock holding a 45-pound flathead catfish', post: '' },
+    'Runner-up': { photo: 'catfishCatch', caption: 'Aug 2022', alt: 'Guest wearing a headlamp holding a 32-pound catfish caught at Lake of the Ozarks', post: '' },
+  } as Record<string, { photo: PhotoKey; caption: string; alt: string; post: string }>,
 };
 
 /**
- * Where everyone sleeps. Rows with the same `bath` are grouped together.
- * `sleeps` is [min, max]. Beds + couch add up to 9; air mattresses take it to 12.
+ * The three bathrooms, numbered in the sleeping table and photo grid.
+ * `id` is what each sleeping spot below points to with `bath`.
+ */
+export const baths: { id: string; name: string; photo: PhotoKey; alt: string }[] = [
+  { id: 'ensuite', name: 'En-suite bath', photo: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels' },
+  { id: 'tub', name: 'Hallway bath with shower/tub combo', photo: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors' },
+  { id: 'walkin', name: 'Hallway bath with walk-in shower', photo: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower' },
+];
+
+/**
+ * Where everyone sleeps, in the order shown (and numbered) on the site.
+ * Spots that share a bath sit next to each other so they're grouped.
  * icon: 'bed-king' | 'bed-queen' | 'bed-full' | 'sofa' | 'air-mattress'
  */
-export const sleeping: { room: string; bed: string; icon: string; sleeps: [number, number]; bath?: string; overflow?: boolean }[] = [
-  { room: 'Primary bedroom', bed: 'King', icon: 'bed-king', sleeps: [1, 2], bath: 'En-suite bath' },
-  { room: 'Downstairs bedroom', bed: 'King', icon: 'bed-king', sleeps: [1, 2], bath: 'Hallway bath with walk-in shower' },
-  { room: 'Downstairs bedroom', bed: 'Queen', icon: 'bed-queen', sleeps: [1, 2], bath: 'Hallway bath with shower/tub combo' },
-  { room: 'Basement fold-out', bed: 'Full', icon: 'bed-full', sleeps: [1, 2], bath: 'Hallway bath with shower/tub combo' }, // TODO confirm which bath it shares
-  { room: 'Upstairs deep couch', bed: 'Couch', icon: 'sofa', sleeps: [1, 1], overflow: true },
-  { room: 'Air mattresses', bed: 'Bring your own', icon: 'air-mattress', sleeps: [1, 3], overflow: true },
+export const sleeping: {
+  room: string; bed: string; icon: string; sleeps: number;
+  bath?: string; photo?: PhotoKey; alt?: string; overflow?: boolean;
+}[] = [
+  { room: 'Primary bedroom', bed: 'King', icon: 'bed-king', sleeps: 2, bath: 'ensuite', photo: 'primaryBedroom', alt: 'Primary bedroom with a king bed, lamps on both nightstands and a ceiling fan' },
+  { room: 'Upstairs bedroom', bed: 'Queen', icon: 'bed-queen', sleeps: 2, bath: 'tub', photo: 'queenBedroom', alt: 'Upstairs bedroom with a queen bed, upholstered headboard and lake-themed prints' },
+  { room: 'Downstairs bedroom', bed: 'King', icon: 'bed-king', sleeps: 2, bath: 'walkin', photo: 'kingBedroom', alt: 'Downstairs bedroom with a king bed and round mirrors on the wall' },
+  { room: 'Basement fold-out', bed: 'Full', icon: 'bed-full', sleeps: 2, bath: 'walkin', photo: 'basementFoldout', alt: 'Basement living room with the full-size fold-out bed opened up and the bar behind it' },
+  { room: 'Upstairs deep couch', bed: 'Couch', icon: 'sofa', sleeps: 1, overflow: true, photo: 'upstairsCouch', alt: 'Upstairs living room with a deep gray couch, gas fireplace and lake view' },
 ];
+/** Extra guests on air mattresses (bring your own), on top of the beds above. */
+export const airMattress = { label: 'Air mattresses', note: 'Bring your own', extra: 3 };
 
 /** Amenities, shown Airbnb-style with an icon each. Icons: any name from lucide.dev/icons. */
 export const amenities: { label: string; icon: string }[] = [
   { label: 'Private covered dock', icon: 'anchor' },
   { label: '12′ × 32′ boat slip', icon: 'ship' },
   { label: 'WetSteps swim ladder', icon: 'waves' },
-  { label: 'Sun deck & loungers', icon: 'sun' },
+  { label: 'Sun deck with 6 loungers', icon: 'sun' },
   { label: 'Covered upper & lower decks', icon: 'umbrella' },
-  { label: 'Gas grill', icon: 'flame' },
-  { label: 'Gas fireplace', icon: 'flame-kindling' },
+  { label: 'Weber gas grill', icon: 'flame' },
+  { label: 'Indoor gas fireplace', icon: 'flame-kindling' },
   { label: '3 full baths', icon: 'bath' },
   { label: 'Full kitchen (yes, good utensils)', icon: 'chef-hat' },
   { label: 'Downstairs TV & bar area', icon: 'tv' },
   { label: 'Games', icon: 'dice-5' },
   { label: 'Fishing off the dock', icon: 'fish' },
-  { label: 'Full-size garage', icon: 'warehouse' },
+  { label: '2-car garage', icon: 'car-front' },
   { label: 'Wi-Fi', icon: 'wifi' },
   { label: 'Washer & dryer', icon: 'washing-machine' },
   { label: 'Self check-in', icon: 'key' },
-  { label: 'Beach towels', icon: 'shirt' },
+  { label: '12 Turkish towels', icon: 'towel-rack' },
   { label: 'Pet friendly', icon: 'paw-print' },
-]; // TODO confirm Wi-Fi, washer/dryer, towels
+]; // TODO confirm Wi-Fi and washer/dryer
 
 /**
  * Hot spots. `car` and `water` are rough travel times from the house. TODO: Andy, check these.
@@ -186,7 +245,7 @@ export const localSpots: {
   {
     name: 'Lake Burger', car: '60-sec walk', water: 'Next door',
     note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.',
-    links: { website: 'https://www.lakeburger.com/' },
+    links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
   {
     name: 'Lil Bass Hole', car: '~5 min', water: '~10 min',
@@ -290,15 +349,16 @@ export const reviews: Review[] = [
 ];
 
 export const faqs = [
-  { q: 'How many people fit?', a: 'Nine in real beds: two kings and a queen. Up to 12 if the extras bring air mattresses.' },
+  { q: 'How many people fit?', a: 'Nine sleep comfortably: two kings, a queen, a full fold-out and the deep couch. Up to 12 if the extras bring air mattresses. Each guest over 9 is $50 per night.' },
   { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
-  { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
-  { q: 'Bachelorette, birthday, guys’ trip?', a: 'Yep. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
+  { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. Rather float? There are 6 big noodle floats that hold up adults just fine. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
+  { q: 'Bachelor, bachelorette, birthday, guys’ trip?', a: 'Yep. We’ve hosted plenty of bachelor and bachelorette parties, plus family and friend-group trips. Everyone staying has to be on the reservation, quiet hours start at 10pm, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' }, // TODO confirm policy
   { q: 'What about the Fourth of July?', a: 'Best seat on the lake. Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock without going anywhere.' },
   { q: 'Why book here instead of Airbnb?', a: 'Same house, same people, no platform fees. And you text us, not a call center.' },
   { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' },
   { q: 'Is there a minimum stay?', a: '3 nights from Memorial Day weekend through mid-September, 2 nights the rest of the year. The calendar applies it for you.' },
-  { q: 'Can the dog come?', a: 'Plenty of our guests have brought theirs. Just tell us when you book so we can go over the details.' }, // TODO add pet fee / limits
+  { q: 'Can the dog come?', a: 'Yes, with approval. There’s a $245 pet fee that covers up to two furry friends for the whole stay. It pays for shampooing the couches and carpets afterward, so the next guests (and their allergies) never know you were here. Tell us when you book.' },
+  { q: 'What fees are there besides the nightly rate?', a: 'Every stay has a $250 cleaning fee. Two more only apply if they apply to you: a $245 pet fee per stay (covers up to 2 pets) and $50 per guest, per night for each guest over 9. No booking-platform fees when you book direct.' },
 ];
 
 /**
@@ -353,9 +413,27 @@ export const landingPages = [
 ] as const;
 
 export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [
-  { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'The dock' },
-  { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Upper deck' },
+  // The first 5 show on the page; the rest open with "View all photos".
+  { key: 'aerialDock', alt: 'Aerial view of the private covered dock with six loungers and an umbrella table at Lake of the Ozarks', caption: 'The dock' },
+  { key: 'coveredDeck', alt: 'Covered upper deck with ceiling fans and a wide view of the lake', caption: 'Upper deck' },
   { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
-  { key: 'livingRoom', alt: 'Main upstairs living area with a gas fireplace and a view out to the lake', caption: 'Upstairs living area' },
+  { key: 'upstairsCouch', alt: 'Main upstairs living area with a gas fireplace and a view out to the lake', caption: 'Upstairs living area' },
+  { key: 'diningView', alt: 'Dining table set for eight in front of windows looking out to the lake', caption: 'Dining with a view' },
+  { key: 'openKitchen', alt: 'Open kitchen and dining area with an island and bar stools', caption: 'Kitchen & dining' },
+  { key: 'kitchenIsland', alt: 'Kitchen island with stainless steel refrigerator and wood cabinets', caption: 'Kitchen' },
+  { key: 'kitchen', alt: 'Kitchen with stainless steel range, dishwasher and microwave', caption: 'Kitchen' },
+  { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'Dock loungers' },
+  { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Deck chairs' },
+  { key: 'primaryBedroom', alt: 'Primary bedroom with a king bed, lamps on both nightstands and a ceiling fan', caption: 'Primary bedroom' },
+  { key: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels', caption: 'En-suite bath' },
+  { key: 'kingBedroom', alt: 'Downstairs bedroom with a king bed and round mirrors on the wall', caption: 'Downstairs king bedroom' },
+  { key: 'queenBedroom', alt: 'Upstairs bedroom with a queen bed, upholstered headboard and lake-themed prints', caption: 'Upstairs queen bedroom' },
+  { key: 'basementLiving', alt: 'Basement living room with sectional sofa, TV and bar', caption: 'Basement living room' },
+  { key: 'basementFoldout', alt: 'Basement living room with the full-size fold-out bed opened up', caption: 'Basement fold-out' },
+  { key: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower', caption: 'Walk-in shower bath' },
+  { key: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors', caption: 'Shower/tub bath' },
   { key: 'sideDeck', alt: 'Side deck with modern black railing leading toward the lake', caption: 'Side deck' },
+  { key: 'garage', alt: 'Two-car attached garage beside the house, with the lake behind', caption: '2-car garage' },
+  { key: 'flatheadCatch', alt: 'Young guest at night on the dock holding a 45-pound flathead catfish', caption: 'Dock record: 45+ lb flathead (Aug 2025)' },
+  { key: 'catfishCatch', alt: 'Guest wearing a headlamp holding a 32-pound catfish caught at Lake of the Ozarks', caption: '32+ lb catfish (Aug 2022)' },
 ];

@@ -22,14 +22,8 @@ const tiles = show
   <section class="social" id="social" data-feed={feedUrl}>
     <div class="wrap">
       <div class="social__head">
-        <div>
-          <h2 class="display">Fresh off the dock</h2>
-          <p>Sunsets, catches of the week, and the occasional last-minute opening.{instagramHandle && <> Follow <a href={instagram} target="_blank" rel="noopener noreferrer">@{instagramHandle}</a>.</>}</p>
-        </div>
-        <div class="social__links">
-          {instagram && <a class="act" href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={18} /> Instagram<span class="sr-only"> (opens in a new tab)</span></a>}
-          {facebook && <a class="act" href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={18} /> Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
-        </div>
+        <h2 class="display">Postcards from the dock</h2>
+        <p>Sunsets, big catches, and the occasional last-minute opening, straight from {instagramHandle ? <a href={instagram} target="_blank" rel="noopener noreferrer">@{instagramHandle}</a> : 'our feed'}.</p>
       </div>
       <ul class="social__grid" data-grid>
         {tiles.map((t) => (
@@ -43,17 +37,23 @@ const tiles = show
           </a>
         </li>
       </ul>
+      <div class="social__links">
+        <span class="social__same">Same posts, your pick of app:</span>
+        {instagram && <a class="act" href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={18} /> Follow on Instagram<span class="sr-only"> (opens in a new tab)</span></a>}
+        {facebook && <a class="act" href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={18} /> Follow on Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
+      </div>
     </div>
   </section>
 )}
 
 <style>
   .social { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
-  .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .social__head { margin-bottom: 1.75rem; }
   h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 0.5rem; }
   .social__head p { margin: 0; color: var(--muted); max-width: 34rem; }
   .social__head p a { color: var(--signal); font-weight: 700; }
-  .social__links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .social__links { display: flex; gap: 0.6rem 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
+  .social__same { font-weight: 600; color: var(--muted); margin-right: 0.25rem; }
   .act { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border: 1.5px solid var(--navy); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.92rem; transition: background 0.15s, color 0.15s; }
   .act:hover, .act:focus-visible { background: var(--navy); color: #fff; }
   .social__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }

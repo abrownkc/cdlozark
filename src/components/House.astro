@@ -1,29 +1,45 @@
 ---
-import { Image } from 'astro:assets';
-import { sleeping, amenities, photos } from '../data/site';
+import { getImage } from 'astro:assets';
+import { site, sleeping, baths, airMattress, amenities, photos } from '../data/site';
 import Icon from './Icon.astro';
 
-// Group bedrooms that share a bath; overflow (couch, air mattresses) comes after.
-const rooms = sleeping.filter((s) => !s.overflow);
-const groups: { bath?: string; shared: boolean; rows: typeof rooms }[] = [];
+// Number every sleeping spot (1, 2, 3…) and every bath (B1, B2, B3) in the order shown.
+const bathNo = Object.fromEntries(baths.map((b, i) => [b.id, i + 1]));
+const spots = sleeping.map((s, i) => ({ ...s, no: i + 1 }));
+
+// Group neighbouring bedrooms that share a bath; overflow (couch) comes after.
+const rooms = spots.filter((s) => !s.overflow);
+const groups: { bath?: string; rows: typeof rooms }[] = [];
 for (const r of rooms) {
   const last = groups[groups.length - 1];
-  if (last && r.bath && last.bath === r.bath) { last.rows.push(r); last.shared = true; }
-  else groups.push({ bath: r.bath, shared: false, rows: [r] });
+  if (last && r.bath && last.bath === r.bath) last.rows.push(r);
+  else groups.push({ bath: r.bath, rows: [r] });
 }
-const overflow = sleeping.filter((s) => s.overflow);
-const couch = overflow.filter((s) => s.icon !== 'air-mattress');
-const air = overflow.filter((s) => s.icon === 'air-mattress');
-const range = ([a, b]: [number, number]) => (a === b ? `${a}` : `${a}–${b}`);
-const sum = (list: typeof sleeping) => list.reduce((n, s) => n + s.sleeps[1], 0);
-const inBeds = sum(rooms) + sum(couch);
-const maxTotal = inBeds + sum(air);
+const overflow = spots.filter((s) => s.overflow);
+const comfortable = spots.reduce((n, s) => n + s.sleeps, 0);
+const maxTotal = comfortable + airMattress.extra;
+const fee = site.fees.extraGuest;
+
+// Photo tiles: sleeping spots first, then the baths. Each opens the viewer.
+const tiles = await Promise.all([
+  ...spots.filter((s) => s.photo).map((s) => ({ id: `spot-${s.no}`, badge: String(s.no), title: s.room, sub: s.bed, img: photos[s.photo!], alt: s.alt || s.room, bath: false })),
+  ...baths.map((b, i) => ({ id: `bath-${i + 1}`, badge: `B${i + 1}`, title: b.name, sub: '', img: photos[b.photo], alt: b.alt, bath: true })),
+].map(async (t) => ({
+  ...t,
+  thumb: (await getImage({ src: t.img, width: 640, height: 427, fit: 'cover', format: 'webp' })).src,
+  large: (await getImage({ src: t.img, width: 1800, format: 'webp' })).src,
+})));
+const tileIndex = Object.fromEntries(tiles.map((t, i) => [t.id, i]));
+const bathLabel = (id: string, shared: boolean) => {
+  const b = baths.find((x) => x.id === id)!;
+  return shared ? `Shared: ${b.name.charAt(0).toLowerCase()}${b.name.slice(1)}` : b.name;
+};
 ---
 <section class="house" id="house">
   <div class="wrap house__grid">
     <div class="house__copy">
       <h2 class="display">Three bedrooms. Three bathrooms. Nobody waits.</h2>
-      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home.</p>
+      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home. Tap a number or photo to see each room up close.</p>
 
       <table class="beds">
         <caption class="sr-only">Sleeping arrangements</caption>
@@ -31,47 +47,81 @@ const maxTotal = inBeds + sum(air);
           <tr><th scope="col">Room</th><th scope="col">Bed</th><th scope="col" class="num">Sleeps</th></tr>
         </thead>
         {groups.map((g) => (
-          <tbody class:list={['beds__group', { 'is-shared': g.shared }]}>
+          <tbody class:list={['beds__group', { 'is-shared': g.rows.length > 1 }]}>
             {g.rows.map((r) => (
               <tr>
-                <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
+                <th scope="row">
+                  <span class="room">
+                    <button type="button" class="no" data-open={tileIndex[`spot-${r.no}`]} aria-label={`Photo ${r.no}: ${r.room} (${r.bed})`}>{r.no}</button>
+                    <Icon name={r.icon} size={22} /> {r.room}
+                  </span>
+                </th>
                 <td>{r.bed}</td>
-                <td class="num">{range(r.sleeps)}</td>
+                <td class="num">{r.sleeps}</td>
               </tr>
             ))}
             {g.bath && (
               <tr class="beds__bath">
-                <td colspan="3"><span class="room"><Icon name="bath" size={16} /> {g.shared ? `Shared: ${g.bath.charAt(0).toLowerCase()}${g.bath.slice(1)}` : g.bath}</span></td>
+                <td colspan="3">
+                  <span class="room">
+                    <button type="button" class="no no--bath" data-open={tileIndex[`bath-${bathNo[g.bath]}`]} aria-label={`Photo of bath ${bathNo[g.bath]}`}>B{bathNo[g.bath]}</button>
+                    <Icon name="bath" size={16} /> {bathLabel(g.bath, g.rows.length > 1)}
+                  </span>
+                </td>
               </tr>
             )}
           </tbody>
         ))}
         <tbody class="beds__group beds__overflow">
           <tr class="beds__label"><td colspan="3">Overflow</td></tr>
-          {couch.map((r) => (
+          {overflow.map((r) => (
             <tr>
-              <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
+              <th scope="row">
+                <span class="room">
+                  <button type="button" class="no" data-open={tileIndex[`spot-${r.no}`]} aria-label={`Photo ${r.no}: ${r.room}`}>{r.no}</button>
+                  <Icon name={r.icon} size={22} /> {r.room}
+                </span>
+              </th>
               <td>{r.bed}</td>
-              <td class="num">{range(r.sleeps)}</td>
+              <td class="num">{r.sleeps}</td>
             </tr>
           ))}
-          <tr class="beds__total"><th scope="row" colspan="2">Sleeps</th><td class="num">{inBeds}</td></tr>
-          {air.map((r) => (
-            <tr>
-              <th scope="row"><span class="room"><Icon name={r.icon} size={22} /> {r.room}</span></th>
-              <td>{r.bed}</td>
-              <td class="num">+{range(r.sleeps)}</td>
-            </tr>
-          ))}
+          <tr class="beds__total"><th scope="row" colspan="2">Sleeps comfortably</th><td class="num">{comfortable}</td></tr>
+          <tr>
+            <th scope="row"><span class="room"><span class="no no--blank" aria-hidden="true"></span><Icon name="air-mattress" size={22} /> {airMattress.label}</span></th>
+            <td>{airMattress.note}</td>
+            <td class="num num--wide"><span class="long">Up to {airMattress.extra} more guests</span><span class="short" aria-hidden="true">+{airMattress.extra} more</span></td>
+          </tr>
           <tr class="beds__total beds__total--max"><th scope="row" colspan="2">Max with air mattresses</th><td class="num">{maxTotal}</td></tr>
         </tbody>
       </table>
+      <p class="beds__fee"><Icon name="info" size={16} /> Guests {comfortable + 1}–{maxTotal} are ${fee} per guest, per night.</p>
     </div>
-    <figure class="house__photo">
-      <Image src={photos.livingRoom} alt="Upstairs living area with a gas fireplace and windows looking out to the lake" widths={[600, 900, 1300]} sizes="(max-width: 900px) 100vw, 45vw" />
-      <figcaption>The main upstairs living area: fireplace on one side, the lake out the windows on the other.</figcaption>
-    </figure>
+
+    <ul class="rooms" aria-label="Room photos">
+      {tiles.map((t, i) => (
+        <li class:list={{ 'is-bath': t.bath }}>
+          <button type="button" class="rooms__tile" data-open={i} aria-label={`View larger: ${t.badge}, ${t.title}`}>
+            <img src={t.thumb} alt="" width="640" height="427" loading="lazy" decoding="async" />
+            <span class="rooms__badge" aria-hidden="true">{t.badge}</span>
+            <span class="rooms__cap" aria-hidden="true">{t.title}{t.sub && <small> · {t.sub}</small>}</span>
+            <span class="rooms__zoom" aria-hidden="true"><Icon name="maximize-2" size={16} /></span>
+          </button>
+        </li>
+      ))}
+    </ul>
   </div>
+
+  <dialog class="roombox" aria-label="Room photos">
+    <button type="button" class="roombox__close" aria-label="Close">Close ×</button>
+    <button type="button" class="roombox__nav prev" aria-label="Previous photo">←</button>
+    <figure>
+      <img alt="" />
+      <figcaption><span class="roombox__badge"></span> <span class="roombox__title"></span> <span class="roombox__count"></span></figcaption>
+    </figure>
+    <button type="button" class="roombox__nav next" aria-label="Next photo">→</button>
+  </dialog>
+  <script type="application/json" data-room-photos set:html={JSON.stringify(tiles.map((t) => ({ src: t.large, alt: t.alt, badge: t.badge, title: t.sub ? `${t.title} · ${t.sub}` : t.title })))} />
 
   <div class="wrap">
     <div class="amen">
@@ -82,6 +132,49 @@ const maxTotal = inBeds + sum(air);
     </div>
   </div>
 </section>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.roombox');
+  const data = document.querySelector('[data-room-photos]');
+  if (dlg && data) {
+    const list: { src: string; alt: string; badge: string; title: string }[] = JSON.parse(data.textContent || '[]');
+    const img = dlg.querySelector('img')!;
+    const badge = dlg.querySelector('.roombox__badge')!;
+    const title = dlg.querySelector('.roombox__title')!;
+    const count = dlg.querySelector('.roombox__count')!;
+    let i = 0;
+    let opener: HTMLElement | null = null;
+    const show = (n: number) => {
+      i = (n + list.length) % list.length;
+      const p = list[i];
+      img.src = p.src; img.alt = p.alt;
+      badge.textContent = p.badge; title.textContent = p.title;
+      count.textContent = `${i + 1} / ${list.length}`;
+    };
+    document.querySelectorAll<HTMLElement>('.house [data-open]').forEach((el) =>
+      el.addEventListener('click', () => {
+        opener = el; show(Number(el.dataset.open)); dlg.showModal();
+        (window as any).dataLayer?.push({ event: 'room_photo_open', photo: list[i]?.badge });
+      }),
+    );
+    dlg.querySelector('.prev')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.next')!.addEventListener('click', () => show(i + 1));
+    dlg.querySelector('.roombox__close')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+    // Swipe on phones.
+    let x0 = 0;
+    img.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    img.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+    });
+  }
+</script>
 
 <style>
   .house { padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); }
@@ -95,20 +188,58 @@ const maxTotal = inBeds + sum(air);
   .beds tbody th { font-weight: 600; }
   .room { display: inline-flex; align-items: center; gap: 0.6rem; }
   .room :global(.icon) { color: var(--navy); flex: none; }
-  .beds .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 4.5rem; }
+  .beds td.num, .beds th.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 4.5rem; }
+  .beds td.num--wide { white-space: nowrap; font-weight: 600; font-size: 0.9rem; }
+  .num--wide .short { display: none; }
   .beds__group { border-bottom: 1px solid var(--rule); }
   .beds__group.is-shared { background: linear-gradient(90deg, rgba(212, 70, 42, 0.07), transparent 70%); box-shadow: inset 3px 0 0 var(--signal); }
   .beds__group.is-shared th, .beds__group.is-shared .beds__bath td { padding-left: 0.75rem; }
   .beds__bath td { font-size: 0.85rem; color: var(--muted); padding-top: 0 !important; }
-  .beds__bath .room { gap: 0.4rem; }
+  .beds__bath .room { gap: 0.5rem; }
   .beds__bath :global(.icon) { color: var(--muted); }
   .beds__label td { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; padding-top: 1rem !important; }
   .beds__total th, .beds__total td { border-top: 2px solid var(--navy); font-weight: 800; padding: 0.6rem 0 !important; }
   .beds__total--max th, .beds__total--max td { color: var(--signal); border-top-width: 1px; }
+  .beds__fee { display: flex; align-items: center; gap: 0.45rem; margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--ink); font-weight: 600; }
+  .beds__fee :global(.icon) { color: var(--signal); flex: none; }
 
-  .house__photo { margin: 0; position: sticky; top: 96px; }
-  .house__photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.75rem; }
+  /* Number badges (match the photo tiles). */
+  .no {
+    flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 0.3rem;
+    border: 0; border-radius: 50%; background: var(--navy); color: #fff; font: 700 0.78rem/1 var(--font-body);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .no:hover, .no:focus-visible { background: var(--signal); }
+  .no--bath { border-radius: 2px; background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); font-size: 0.7rem; min-width: 30px; height: 22px; }
+  .no--bath:hover, .no--bath:focus-visible { background: var(--navy); color: #fff; }
+  .no--blank { visibility: hidden; cursor: default; }
+
+  /* Photo grid */
+  .rooms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  .rooms__tile { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--paper-dark); cursor: zoom-in; overflow: hidden; aspect-ratio: 3 / 2; color: #fff; text-align: left; }
+  .rooms__tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .rooms__tile:hover img, .rooms__tile:focus-visible img { transform: scale(1.05); }
+  .rooms__tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgba(6, 20, 42, 0.85), transparent); pointer-events: none; }
+  .rooms__badge { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 1; min-width: 28px; height: 28px; padding: 0 0.4rem; display: grid; place-items: center; border-radius: 50%; background: var(--navy); font-weight: 700; font-size: 0.85rem; }
+  .is-bath .rooms__badge { border-radius: 2px; background: #fff; color: var(--navy); font-size: 0.75rem; height: 24px; }
+  .rooms__cap { position: absolute; left: 0.6rem; right: 2.2rem; bottom: 0.5rem; z-index: 1; font-weight: 700; font-size: 0.88rem; line-height: 1.2; }
+  .rooms__cap small { font-weight: 500; opacity: 0.85; font-size: 0.82rem; }
+  .rooms__zoom { position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 1; opacity: 0.85; }
+
+  /* Viewer */
+  .roombox { border: 0; padding: 0; background: transparent; max-width: 95vw; max-height: 95vh; overflow: visible; color: #fff; }
+  .roombox::backdrop { background: rgba(6, 20, 42, 0.95); }
+  .roombox figure { margin: 0; }
+  .roombox img { max-width: 90vw; max-height: 80vh; width: auto; height: auto; display: block; margin: 0 auto; }
+  .roombox figcaption { margin-top: 0.75rem; text-align: center; font-size: 0.95rem; }
+  .roombox__badge { display: inline-block; padding: 0.15rem 0.5rem; background: var(--signal); font-weight: 700; margin-right: 0.35rem; }
+  .roombox__title { font-weight: 700; }
+  .roombox__count { opacity: 0.6; margin-left: 0.5rem; font-variant-numeric: tabular-nums; }
+  .roombox__close { position: fixed; top: 1rem; right: 1rem; background: none; border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; padding: 0.5rem 0.9rem; font: 600 0.9rem var(--font-body); cursor: pointer; }
+  .roombox__nav { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; background: rgba(255, 255, 255, 0.12); border: 0; color: #fff; font-size: 1.4rem; cursor: pointer; }
+  .roombox__nav:hover, .roombox__close:hover { background: var(--signal); border-color: var(--signal); }
+  .roombox__nav.prev { left: 1rem; }
+  .roombox__nav.next { right: 1rem; }
 
   .amen { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 2px solid var(--navy); }
   .amen__title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0 0 1.25rem; }
@@ -118,8 +249,13 @@ const maxTotal = inBeds + sum(air);
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 900px) {
     .house__grid { grid-template-columns: 1fr; }
-    .house__photo { position: static; }
     .amen__list { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (max-width: 480px) { .amen__list { grid-template-columns: 1fr; gap: 0.25rem; } }
+  @media (max-width: 480px) {
+    .amen__list { grid-template-columns: 1fr; gap: 0.25rem; }
+    .rooms__cap small { display: none; }
+    .num--wide .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .num--wide .short { display: inline; }
+    .roombox__nav { top: auto; bottom: 1rem; transform: none; }
+  }
 </style>

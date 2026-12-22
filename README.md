@@ -94,17 +94,16 @@ To show your favorite spots as pins too (free, about 10 minutes):
 
 Edits you make in My Maps later show up on the site automatically.
 
-## Live weather in the hero
+## Today's weather (hero chip)
 
-The hero shows "Right now in Gravois Mills" and draws matching weather over the photo:
-sun, stars, clouds, fog, rain, storm or snow. The Worker route `/api/weather` reads the free
-National Weather Service API (no key needed) and caches each result for 10 minutes. If NWS is
-down, the chip and effect stay hidden. People who turn on "reduce motion" get a still frame.
+The hero shows a small "Today's weather: 72° Sunny" chip. The Worker route `/api/weather`
+reads the free National Weather Service API (no key needed) and caches each result for 10 minutes.
+If NWS is down, the chip stays hidden.
 
-Preview any look by adding `?weather=` to the URL: `clear`, `clear-night`, `partly`,
-`partly-night`, `cloudy`, `fog`, `drizzle`, `rain`, `storm`, `snow`.
+To preview the chip, add `?weather=` to the URL with `clear`, `clear-night`, `partly`, `cloudy`,
+`fog`, `drizzle`, `rain`, `storm` or `snow`.
 
-## Socials ("Fresh off the dock")
+## Socials ("Postcards from the dock")
 
 This section stays hidden until you fill in `site.social` in `src/data/site.ts`.
 
