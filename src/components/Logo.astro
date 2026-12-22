@@ -1,5 +1,5 @@
 ---
-// Official Casa Del Lago logo (vectorized from brand/CasaDelLago_Logo_White.eps).
+// Official Casa Del Lago logo (traced from CasaDelLago_Logo_white.psd, the latest version).
 // variant="header": house mark + wordmark, sized for the nav bar.
 // variant="full":   the complete logo with "CASA DEL LAGO" lettering.
 import iconSvg from '../assets/brand/logo-icon.svg?raw';
@@ -21,11 +21,16 @@ const { variant = 'header' } = Astro.props;
 )}
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.7rem; color: inherit; }
-  .logo__icon { display: block; width: 58px; color: var(--white); }
+  /* Lockup: house on the left; "Casa Del Lago" over "Lake of the Ozarks", set tight.
+     The second line ends just before the "g" in Lago, so the g's tail hangs beside it.
+     The house is exactly as tall as the two lines: roof peak = top of the name, waves = bottom of the second line.
+     --F is the size of "Casa Del Lago"; everything else is derived from it. */
+  .logo { --F: 31px; --f: calc(var(--F) * 0.429); display: inline-flex; align-items: center; gap: calc(var(--F) * 0.36); color: inherit; }
+  .logo__icon { display: block; flex: none; width: calc(var(--F) * 1.4506); /* (cap 0.7 + gap 0.17 + tagline cap 0.296) × F, at the mark's 1575:1266 ratio */ color: var(--white); }
   .logo__icon :global(svg), .logo-full :global(svg) { display: block; width: 100%; height: auto; }
-  .logo__text { display: flex; flex-direction: column; line-height: 1.05; }
-  strong { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -0.01em; }
-  small { white-space: nowrap; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+  .logo__text { display: flex; flex-direction: column; gap: calc(var(--F) * 0.17); }
+  strong, small { display: block; line-height: 1; text-box: trim-both cap alphabetic; }
+  strong { font-family: var(--font-display); font-size: var(--F); letter-spacing: -0.01em; }
+  small { white-space: nowrap; font-size: var(--f); letter-spacing: 0.12em; margin-right: -0.12em; text-transform: uppercase; opacity: 0.75; }
   .logo-full { display: block; width: 170px; color: var(--white); }
 </style>

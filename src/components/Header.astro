@@ -37,6 +37,22 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   }
   // "Check dates" links point to /#book; on pages that have their own booking form, stay on the page.
   if (document.getElementById('book')) document.querySelectorAll<HTMLAnchorElement>('a[href="/#book"]').forEach((a) => (a.href = '#book'));
+  // Underline the menu item for the section you're reading (homepage sections only).
+  const spy = [...document.querySelectorAll<HTMLAnchorElement>('#main-nav a[href^="/#"]')]
+    .map((a) => ({ a, el: document.getElementById(a.hash.slice(1)) }))
+    .filter((x): x is { a: HTMLAnchorElement; el: HTMLElement } => !!x.el);
+  if (spy.length && location.pathname.replace(/\/$/, '') === '') {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const line = 76 + innerHeight * 0.25; // a reading line just below the header
+      const cur = spy.find(({ el }) => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+      spy.forEach(({ a }) => (a === cur?.a ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
   // Phone menu
   const btn = h?.querySelector<HTMLButtonElement>('[data-menu]');
   const nav = h?.querySelector<HTMLElement>('#main-nav');
@@ -64,8 +80,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   nav { margin-left: auto; display: flex; gap: clamp(1.1rem, 2vw, 2rem); font-size: 0.92rem; }
   nav a { text-decoration: none; opacity: 0.92; white-space: nowrap; }
   .header--overlay:not(.is-solid) { text-shadow: 0 1px 8px rgba(6, 20, 42, 0.6); }
-  nav a:hover, nav a[aria-current='page'] { opacity: 1; }
-  nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  nav a:hover, nav a[aria-current] { opacity: 1; }
+  nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .header__menu { display: none; background: none; border: 0; color: inherit; padding: 0.5rem; margin-right: -0.5rem; cursor: pointer; }
   .header__bars { display: grid; gap: 5px; width: 24px; }
   .header__bars span { display: block; height: 2px; background: currentColor; border-radius: 1px; transition: transform 0.2s, opacity 0.2s; }
@@ -91,6 +107,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     nav a { padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
     nav a:last-child { border-bottom: 0; }
   }
+  @media (max-width: 1180px) and (min-width: 1001px) { .brand :global(.logo) { --F: 28px; } }
+  @media (max-width: 380px) { .brand :global(.logo) { --F: 26px; } }
   @media (max-width: 520px) {
     .header__book { display: none; }
     .header__menu { margin-left: auto; }

@@ -11,10 +11,11 @@ import Details from '../components/Details.astro';
 import About from '../components/About.astro';
 import Socials from '../components/Socials.astro';
 import LastMinute from '../components/LastMinute.astro';
-import { home, photos } from '../data/site';
+import { home } from '../data/site';
+import heroFrame from '../assets/photos/hero-dock-frame.jpg';
 ---
 <Base>
-  <Hero image={photos.privateDock} alt="Private covered dock with sun loungers on the Lake of the Ozarks" headline={home.hero.headline} headlineAccent={home.hero.headlineAccent} subhead={home.hero.subhead} />
+  <Hero image={heroFrame} alt="Private covered dock with sun loungers on the Lake of the Ozarks" headline={home.hero.headline} headlineAccent={home.hero.headlineAccent} subhead={home.hero.subhead} video={{ desktop: '/video/hero-dock-1600.mp4', mobile: '/video/hero-dock-phone.mp4' }} />
   <Gallery />
   <Dock />
   <House />

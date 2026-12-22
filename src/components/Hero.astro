@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { site, ratings } from '../data/site';
 import WeatherFx from './WeatherFx.astro';
+import HeroVideo from './HeroVideo.astro';
 
 interface Props {
   image: ImageMetadata;
@@ -10,12 +11,14 @@ interface Props {
   headlineAccent?: string; // optional second line in the orange script font
   subhead: string;
   kicker?: string; // optional small line above the headline (used on landing pages)
+  video?: { desktop: string; mobile: string }; // optional background loop; the photo should be its first frame
 }
-const { image, alt, headline, headlineAccent, subhead, kicker } = Astro.props;
+const { image, alt, headline, headlineAccent, subhead, kicker, video } = Astro.props;
 const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
 ---
 <section class="hero">
   <Image src={image} alt={alt} class="hero__img" widths={[750, 1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  {video && <HeroVideo {...video} />}
   <div class="hero__shade"></div>
   <WeatherFx />
   <div class="hero__body wrap">
@@ -24,10 +27,10 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
     <div class="hero__row">
       <div class="hero__text">
         <p class="hero__sub">{subhead}</p>
-        <a class="wx" data-wx hidden href={`https://forecast.weather.gov/MapClick.php?lat=${site.geo.lat}&lon=${site.geo.lon}`} target="_blank" rel="noopener noreferrer" data-track="weather_forecast">
+        <a class="wx" data-wx hidden href={`https://weather.com/weather/tenday/l/${site.geo.lat},${site.geo.lon}`} target="_blank" rel="noopener noreferrer" data-track="weather_forecast">
           <span class="wx__label">Today’s weather:</span>
           <span class="wx__now"><span class="wx__icon" data-wx-icon></span><strong data-wx-temp></strong> <span data-wx-text></span></span>
-          <span class="wx__more"><span class="wx__more-txt" aria-hidden="true">7-day </span><span aria-hidden="true">↗</span><span class="sr-only"> 7-day forecast (opens in a new tab)</span></span>
+          <span class="wx__more"><span class="wx__more-txt" aria-hidden="true">10-day </span><span aria-hidden="true">↗</span><span class="sr-only"> 10-day forecast on weather.com (opens in a new tab)</span></span>
         </a>
       </div>
       <a href="#book" class="btn" data-track="click_book_hero">Check dates <span class="arrow">→</span></a>
@@ -80,7 +83,7 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
   h1 { font-size: clamp(2.6rem, min(7.5vw, 11.5vh), 6.5rem); max-width: 14ch; }
   /* Big sentence-case line + orange script line, like the section headings. */
   h1.hero__title--script { text-transform: none; font-stretch: 112%; font-weight: 750; letter-spacing: -0.03em; line-height: 0.95; max-width: none; font-size: clamp(2.7rem, min(7.2vw, 11vh), 6.2rem); text-shadow: 0 2px 24px rgba(6, 20, 42, 0.35); }
-  h1 .accent { display: block; position: relative; color: #ff7448; font-size: 1.25em; line-height: 0.85; letter-spacing: 0; margin: -0.08em 0 0 0.6em; transform: rotate(-4deg); transform-origin: left center; text-shadow: 0 2px 18px rgba(6, 20, 42, 0.5); }
+  h1 .accent { display: block; position: relative; color: #ff7448; font-size: 1.25em; line-height: 0.85; letter-spacing: 0; margin: -0.08em 0 0 -0.3em; transform: rotate(-4deg); /* shifted left so "cooler" clears the p in "open" */ transform-origin: left center; text-shadow: 0 2px 18px rgba(6, 20, 42, 0.5); }
   .hero__row {
     display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);

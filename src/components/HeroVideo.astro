@@ -1,0 +1,30 @@
+---
+/**
+ * Background video for the hero: a short, slowed, forward-then-back loop of the dock (from Andy's own video).
+ * The still photo underneath is the first frame, so the fade-in doesn't jump.
+ * Phones in portrait get a center-cropped version (smaller file, sharper). Skipped for reduced-motion
+ * and Save-Data; paused when the hero is off screen.
+ */
+interface Props { desktop: string; mobile: string }
+const { desktop, mobile } = Astro.props;
+---
+<video class="hero__video" data-desktop={desktop} data-mobile={mobile} muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+
+<style>
+  .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+  .hero__video.is-on { opacity: 1; }
+</style>
+
+<script>
+  const v = document.querySelector<HTMLVideoElement>('.hero__video');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as any).connection?.saveData;
+  if (v && !reduce && !saveData) {
+    // The phone version is cropped to 2:3; use it only when the hero is at least that tall, so it lines up with the photo.
+    const tall = v.clientWidth / v.clientHeight <= 2 / 3;
+    v.src = (tall ? v.dataset.mobile : v.dataset.desktop)!;
+    v.addEventListener('playing', () => v.classList.add('is-on'), { once: true });
+    const play = () => v.play().catch(() => {});
+    new IntersectionObserver(([e]) => (e.isIntersecting ? play() : v.pause())).observe(v);
+  }
+</script>

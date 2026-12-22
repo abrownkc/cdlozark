@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
 ---
 <footer class="footer">
   <div class="wrap footer__top">
-    <Logo variant="full" />
+    <a href="/" class="footer__brand" aria-label="Casa Del Lago home"><Logo /></a>
     <p class="footer__line accent">See you on the dock.</p>
   </div>
   <div class="wrap footer__cols">
@@ -36,7 +36,10 @@ const year = new Date().getFullYear();
 <style>
   .footer { background: var(--navy); color: rgba(255, 255, 255, 0.8); padding: clamp(2.5rem, 5vw, 3.5rem) 0 5rem; }
   .footer__top { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; padding-bottom: 2rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
-  .footer__top :global(.logo-full) { width: 130px; }
+  .footer__brand { color: var(--white); text-decoration: none; }
+  .footer__brand:hover { text-decoration: none; }
+  .footer__brand :global(.logo) { --F: 46px; }
+  @media (max-width: 520px) { .footer__brand :global(.logo) { --F: 33px; } }
   .footer__line { font-size: clamp(1.6rem, 3vw, 2.4rem); color: #ffd27a; margin: 0; }
   .footer__cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-top: 1.75rem; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; align-content: start; }

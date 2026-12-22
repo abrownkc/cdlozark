@@ -7,13 +7,13 @@ const jsonLd = {
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
-<section class="details">
+<section class="details" id="faq">
   <div class="wrap details__grid">
     <div>
       <h2 class="display">Before you ask</h2>
       <p class="details__more">Anything else, <a class="link" href={`mailto:${site.contact.email}`}>email Andy</a>.</p>
     </div>
-    <div id="faq">
+    <div>
       {faqs.map((f) => (
         <details>
           <summary>{f.q}</summary>
