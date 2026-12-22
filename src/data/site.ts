@@ -155,6 +155,7 @@ export const site = {
 export const home = {
   hero: {
     headline: 'The dock’s open.',
+    headlineAccent: 'Bring the cooler.',
     subhead: 'Your private getaway on Mill Creek Cove at Lake of the Ozarks (Gravois Mills, MO). Your own dock with a boat slip and sun deck, and Lake Burger a 60-second walk up the road.',
   },
   dayIntro: {
@@ -189,7 +190,7 @@ export const home = {
  * `id` is what each sleeping spot below points to with `bath`.
  */
 export const baths: { id: string; name: string; icon: string; photo: PhotoKey; alt: string }[] = [
-  { id: 'ensuite', name: 'En-suite bath', icon: 'shower', photo: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels' },
+  { id: 'ensuite', name: 'En-suite bath with walk-in shower', icon: 'shower', photo: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels' },
   { id: 'tub', name: 'Hallway bath with shower/tub combo', icon: 'bath', photo: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors' },
   { id: 'walkin', name: 'Hallway bath with walk-in shower', icon: 'shower', photo: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower' },
 ];
@@ -232,11 +233,14 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
     items: [
       { label: 'Private covered dock', icon: 'anchor' },
       { label: '12′ × 32′ boat slip', icon: 'ship' },
+      { label: 'PWC lift', icon: 'ship' },
       { label: 'WetSteps swim ladder', icon: 'waves' },
       { label: 'Sun deck with 6 loungers', icon: 'sun' },
       { label: '6 adult-size noodle floats', icon: 'life-buoy' },
       { label: 'Fishing off the dock', icon: 'fish' },
       { label: 'Covered upper & lower decks', icon: 'smile-shades' },
+      { label: 'Bluetooth speakers on the upper deck', icon: 'speaker' },
+      { label: 'Bluetooth speakers on the dock', icon: 'speaker' },
       { label: 'Weber gas grill', icon: 'grill-hot' },
     ],
   },
@@ -246,8 +250,11 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
       { label: 'Full kitchen (yes, good utensils)', icon: 'chef-hat' },
       { label: '2 refrigerator/freezers', icon: 'refrigerator' },
       { label: 'Oven & electric range', icon: 'cooking-pot' },
-      { label: 'Microwave', icon: 'microwave' },
       { label: 'Coffee station (Dunkin’ coffee included)', icon: 'coffee' },
+      { label: 'Dishes, glasses & flatware for 12+', icon: 'utensils' },
+      { label: 'Wine & beer glasses', icon: 'wine' },
+      { label: 'Serving ware & cutting boards', icon: 'hand-platter' },
+      { label: 'Foil, plastic wrap & kitchen towels', icon: 'scroll' },
     ],
   },
   {
@@ -282,12 +289,12 @@ export const localSpots: {
     links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
   },
   {
-    name: 'Coconuts', car: '~15 min', water: '~10 min',
+    name: 'Coconuts', car: '13 min', water: '13 min',
     note: 'Beach bar on the Gravois Arm. Pull the boat up and stay a while.',
     links: { website: 'https://www.coconutsatthelake.com/', facebook: 'https://www.facebook.com/coconutsatthelake', instagram: 'https://www.instagram.com/coconutsloz/' },
   },
   {
-    name: 'Jolly Rogers', car: '~25 min', water: '~10 min',
+    name: 'Jolly Rogers', car: '~1 hr', water: '~5 min',
     note: 'Pirate-themed grub and grog across the arm. Big red roof; you can’t miss it.',
     links: { website: 'https://www.jollyrogersgrubandgrog.com/', facebook: 'https://www.facebook.com/jollyrogersgrubngrog', instagram: 'https://www.instagram.com/jollyrogersgrub/' },
   },
@@ -300,7 +307,8 @@ export const localSpots: {
 
 /** "About" section. */
 export const about = {
-  title: 'About Casa Del Lago',
+  title: 'Meet your host,',
+  titleAccent: 'Andy.',
   text: [
     'Casa Del Lago was established in 2019 by Andy Brown to be able to give you, your friends and your family a place to go to unwind, relax, and enjoy the lake.',
     'Andy has been coming down since 2014 and he wants you to enjoy it as much as he does. While Andy lives in Kansas City, he will do what he can for prompt service.',

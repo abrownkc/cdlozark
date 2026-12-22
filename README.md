@@ -103,14 +103,16 @@ If NWS is down, the chip stays hidden.
 To preview the chip, add `?weather=` to the URL with `clear`, `clear-night`, `partly`, `cloudy`,
 `fog`, `drizzle`, `rain`, `storm` or `snow`.
 
-## Socials ("Postcards from the dock")
+## Socials ("Polaroids from the dock")
 
 This section stays hidden until you fill in `site.social` in `src/data/site.ts`.
 
 1. Add your Instagram and Facebook URLs, plus your Instagram handle without the @.
-2. The section then shows house photos that link to your profiles.
-3. For your latest posts instead: create a free feed at behold.so, connect Instagram, choose
-   **JSON**, and paste the feed URL into `feedUrl`. New posts show up automatically.
+2. Create a free feed at behold.so, connect Instagram, choose **JSON**, and paste the feed URL
+   into `feedUrl`. The wall shows your latest 6 posts (the most Behold serves on its plan), in a 3 × 2 grid.
+   New posts show up automatically.
+3. Only Instagram posts appear. With fewer than 6 posts the wall shows what it has; if the feed
+   can't load, the wall is hidden and the Instagram/Facebook buttons remain.
 
 The JSON-LD and the footer also pick up these links, which helps Google connect your profiles to the site.
 

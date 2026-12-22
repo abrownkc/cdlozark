@@ -38,7 +38,7 @@ const bathLabel = (id: string, shared: boolean) => {
 <section class="house" id="house">
   <div class="wrap house__grid">
     <div class="house__copy">
-      <h2 class="display">Three bedrooms. Three bathrooms. Nobody waits.</h2>
+      <h2 class="display house__title">3 bedrooms &amp; bathrooms. <span class="accent">Nobody waits.</span></h2>
       <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home. Tap a number or photo to see each room up close.</p>
 
       <table class="beds">
@@ -186,12 +186,15 @@ const bathLabel = (id: string, shared: boolean) => {
 <style>
   .house { padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem); }
   .house__grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1rem; }
+  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1.4rem; }
+  .house__title .accent { display: block; position: relative; color: var(--signal); font-size: 1.45em; line-height: 0.9; margin: -0.1em 0 0 0.6em; transform: rotate(-4deg); transform-origin: left center; }
   .house__lede { font-size: 1.05rem; color: var(--muted); max-width: 32rem; margin-bottom: 1.5rem; }
 
   .beds { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
   .beds thead th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; text-align: left; padding: 0 0 0.5rem; border-bottom: 2px solid var(--navy); }
-  .beds th, .beds td { text-align: left; padding: 0.55rem 0; vertical-align: middle; }
+  .beds th, .beds td { text-align: left; padding: 0.7rem 0; vertical-align: middle; }
+  .beds__group > tr:first-child > * { padding-top: 1.15rem; }
+  .beds__group > tr:last-child > * { padding-bottom: 1.15rem; }
   .beds tbody th { font-weight: 600; }
   .room { display: inline-flex; align-items: center; gap: 0.6rem; }
   .room :global(.icon) { color: var(--navy); flex: none; }
@@ -199,10 +202,9 @@ const bathLabel = (id: string, shared: boolean) => {
   .beds td.num--wide { white-space: nowrap; font-weight: 600; font-size: 0.9rem; }
   .num--wide .short { display: none; }
   .beds__group { border-bottom: 1px solid var(--rule); }
-  .beds__group.is-shared { background: linear-gradient(90deg, rgba(212, 70, 42, 0.07), transparent 70%); box-shadow: inset 3px 0 0 var(--signal); }
   /* Indent every row the same so badges and icons line up, shared group or not. */
   .beds tbody th, .beds__bath td, .beds__label td, .beds thead th:first-child { padding-left: 0.75rem; }
-  .beds__bath td { font-size: 0.85rem; color: var(--muted); padding-top: 0 !important; }
+  .beds__bath td { font-size: 0.85rem; color: var(--muted); padding-top: 0.1rem !important; }
   .beds__bath .room { gap: 0.6rem; }
   .beds__bath :global(.icon) { margin-left: 2px; margin-right: 2px; }
   .beds__bath :global(.icon) { color: var(--muted); }

@@ -1,0 +1,317 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, photos, type PhotoKey } from '../data/site';
+import { guide, type GuideItem, type Place } from '../data/guide';
+
+const jump = [
+  ['inside', 'Inside', 'tv'],
+  ['outside', 'Decks & dock', 'speaker'],
+  ['boats', 'Boats', 'pontoon'],
+  ['supplies', 'Groceries & ramp', 'shopping-cart'],
+  ['food', 'Food & drinks', 'utensils'],
+];
+const facts = [
+  ['footprints', '60 sec', 'walk to Lake Burger'],
+  ['map-pin', '4 MM', 'Gravois Arm, for boaters'],
+  ['moon', '10p', 'music off, decks & dock'],
+  ['key-round', '10a', 'check-out'],
+];
+const { phone, phoneDisplay } = site.contact;
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const [featured, ...restaurants] = guide.food;
+const sections: [string, string, string, GuideItem[]][] = [
+  ['inside', 'Inside the house', 'Cozy nights in', guide.inside],
+  ['outside', 'Decks, dock & grill', 'Turn it up (a little)', guide.outside],
+];
+---
+<Base
+  headerOverlay={false}
+  title="During Your Stay: Guest Guide"
+  description="Casa Del Lago guest guide: TVs, fireplace, Bluetooth speakers and grill, boat and jet ski rentals, groceries, the closest boat ramp, and our favorite Lake of the Ozarks restaurants."
+  ogImage={photos.aerialDock}
+>
+  <header class="g-head">
+    <Image src={photos.aerialDock} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
+    <div class="wrap g-head__body">
+      <p class="g-kicker">Guest guide</p>
+      <h1 class="display">During your stay. <span class="accent">Here’s how it all works.</span></h1>
+      <p class="g-lead">{guide.intro}</p>
+      <nav class="g-jump" aria-label="On this page">
+        {jump.map(([id, label, icon]) => <a href={`#${id}`}><Icon name={icon} size={22} /><span>{label}</span></a>)}
+      </nav>
+    </div>
+  </header>
+
+  <ul class="wrap g-facts" aria-label="Good to know">
+    {facts.map(([icon, big, small]) => (
+      <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
+    ))}
+  </ul>
+
+  {sections.map(([id, title, script, items]) => (
+    <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
+      <div class="wrap">
+        <h2 id={`${id}-h`} class="display g-title">{title} <span class="accent">{script}</span></h2>
+        <div class="g-cards">
+          {items.map((it) => (
+            <article class="g-card">
+              <div class="g-card__media">
+                {it.anim ? (
+                  <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcset={it.anim.still} />
+                    <img src={it.anim.src} alt={it.alt || ''} width="480" height="480" loading="lazy" decoding="async" />
+                  </picture>
+                ) : it.img || it.photo ? (
+                  <Image src={it.img || photos[it.photo as PhotoKey]} alt={it.alt || ''} widths={[400, 700]} sizes="(max-width: 760px) 100vw, 380px" style={it.pos ? `object-position:${it.pos}` : undefined} />
+                ) : (
+                  <span class="g-card__art"><Icon name={it.icon} size={72} /></span>
+                )}
+                <span class="g-ico"><Icon name={it.icon} size={22} /></span>
+              </div>
+              <div class="g-card__body">
+                <h3>{it.title}</h3>
+                {it.code && <p class="g-code"><Icon name={it.code.icon || 'bluetooth'} size={16} /><span>{it.code.label}</span> <strong>{it.code.value}</strong></p>}
+                {it.text?.map((t) => <p>{t}</p>)}
+                {it.steps && <ol class="g-steps">{it.steps.map((s) => <li>{s}</li>)}</ol>}
+                {it.after && <p>{it.after}</p>}
+                {it.tip && <p class="g-tip">{it.tip}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="g-boats" id="boats" aria-labelledby="boats-h">
+    <Image src={photos.exteriorLakeside} alt="" class="g-boats__img" widths={[750, 1200, 1800]} sizes="100vw" />
+    <div class="wrap g-boats__body">
+      <h2 id="boats-h" class="display g-title g-title--light">Boat &amp; jet ski rentals <span class="accent">Get out on the water.</span></h2>
+      <p class="g-sub"><Icon name="map-pin" size={16} /> We’re at the 4 mile marker on the Gravois Arm.</p>
+      <div class="g-boats__grid">
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="pontoon" size={22} /></span> Drive your own</h3>
+          <p>{guide.boats.rent.text}</p>
+          <ul class="g-pills">
+            {guide.boats.rent.list.map((l) => <li><a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></li>)}
+          </ul>
+          <p class="g-tip g-tip--dark"><Icon name="anchor" size={16} /> {guide.boats.rent.tip}</p>
+        </div>
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="ship" size={22} /></span> Have someone drive you</h3>
+          <p>{guide.boats.ride.text}</p>
+          <ul class="g-rides">
+            {guide.boats.ride.list.map((l) => (
+              <li><a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a> <span>{l.note}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {[['supplies', 'Groceries & boat ramp', 'Forgot the ice?', guide.supplies, null], ['food', 'Food & drinks', 'Hungry yet?', restaurants, featured]].map(([id, title, script, places, feat]) => (
+    <section class="g-sec" id={id as string} aria-labelledby={`${id}-h`}>
+      <div class="wrap">
+        <h2 id={`${id}-h`} class="display g-title">{title as string} <span class="accent">{script as string}</span></h2>
+
+        {feat && (() => { const f = feat as Place; return (
+          <article class="g-feature">
+            <div class="g-feature__stat">
+              <Icon name="footprints" size={34} />
+              <strong>{f.travel.walk}</strong>
+              <span>walk ({f.travel.note})</span>
+            </div>
+            {f.logo && <div class="g-feature__logo"><Image src={f.logo} alt={`${f.name} logo`} width={220} densities={[1, 2]} /></div>}
+            <div class="g-feature__body">
+              <p class="g-feature__kicker">Right up the road</p>
+              <h3>{f.name}</h3>
+              {f.tags && <ul class="g-tags">{f.tags.map((t) => <li>{t}</li>)}</ul>}
+              {f.notes.map((n) => <p>{n}</p>)}
+              {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {f.name} (opens in a new tab)</span></a>)}</p>}
+            </div>
+          </article>
+        ); })()}
+
+        <ul class:list={['g-places', `g-places--${id}`]}>
+          {(places as Place[]).map((p) => (
+            <li class="g-place">
+              {p.logo && (
+                <div class:list={['g-logo', { 'g-logo--photo': p.logoType === 'photo' }]}>
+                  <Image src={p.logo} alt={p.logoType === 'photo' ? `${p.name} storefront` : `${p.name} logo`} width={p.logoType === 'photo' ? 520 : 260} densities={[1, 2]} loading="lazy" />
+                </div>
+              )}
+              <div class="g-place__top">
+                <span class="g-badge"><Icon name={p.icon} size={22} /></span>
+                <div>
+                  <h3>{p.name}</h3>
+                  <p class="g-travel">
+                    {p.travel.walk && <span><Icon name="footprints" size={15} /> {p.travel.walk}<span class="sr-only"> walk</span></span>}
+                    {p.travel.boat && <span><Icon name="pontoon" size={15} /> {p.travel.boat}<span class="sr-only"> by boat</span></span>}
+                    {p.travel.car && <span><Icon name="car" size={15} /> {p.travel.car}<span class="sr-only"> by car</span></span>}
+                    {p.travel.note && <em>{p.travel.note}</em>}
+                  </p>
+                </div>
+              </div>
+              {p.tags && <ul class="g-tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
+              {p.address && <p class="g-addr"><Icon name="map-pin" size={15} /> {p.address}</p>}
+              {p.notes.map((n) => <p>{n}</p>)}
+              {p.links && (
+                <p class="g-links">
+                  {p.links.map((l) => <a href={l.href} {...ext}>{l.label} <span aria-hidden="true">↗</span><span class="sr-only"> for {p.name} (opens in a new tab)</span></a>)}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="g-help">
+    <div class="wrap g-help__inner">
+      <Image src={photos.andyHeadshot} alt="Andy Brown, owner and host" class="g-help__photo" width={160} height={160} densities={[1, 2]} />
+      <div>
+        <h2 class="display">Something not covered?</h2>
+        <p>Call or text Andy: <a href={`tel:${phone}`}>{phoneDisplay}</a></p>
+        <div class="g-help__btns">
+          <a class="g-btn" href={`tel:${phone}`}><Icon name="phone" size={18} /> Call</a>
+          <a class="g-btn" href={`sms:${phone}`}><Icon name="message-circle" size={18} /> Text</a>
+          <a class="g-btn" href="/house-rules">House rules</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Header */
+  .g-head { position: relative; isolation: isolate; color: #fff; padding: clamp(4rem, 9vw, 7rem) 0 clamp(2.5rem, 5vw, 3.5rem); overflow: hidden; }
+  .g-head__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6, 20, 42, 0.94) 0%, rgba(6, 20, 42, 0.8) 45%, rgba(6, 20, 42, 0.45) 100%); }
+  .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ffd27a; margin: 0 0 0.75rem; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); text-transform: none; line-height: 0.95; margin: 0 0 1.75rem; }
+  h1 .accent { display: block; position: relative; color: #ff7448; font-size: 0.8em; line-height: 0.9; margin: -0.05em 0 0 0.4em; transform: rotate(-3deg); transform-origin: left center; }
+  .g-lead { max-width: 38rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.88); margin: 0 0 2rem; }
+  .g-jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; max-width: 46rem; }
+  .g-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.9rem 0.4rem 0.75rem; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.82rem; text-align: center; backdrop-filter: blur(3px); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+  .g-jump a :global(.icon) { color: #ffd27a; }
+  .g-jump a:hover, .g-jump a:focus-visible { background: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
+  .g-jump a:hover :global(.icon) { color: #fff; }
+
+  /* Quick facts */
+  .g-facts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; padding: 0; margin: -1.5rem auto 0; position: relative; z-index: 1; background: var(--rule); box-shadow: 0 12px 30px rgba(6, 20, 42, 0.12); }
+  .g-facts li { background: #fff; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.75rem; align-items: center; padding: 1rem 1.2rem; }
+  .g-facts__ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--signal); }
+  .g-facts strong { font-size: 1.35rem; font-weight: 800; color: var(--navy); line-height: 1.1; }
+  .g-facts li > span:last-child { font-size: 0.85rem; color: var(--muted); }
+
+  /* Sections */
+  .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 70px; }
+  .g-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0 0 2rem; }
+  .g-title .accent { display: block; position: relative; color: var(--signal); font-size: 0.85em; line-height: 0.9; margin: -0.05em 0 0 0.5em; transform: rotate(-3deg); transform-origin: left center; text-transform: none; }
+  .g-title--light { color: #fff; }
+  .g-title--light .accent { color: #ff7448; }
+
+  /* Cards */
+  .g-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; }
+  .g-card { background: var(--paper); display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(6, 20, 42, 0.06); }
+  .g-card__media { position: relative; aspect-ratio: 4 / 3; background: var(--navy); }
+  .g-card__media > :global(img), .g-card__media picture :global(img) { position: absolute; inset: 0; }
+  .g-card__media picture { display: contents; }
+  .g-card__media :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .g-card__art { position: absolute; inset: 0; display: grid; place-items: center; color: #ffd27a; background: radial-gradient(circle at 50% 60%, #17345e 0%, var(--navy) 70%); }
+  .g-ico { position: absolute; left: 1.25rem; bottom: -19px; display: grid; place-items: center; width: 40px; height: 40px; background: var(--signal); color: #fff; box-shadow: 0 4px 12px rgba(6, 20, 42, 0.25); }
+  .g-card__body { padding: 1.75rem 1.5rem 1.25rem; }
+  .g-card h3 { font-size: 1.2rem; margin: 0 0 0.8rem; }
+  .g-card p, .g-card li { color: var(--muted); margin: 0 0 0.75rem; }
+  .g-code { display: inline-flex; align-items: center; gap: 0.45rem; background: #fff; border: 1.5px dashed var(--navy); padding: 0.4rem 0.75rem; color: var(--navy) !important; }
+  .g-code span { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .g-code strong { color: var(--navy); font-size: 1.05rem; letter-spacing: 0.02em; }
+  .g-steps { list-style: none; counter-reset: s; padding: 0; margin: 0 0 0.75rem; }
+  .g-steps li { counter-increment: s; position: relative; padding-left: 2.1rem; margin-bottom: 0.55rem; }
+  .g-steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--navy); color: #fff; font-size: 0.78rem; font-weight: 800; display: grid; place-items: center; }
+  .g-tip { display: flex; gap: 0.45rem; align-items: flex-start; border-left: 3px solid var(--signal); padding: 0.1rem 0 0.1rem 0.75rem; color: var(--navy) !important; font-weight: 600; font-size: 0.95rem; }
+  .g-tip :global(.icon) { flex: none; margin-top: 3px; }
+
+  /* Boats */
+  .g-boats { position: relative; isolation: isolate; color: #fff; margin-top: clamp(3.5rem, 7vw, 5rem); padding: clamp(3.5rem, 7vw, 5rem) 0; scroll-margin-top: 70px; overflow: hidden; }
+  .g-boats__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .g-boats::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(6, 20, 42, 0.86); }
+  .g-sub { display: flex; align-items: center; gap: 0.4rem; margin: -1rem 0 2rem; color: #ffd27a; font-weight: 600; }
+  .g-boats__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .g-panel { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); padding: 1.5rem; backdrop-filter: blur(4px); }
+  .g-panel h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; margin: 0 0 0.9rem; }
+  .g-ico--gold { position: static; background: #ffd27a; color: var(--navy); box-shadow: none; }
+  .g-panel p { color: rgba(255, 255, 255, 0.85); }
+  .g-pills { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .g-pills a { display: inline-block; padding: 0.55rem 1rem; background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; transition: background 0.15s, color 0.15s; }
+  .g-pills a:hover, .g-pills a:focus-visible { background: var(--signal); color: #fff; }
+  .g-tip--dark { color: #fff !important; }
+  .g-rides { list-style: none; padding: 0; margin: 1rem 0 0; }
+  .g-rides li { padding: 0.75rem 0; border-top: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.8); }
+  .g-rides a { color: #fff; font-weight: 700; display: block; margin-bottom: 0.15rem; }
+
+  /* Featured: Lake Burger */
+  .g-feature { display: grid; grid-template-columns: 200px 240px 1fr; margin-bottom: 2rem; background: var(--paper); box-shadow: 0 1px 2px rgba(6, 20, 42, 0.06); }
+  .g-feature__stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; background: var(--signal); color: #fff; padding: 1.5rem 1rem; text-align: center; }
+  .g-feature__stat strong { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .g-feature__stat span { font-family: var(--font-accent); font-style: var(--accent-style); font-size: 1.3rem; }
+  .g-feature__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
+  .g-feature__logo :global(img) { width: 100%; max-width: 200px; height: auto; }
+  .g-feature__body { padding: 1.5rem 1.75rem; }
+  .g-feature__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.4rem; }
+  .g-feature h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; margin: 0 0 0.75rem; }
+  .g-feature p { color: var(--muted); margin: 0 0 0.5rem; }
+
+  /* Place cards */
+  .g-places { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 1.25rem; }
+  .g-places--supplies { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+  .g-place { border: 1px solid var(--rule); border-top: 3px solid var(--navy); padding: 0 1.3rem 1rem; background: #fff; display: flex; flex-direction: column; transition: box-shadow 0.2s, transform 0.2s; }
+  .g-place:hover { box-shadow: 0 10px 26px rgba(6, 20, 42, 0.1); transform: translateY(-2px); }
+  .g-logo { margin: 0 -1.3rem 1.1rem; height: 150px; overflow: hidden; position: relative; display: grid; place-items: center; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid var(--rule); }
+  .g-logo :global(img) { max-width: 100%; max-height: 118px; width: auto; height: auto; object-fit: contain; }
+  .g-logo--photo { padding: 0; }
+  .g-logo--photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+  .g-place__top { display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem; }
+  .g-badge { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #ffd27a; }
+  .g-place h3 { font-size: 1.05rem; margin: 0 0 0.25rem; line-height: 1.25; }
+  .g-travel { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--signal); }
+  .g-travel > span { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .g-travel em { font-weight: 500; color: var(--muted); }
+  .g-tags { list-style: none; padding: 0; margin: 0 0 0.65rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .g-tags li { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.55rem; background: var(--paper); color: var(--navy); }
+  .g-place p { color: var(--muted); margin: 0 0 0.45rem; font-size: 0.95rem; }
+  .g-addr { display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem !important; }
+  .g-links { display: flex; gap: 1rem; margin-top: 0.6rem !important; }
+  .g-links a { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+  .g-links a:hover { color: var(--signal); }
+
+  /* Help */
+  .g-help { background: var(--paper); padding: clamp(3rem, 6vw, 4.5rem) 0; margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .g-help__inner { display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+  .g-help__photo { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px #fff, 0 8px 24px rgba(6, 20, 42, 0.15); }
+  .g-help h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 0.4rem; }
+  .g-help p { color: var(--muted); margin: 0; }
+  .g-help p a { color: var(--navy); font-weight: 700; }
+  .g-help__btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .g-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.15rem; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 700; text-decoration: none; }
+  .g-btn:hover, .g-btn:focus-visible { background: var(--navy); color: #fff; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) { .g-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .g-jump { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-boats__grid, .g-feature { grid-template-columns: 1fr; }
+    .g-feature__logo { padding: 1rem; }
+    .g-feature__logo :global(img) { max-width: 160px; }
+    .g-feature__stat { flex-direction: row; gap: 0.6rem; padding: 1rem; }
+    .g-feature__stat strong { font-size: 2rem; }
+    .g-facts li { padding: 0.85rem; column-gap: 0.6rem; }
+    .g-help__inner { flex-direction: column; text-align: center; }
+    .g-help__btns { justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .g-place, .g-jump a { transition: none; } .g-place:hover, .g-jump a:hover { transform: none; } }
+</style>

@@ -8,10 +8,10 @@ const { phone, phoneDisplay, email } = site.contact;
   <div class="wrap about__grid">
     <figure class="about__photo">
       <Image src={photos.andyHeadshot} alt="Andy Brown, owner and host of Casa Del Lago" widths={[320, 520, 760]} sizes="(max-width: 760px) 60vw, 360px" />
-      <figcaption><span class="accent">Andy</span> Owner, host, dock inspector</figcaption>
+      <figcaption><span class="accent">Andy Brown</span> Owner and host</figcaption>
     </figure>
     <div class="about__copy">
-      <h2 class="display">{about.title}</h2>
+      <h2 class="display">{about.title} <span class="accent">{about.titleAccent}</span></h2>
       {about.text.map((p) => <p>{p}</p>)}
       <p class="about__call">Call or text Andy directly: <a href={`tel:${phone}`} data-track="click_call">{phoneDisplay}</a></p>
       <div class="about__actions">
@@ -31,6 +31,7 @@ const { phone, phoneDisplay, email } = site.contact;
   .about__photo figcaption { margin-top: 1.5rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.65); }
   .about__photo .accent { color: #ffd27a; font-size: 1.6rem; margin-right: 0.4rem; }
   h2 { color: #fff; font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 1.25rem; }
+  h2 .accent { display: block; color: #ff7448; font-size: 1.2em; margin-top: 0.05em; }
   .about__copy p { font-size: 1.08rem; max-width: 38rem; margin: 0 0 1rem; }
   .about__call { font-weight: 600; color: #fff; }
   .about__call a { color: #ffd27a; text-decoration: none; white-space: nowrap; }

@@ -1,19 +1,26 @@
 ---
+import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import airbnbMark from '../assets/brand/airbnb-mark-white.png';
+import vrboMark from '../assets/brand/vrbo-mark-white.png';
 import Calendar from './Calendar.astro';
 const { embedHtml, airbnbUrl, vrboUrl } = site.booking;
 const formKey = site.forms.web3formsKey;
 ---
 <section class="book" id="book">
   <div class="book__side">
-    <h2 class="display loud">Book here. Skip the fees.</h2>
+    <h2 class="display book__title">Book here. <span class="accent">Skip the fees.</span></h2>
     <p>Same house as the Airbnb and Vrbo listings, same host, minus the platform service fee. </p>
     <ol class="book__steps">
       <li><div><strong>Pick your dates.</strong> Booked nights are crossed out.</div></li>
       <li><div><strong>We reply with a total.</strong> Usually within a few hours.</div></li>
       <li><div><strong>Sign & pay online.</strong> Door code shows up before you do.</div></li>
     </ol>
-    <p class="book__alt">Rather use an app? <a href={airbnbUrl} target="_blank" rel="noopener" data-track="click_airbnb">Airbnb</a> · <a href={vrboUrl} target="_blank" rel="noopener" data-track="click_vrbo">Vrbo</a></p>
+    <div class="book__alt">
+      <span>Rather use an app?</span>
+      <a class="book__app" href={airbnbUrl} target="_blank" rel="noopener" data-track="click_airbnb" aria-label="Book on Airbnb (opens in a new tab)" title="Airbnb"><Image src={airbnbMark} alt="" height={26} densities={[1, 2]} format="webp" /></a>
+      <a class="book__app" href={vrboUrl} target="_blank" rel="noopener" data-track="click_vrbo" aria-label="Book on Vrbo (opens in a new tab)" title="Vrbo"><Image src={vrboMark} alt="" height={26} densities={[1, 2]} format="webp" /></a>
+    </div>
   </div>
 
   <div class="book__main">
@@ -148,14 +155,19 @@ const formKey = site.forms.web3formsKey;
 <style>
   .book { display: grid; grid-template-columns: 5fr 7fr; }
   .book__side { background: var(--signal); color: var(--white); padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
-  .book__side h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin-bottom: 1.5rem; }
+  .book__side h2 { font-size: clamp(2.3rem, 4.2vw, 3.8rem); margin-bottom: 1.75rem; }
+  /* Big white line, then a navy script line tucked up under it so the two overlap. */
+  .book__title .accent { display: block; color: var(--navy); font-size: 1.15em; line-height: 0.9; margin: -0.28em 0 0 0.6em; transform: rotate(-4deg); transform-origin: left center; position: relative; }
   .book__side p { max-width: 26rem; font-size: 1.05rem; }
   .book__steps { list-style: none; counter-reset: s; padding: 0; margin: 2.5rem 0 0; max-width: 26rem; }
   .book__steps li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; padding: 1rem 0; border-top: 1px solid rgba(255,255,255,.35); }
   .book__steps li::before { content: counter(s); font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 1.1; }
   .book__steps strong { display: block; }
-  .book__alt { margin-top: 2.5rem; opacity: 0.9; }
-  .book__alt a { font-weight: 600; }
+  .book__alt { margin-top: 2.5rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .book__alt span { opacity: 0.9; margin-right: 0.25rem; }
+  .book__app { display: inline-grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid rgba(255, 255, 255, 0.7); border-radius: 2px; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+  .book__app :global(img) { height: 26px; width: auto; }
+  .book__app:hover, .book__app:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: #fff; transform: translateY(-2px); }
   .book__main { background: var(--paper); padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
   form { display: grid; gap: 1.5rem; max-width: 720px; }
   .row { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 1.5rem; }
