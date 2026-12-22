@@ -188,16 +188,16 @@ export const home = {
  * The three bathrooms, numbered in the sleeping table and photo grid.
  * `id` is what each sleeping spot below points to with `bath`.
  */
-export const baths: { id: string; name: string; photo: PhotoKey; alt: string }[] = [
-  { id: 'ensuite', name: 'En-suite bath', photo: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels' },
-  { id: 'tub', name: 'Hallway bath with shower/tub combo', photo: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors' },
-  { id: 'walkin', name: 'Hallway bath with walk-in shower', photo: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower' },
+export const baths: { id: string; name: string; icon: string; photo: PhotoKey; alt: string }[] = [
+  { id: 'ensuite', name: 'En-suite bath', icon: 'shower', photo: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels' },
+  { id: 'tub', name: 'Hallway bath with shower/tub combo', icon: 'bath', photo: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors' },
+  { id: 'walkin', name: 'Hallway bath with walk-in shower', icon: 'shower', photo: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower' },
 ];
 
 /**
  * Where everyone sleeps, in the order shown (and numbered) on the site.
  * Spots that share a bath sit next to each other so they're grouped.
- * icon: 'bed-king' | 'bed-queen' | 'bed-full' | 'sofa' | 'air-mattress'
+ * icon: 'bed-king' | 'bed-queen' | 'bed-full' | 'sofa' | 'sofa-bed' | 'air-mattress'
  */
 export const sleeping: {
   room: string; bed: string; icon: string; sleeps: number;
@@ -206,33 +206,62 @@ export const sleeping: {
   { room: 'Primary bedroom', bed: 'King', icon: 'bed-king', sleeps: 2, bath: 'ensuite', photo: 'primaryBedroom', alt: 'Primary bedroom with a king bed, lamps on both nightstands and a ceiling fan' },
   { room: 'Upstairs bedroom', bed: 'Queen', icon: 'bed-queen', sleeps: 2, bath: 'tub', photo: 'queenBedroom', alt: 'Upstairs bedroom with a queen bed, upholstered headboard and lake-themed prints' },
   { room: 'Downstairs bedroom', bed: 'King', icon: 'bed-king', sleeps: 2, bath: 'walkin', photo: 'kingBedroom', alt: 'Downstairs bedroom with a king bed and round mirrors on the wall' },
-  { room: 'Basement fold-out', bed: 'Full', icon: 'bed-full', sleeps: 2, bath: 'walkin', photo: 'basementFoldout', alt: 'Basement living room with the full-size fold-out bed opened up and the bar behind it' },
+  { room: 'Basement fold-out', bed: 'Full', icon: 'sofa-bed', sleeps: 2, bath: 'walkin', photo: 'basementFoldout', alt: 'Basement living room with the full-size fold-out bed opened up and the bar behind it' },
   { room: 'Upstairs deep couch', bed: 'Couch', icon: 'sofa', sleeps: 1, overflow: true, photo: 'upstairsCouch', alt: 'Upstairs living room with a deep gray couch, gas fireplace and lake view' },
 ];
 /** Extra guests on air mattresses (bring your own), on top of the beds above. */
 export const airMattress = { label: 'Air mattresses', note: 'Bring your own', extra: 3 };
 
-/** Amenities, shown Airbnb-style with an icon each. Icons: any name from lucide.dev/icons. */
-export const amenities: { label: string; icon: string }[] = [
-  { label: 'Private covered dock', icon: 'anchor' },
-  { label: '12′ × 32′ boat slip', icon: 'ship' },
-  { label: 'WetSteps swim ladder', icon: 'waves' },
-  { label: 'Sun deck with 6 loungers', icon: 'sun' },
-  { label: 'Covered upper & lower decks', icon: 'umbrella' },
-  { label: 'Weber gas grill', icon: 'flame' },
-  { label: 'Indoor gas fireplace', icon: 'flame-kindling' },
-  { label: '3 full baths', icon: 'bath' },
-  { label: 'Full kitchen (yes, good utensils)', icon: 'chef-hat' },
-  { label: 'Downstairs TV & bar area', icon: 'tv' },
-  { label: 'Games', icon: 'dice-5' },
-  { label: 'Fishing off the dock', icon: 'fish' },
-  { label: '2-car garage', icon: 'car-front' },
-  { label: 'Wi-Fi', icon: 'wifi' },
-  { label: 'Washer & dryer', icon: 'washing-machine' },
-  { label: 'Self check-in', icon: 'key' },
-  { label: '12 Turkish towels', icon: 'towel-rack' },
-  { label: 'Pet friendly', icon: 'paw-print' },
-]; // TODO confirm Wi-Fi and washer/dryer
+/** Amenities, grouped Airbnb-style with an icon each. Icons: any name from lucide.dev/icons (or the custom ones in Icon.astro). */
+export const amenityGroups: { title: string; items: { label: string; icon: string }[] }[] = [
+  {
+    title: 'The basics',
+    items: [
+      { label: '3 bedrooms (2 kings, 1 queen)', icon: 'bed-double' },
+      { label: 'Sleeps 9 (12 with air mattresses)', icon: 'users' },
+      { label: '3 full baths', icon: 'bath' },
+      { label: 'High-speed Wi-Fi (up to 100 Mbps)', icon: 'wifi' },
+      { label: 'Parking for 3–4 cars (2-car garage + driveway)', icon: 'car-front' },
+      { label: 'Self check-in', icon: 'key' },
+      { label: 'Washer & dryer', icon: 'washing-machine' }, // TODO confirm
+      { label: 'Pets welcome ($245, up to 2)', icon: 'paw-print' },
+    ],
+  },
+  {
+    title: 'On the water',
+    items: [
+      { label: 'Private covered dock', icon: 'anchor' },
+      { label: '12′ × 32′ boat slip', icon: 'ship' },
+      { label: 'WetSteps swim ladder', icon: 'waves' },
+      { label: 'Sun deck with 6 loungers', icon: 'sun' },
+      { label: '6 adult-size noodle floats', icon: 'life-buoy' },
+      { label: 'Fishing off the dock', icon: 'fish' },
+      { label: 'Covered upper & lower decks', icon: 'smile-shades' },
+      { label: 'Weber gas grill', icon: 'grill-hot' },
+    ],
+  },
+  {
+    title: 'Kitchen & coffee',
+    items: [
+      { label: 'Full kitchen (yes, good utensils)', icon: 'chef-hat' },
+      { label: '2 refrigerator/freezers', icon: 'refrigerator' },
+      { label: 'Oven & electric range', icon: 'cooking-pot' },
+      { label: 'Microwave', icon: 'microwave' },
+      { label: 'Coffee station (Dunkin’ coffee included)', icon: 'coffee' },
+    ],
+  },
+  {
+    title: 'Inside',
+    items: [
+      { label: 'Indoor gas fireplace', icon: 'fireplace' },
+      { label: 'Upstairs kitchen TV', icon: 'tv-minimal' },
+      { label: 'Downstairs TV & bar area', icon: 'tv' },
+      { label: 'Games', icon: 'dice-5' },
+      { label: '12 Turkish towels', icon: 'towel-rack' },
+      { label: 'Bath basics (soap, shampoo, conditioner)', icon: 'soap-dispenser-droplet' },
+    ],
+  },
+];
 
 /**
  * Hot spots. `car` and `water` are rough travel times from the house. TODO: Andy, check these.
@@ -414,9 +443,9 @@ export const landingPages = [
 
 export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [
   // The first 5 show on the page; the rest open with "View all photos".
-  { key: 'aerialDock', alt: 'Aerial view of the private covered dock with six loungers and an umbrella table at Lake of the Ozarks', caption: 'The dock' },
-  { key: 'coveredDeck', alt: 'Covered upper deck with ceiling fans and a wide view of the lake', caption: 'Upper deck' },
   { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
+  { key: 'coveredDeck', alt: 'Covered upper deck with ceiling fans and a wide view of the lake', caption: 'Upper deck' },
+  { key: 'aerialDock', alt: 'Aerial view of the private covered dock with six loungers and an umbrella table at Lake of the Ozarks', caption: 'The dock' },
   { key: 'upstairsCouch', alt: 'Main upstairs living area with a gas fireplace and a view out to the lake', caption: 'Upstairs living area' },
   { key: 'diningView', alt: 'Dining table set for eight in front of windows looking out to the lake', caption: 'Dining with a view' },
   { key: 'openKitchen', alt: 'Open kitchen and dining area with an island and bar stools', caption: 'Kitchen & dining' },

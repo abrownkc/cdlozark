@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Casa Del Lago: where everything lives</title>
+<style>
+  :root { --navy: #0b1f3a; --paper: #f4eee4; --red: #d4462a; --gold: #ffd27a; --muted: #5b6577; --rule: #d9d1c3; --green: #2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--navy); background: var(--paper); }
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }
+  h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 36px 0 14px; border-top: 2px solid var(--navy); padding-top: 14px; }
+
+  /* Flow */
+  .flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; align-items: stretch; gap: 0; }
+  .arrow { display: grid; place-items: center; font-size: 22px; color: var(--red); font-weight: 700; }
+  .card { background: #fff; border: 1.5px solid var(--navy); padding: 14px 16px; position: relative; }
+  .card.hero { background: var(--navy); color: #fff; box-shadow: 6px 6px 0 var(--red); }
+  .card.hero .tag { color: var(--gold); }
+  .card.hero li { color: rgba(255,255,255,.88); }
+  .card.future { border-style: dashed; background: transparent; }
+  .card.old { border-color: #b9b2a5; background: #ece6db; color: #6f6a61; }
+  .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); }
+  .card h3 { margin: 2px 0 6px; font-size: 19px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 2px 0; font-size: 14px; color: #2c3a50; }
+  .card .when { margin-top: 8px; font-size: 13px; font-weight: 600; }
+  .card .when b { color: var(--red); }
+  .hero .when b { color: var(--gold); }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(11,31,58,.07); padding: 1px 4px; }
+  .hero code { background: rgba(255,255,255,.12); color: #fff; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* Workflow strip */
+  .steps { display: flex; gap: 0; counter-reset: s; }
+  .steps div { flex: 1; background: #fff; border: 1.5px solid var(--navy); border-right: 0; padding: 12px 14px; font-size: 14px; position: relative; }
+  .steps div:last-child { border-right: 1.5px solid var(--navy); }
+  .steps div::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 12px; margin-right: 8px; }
+
+  /* Checklist */
+  .todo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .todo section { background: #fff; border: 1.5px solid var(--navy); padding: 14px 16px; }
+  .todo h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .pill { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; color: #fff; background: var(--red); }
+  .pill.later { background: var(--muted); }
+  .todo ol { margin: 0; padding-left: 20px; }
+  .todo li { margin: 6px 0; font-size: 14px; }
+  .todo li small { display: block; color: var(--muted); font-size: 12.5px; }
+  .warn { border-left: 4px solid var(--red); background: #fff; padding: 10px 14px; font-size: 14px; margin-top: 14px; }
+
+  .key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 16px; height: 12px; border: 1.5px solid var(--navy); display: inline-block; }
+  .sw.n { background: var(--navy); } .sw.d { border-style: dashed; } .sw.o { background: #ece6db; border-color: #b9b2a5; }
+
+  @media (max-width: 860px) {
+    .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); height: 34px; }
+    .grid, .grid4, .todo { grid-template-columns: 1fr; } .steps { flex-direction: column; }
+    .steps div { border-right: 1.5px solid var(--navy); border-bottom: 0; } .steps div:last-child { border-bottom: 1.5px solid var(--navy); }
+  }
+  @media print { body { background: #fff; } .page { padding: 12px; } h2 { break-after: avoid; } .todo, .grid, .grid4 { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Casa Del Lago: where everything lives</h1>
+  <p class="sub">Your website setup on one page, plus what's left to do. Updated Dec 2026.</p>
+
+  <h2>The big three</h2>
+  <div class="flow">
+    <div class="card">
+      <div class="tag">The code</div>
+      <h3>GitHub</h3>
+      <ul>
+        <li>Repo: <code>abrownkc/cdlozark</code></li>
+        <li>Stores every file and every past version</li>
+        <li>Each upload automatically starts a Cloudflare rebuild</li>
+      </ul>
+      <div class="when"><b>You touch it:</b> when Claude sends a new zip. Upload all of it in one commit.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card hero">
+      <div class="tag">The host (live site)</div>
+      <h3>Cloudflare</h3>
+      <ul>
+        <li>Account: <b>Andy@cdlozark.com</b>, Worker <code>cdlozark</code></li>
+        <li>Builds and serves the site worldwide (free plan)</li>
+        <li>DNS for cdlozark.com (website + email records)</li>
+        <li>Holds the private Airbnb/Vrbo calendar links (secrets)</li>
+        <li>Runs the live calendar and weather lookups</li>
+      </ul>
+      <div class="when"><b>You touch it:</b> rarely. Domains, DNS, secrets.</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card future">
+      <div class="tag">Bookings &amp; payments (later)</div>
+      <h3>OwnerRez</h3>
+      <ul>
+        <li>Not set up yet</li>
+        <li>Will handle quotes, payments, deposits, the rental agreement and e-signatures</li>
+        <li>Syncs calendars with Airbnb + Vrbo</li>
+        <li>Site keeps its calendar; "Book" hands off to OwnerRez checkout</li>
+      </ul>
+      <div class="when"><b>You touch it:</b> daily, once live (guests, payments).</div>
+    </div>
+  </div>
+  <div class="key"><span><i class="sw n"></i>Live site</span><span><i class="sw"></i>In use</span><span><i class="sw d"></i>Future</span><span><i class="sw o"></i>Retiring</span></div>
+
+  <h2>How an update goes live</h2>
+  <div class="steps">
+    <div>You ask Claude for a change</div>
+    <div>Claude sends <code>casa-del-lago-cloudflare.zip</code></div>
+    <div>Unzip and upload everything to GitHub in one commit</div>
+    <div>Cloudflare rebuilds automatically (~1–2 min)</div>
+    <div>Check the live site</div>
+  </div>
+
+  <h2>Supporting services</h2>
+  <div class="grid4">
+    <div class="card">
+      <div class="tag">Domain</div>
+      <h3>Squarespace</h3>
+      <ul><li>Where cdlozark.com is <b>registered</b></li><li>Points to Cloudflare (nameservers)</li></ul>
+      <div class="when"><b>Keep:</b> auto-renew on.</div>
+    </div>
+    <div class="card">
+      <div class="tag">Email</div>
+      <h3>Google Workspace</h3>
+      <ul><li>andy@cdlozark.com inbox</li><li>Its MX records live in Cloudflare DNS</li></ul>
+      <div class="when"><b>Keep.</b></div>
+    </div>
+    <div class="card">
+      <div class="tag">Forms</div>
+      <h3>Web3Forms</h3>
+      <ul><li>Emails inquiries to you</li><li>Also the Last-Minute List sign-ups</li></ul>
+      <div class="when"><b>Free.</b> Nothing to do.</div>
+    </div>
+    <div class="card">
+      <div class="tag">Instagram feed</div>
+      <h3>Behold.so</h3>
+      <ul><li>Shows your latest posts on the site</li><li>Updates automatically</li></ul>
+      <div class="when"><b>Free.</b> Reconnect if Instagram asks.</div>
+    </div>
+    <div class="card">
+      <div class="tag">Listings + calendars</div>
+      <h3>Airbnb &amp; Vrbo</h3>
+      <ul><li>Bookings still happen there too</li><li>Their calendars feed the site's availability</li></ul>
+    </div>
+    <div class="card">
+      <div class="tag">Weather</div>
+      <h3>National Weather Service</h3>
+      <ul><li>"Today's weather" chip in the hero</li><li>Free, no account</li></ul>
+    </div>
+    <div class="card">
+      <div class="tag">Map</div>
+      <h3>Google Maps</h3>
+      <ul><li>Map embed on the site</li><li>No account needed</li></ul>
+    </div>
+    <div class="card old">
+      <div class="tag">Retiring</div>
+      <h3>Wix</h3>
+      <ul><li>Old website, still live at cdlozark.com until you switch</li><li>Cancel after the new site is live</li></ul>
+    </div>
+  </div>
+
+  <h2>What's left to do</h2>
+  <div class="todo">
+    <section>
+      <h3><span class="pill">Now</span> Launch on cdlozark.com</h3>
+      <ol>
+        <li>Upload the latest zip to GitHub and check the preview site
+          <small>cdlozark.andy-1fc.workers.dev</small></li>
+        <li>Cloudflare → DNS: delete the old Wix website records
+          <small>The 3 <code>A</code> records (185.230.63.x) and the <code>www</code> CNAME (cdn3.wixdns.net). Leave MX and email records alone.</small></li>
+        <li>Cloudflare → Workers → cdlozark → Settings → Domains &amp; Routes: add <b>cdlozark.com</b> and <b>www.cdlozark.com</b></li>
+        <li>Cloudflare → Rules → Redirect Rules → template <b>"Redirect from root to WWW"</b></li>
+        <li>Test on the live domain: inquiry form, calendar, weather chip, Instagram feed</li>
+      </ol>
+    </section>
+    <section>
+      <h3><span class="pill">After launch</span> Clean up</h3>
+      <ol>
+        <li>Wait a few days, then <b>cancel the Wix premium plan</b>
+          <small>Do not cancel the domain: it's registered at Squarespace, not Wix.</small></li>
+        <li>Check email DNS in Cloudflare: Google MX <code>alt1–alt4</code> and the <code>google._domainkey</code> DKIM record exist</li>
+        <li>Once Wix is gone, remove the Wix email records
+          <small><code>_dmarc</code> (wixemails), <code>s1/s2/sel1._domainkey</code> (ascendbywix), <code>sg</code>. Ask Claude for a Google-friendly DMARC to replace it.</small></li>
+        <li>Delete the old duplicate Worker in Cloudflare's <b>"Default account"</b>
+          <small>cdlozark.viprkc.workers.dev</small></li>
+      </ol>
+    </section>
+    <section>
+      <h3><span class="pill">Send to Claude</span> Content to confirm</h3>
+      <ol>
+        <li>Travel times by car and by water for the 5 local spots</li>
+        <li>Wi-Fi and washer &amp; dryer: keep in the amenity list?</li>
+        <li>Google Analytics 4 ID and Meta Pixel ID (for ads tracking)</li>
+      </ol>
+    </section>
+    <section>
+      <h3><span class="pill later">Later</span> Grow</h3>
+      <ol>
+        <li>Sign up for OwnerRez; Claude wires "Book" to its checkout</li>
+        <li>Rental agreement: attorney review, add the $245 pet fee (replace "No pets")</li>
+        <li>Optional: move the Last-Minute List to MailerLite (free to 1,000)</li>
+        <li>New photo/video shoot using <code>docs/shot-list.pdf</code></li>
+      </ol>
+    </section>
+  </div>
+  <div class="warn"><b>Never paste</b> the private Airbnb/Vrbo calendar links into the code or GitHub. They live only in Cloudflare → Worker → Settings → Variables and secrets (<code>ICAL_AIRBNB</code>, <code>ICAL_VRBO</code>).</div>
+</div>
+</body>
+</html>

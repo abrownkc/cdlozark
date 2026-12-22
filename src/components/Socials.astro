@@ -1,102 +1,152 @@
 ---
 /**
- * "Fresh off the dock": latest Instagram posts + links to Instagram/Facebook.
- * Shows only once at least one social link (or a feed URL) is set in site.social.
- * Live posts: set site.social.feedUrl to a Behold.so JSON feed (free). Until then: house photos.
+ * "Postcards from the dock": the latest Instagram posts as a wall of tilted postcards,
+ * plus a follow tile and Instagram/Facebook links.
+ * Posts come live from site.social.feedUrl (a Behold.so JSON feed). If the feed has fewer
+ * than 9 posts, or can't load, house photos fill the gaps so the wall is never empty.
  */
 import { getImage } from 'astro:assets';
 import { site, gallery, photos } from '../data/site';
 import Icon from './Icon.astro';
 
+const POSTS = 9;
 const { instagram, instagramHandle, facebook, feedUrl } = site.social;
 const show = !!(instagram || facebook || feedUrl);
 const profile = instagram || facebook;
-const tiles = show
-  ? await Promise.all(gallery.slice(0, 5).map(async (g) => ({
-      src: (await getImage({ src: photos[g.key], width: 600, height: 600, fit: 'cover', format: 'webp' })).src,
-      alt: g.alt,
-    })))
+
+// Fallback tiles (used only where a live post is missing).
+const fallbackKeys = ['aerialDock', 'flatheadCatch', 'diningView', 'coveredDeck', 'catfishCatch', 'exteriorLakeside', 'upstairsCouch', 'openKitchen', 'primaryBedroom'] as const;
+const fallback = show
+  ? await Promise.all(fallbackKeys.map(async (k) => {
+      const g = gallery.find((x) => x.key === k)!;
+      return {
+        img: (await getImage({ src: photos[k], width: 480, height: 480, fit: 'cover', format: 'webp' })).src,
+        alt: g.alt, caption: g.caption, href: profile, type: 'IMAGE',
+      };
+    }))
   : [];
 ---
 {show && (
-  <section class="social" id="social" data-feed={feedUrl}>
+  <section class="pc" id="social" aria-labelledby="pc-title" data-feed={feedUrl} data-count={POSTS}>
     <div class="wrap">
-      <div class="social__head">
-        <h2 class="display">Postcards from the dock</h2>
-        <p>Sunsets, big catches, and the occasional last-minute opening, straight from {instagramHandle ? <a href={instagram} target="_blank" rel="noopener noreferrer">@{instagramHandle}</a> : 'our feed'}.</p>
+      <div class="pc__head">
+        <div>
+          <p class="pc__kicker accent">{instagramHandle ? `@${instagramHandle}` : 'Follow along'}</p>
+          <h2 id="pc-title" class="display">Postcards from the dock</h2>
+          <p class="pc__lede">Sunsets, big catches, and the occasional last-minute opening. Same posts on both, your pick of app.</p>
+        </div>
+        <div class="pc__links">
+          {instagram && <a class="act" href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={18} /> Instagram<span class="sr-only"> (opens in a new tab)</span></a>}
+          {facebook && <a class="act" href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={18} /> Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
+        </div>
       </div>
-      <ul class="social__grid" data-grid>
-        {tiles.map((t) => (
-          <li><a href={profile} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src={t.src} alt={t.alt} loading="lazy" decoding="async" width="600" height="600" /></a></li>
+
+      <ul class="pc__wall" data-wall>
+        {Array.from({ length: POSTS }, () => (
+          <li class="pc__card is-loading" aria-hidden="true"><span class="pc__photo"></span><span class="pc__cap">&nbsp;</span></li>
         ))}
-        <li class="social__cta">
-          <a href={profile} target="_blank" rel="noopener noreferrer">
-            <Icon name={instagram ? 'instagram' : 'facebook'} size={34} />
-            <span>{instagramHandle ? `@${instagramHandle}` : 'Follow along'}</span>
-            <small>See what’s new →</small>
+        <li class="pc__card pc__card--cta">
+          <a href={profile} target="_blank" rel="noopener noreferrer" data-track="social_follow_tile">
+            <Icon name={instagram ? 'instagram' : 'facebook'} size={36} />
+            <strong>{instagramHandle ? `@${instagramHandle}` : 'Follow along'}</strong>
+            <span data-followers></span>
+            <em>Follow along →</em>
+            <span class="sr-only"> (opens in a new tab)</span>
           </a>
         </li>
       </ul>
-      <div class="social__links">
-        <span class="social__same">Same posts, your pick of app:</span>
-        {instagram && <a class="act" href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={18} /> Follow on Instagram<span class="sr-only"> (opens in a new tab)</span></a>}
-        {facebook && <a class="act" href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={18} /> Follow on Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
-      </div>
     </div>
+    <script type="application/json" data-fallback set:html={JSON.stringify(fallback)} />
   </section>
 )}
 
 <style>
-  .social { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
-  .social__head { margin-bottom: 1.75rem; }
-  h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); margin-bottom: 0.5rem; }
-  .social__head p { margin: 0; color: var(--muted); max-width: 34rem; }
-  .social__head p a { color: var(--signal); font-weight: 700; }
-  .social__links { display: flex; gap: 0.6rem 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 1.25rem; }
-  .social__same { font-weight: 600; color: var(--muted); margin-right: 0.25rem; }
+  .pc { padding: clamp(3.5rem, 7vw, 5.5rem) 0 clamp(4rem, 8vw, 6rem); background: var(--paper); overflow: hidden; }
+  .pc__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.25rem 2rem; flex-wrap: wrap; margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+  .pc__kicker { color: var(--signal); font-size: clamp(1.3rem, 2vw, 1.7rem); margin: 0 0 0.1rem; }
+  h2 { font-size: clamp(1.9rem, 3.2vw, 2.8rem); margin: 0 0 0.5rem; }
+  .pc__lede { margin: 0; color: var(--muted); max-width: 34rem; }
+  .pc__links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
   .act { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border: 1.5px solid var(--navy); color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.92rem; transition: background 0.15s, color 0.15s; }
   .act:hover, .act:focus-visible { background: var(--navy); color: #fff; }
-  .social__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
-  .social__grid li { aspect-ratio: 1; overflow: hidden; background: var(--paper-dark); position: relative; }
-  .social__grid a { display: block; width: 100%; height: 100%; }
-  .social__grid img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease, filter 0.4s ease; }
-  .social__grid a:hover img { transform: scale(1.05); filter: saturate(1.1); }
-  .social__cta a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; background: var(--navy); color: #fff; text-decoration: none; text-align: center; padding: 1rem; }
-  .social__cta span { font-weight: 800; font-size: 1rem; word-break: break-word; }
-  .social__cta small { color: #ffd27a; font-weight: 600; }
-  .social__cta a:hover { background: var(--signal); }
-  :global(.social__post-video)::after { content: '▶'; position: absolute; top: 8px; right: 10px; color: #fff; font-size: 0.8rem; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+
+  /* The wall: 5 × 2 on desktop. */
+  .pc__wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.9rem, 2vw, 1.6rem); }
+  .pc__card { --tilt: 0deg; background: #fff; padding: 7px 7px 0; box-shadow: 0 1px 2px rgba(6, 20, 42, 0.12), 0 8px 22px rgba(6, 20, 42, 0.1); transform: rotate(var(--tilt)); transition: transform 0.25s ease, box-shadow 0.25s ease; position: relative; min-width: 0; }
+  .pc__card:nth-child(5n + 1) { --tilt: -1.6deg; }
+  .pc__card:nth-child(5n + 2) { --tilt: 1.1deg; }
+  .pc__card:nth-child(5n + 3) { --tilt: -0.6deg; }
+  .pc__card:nth-child(5n + 4) { --tilt: 1.5deg; }
+  .pc__card:nth-child(5n + 5) { --tilt: -1deg; }
+  .pc__card:nth-child(n + 6):nth-child(odd) { --tilt: 0.9deg; }
+  .pc__card:hover, .pc__card:focus-within { transform: rotate(0) translateY(-4px) scale(1.02); box-shadow: 0 2px 4px rgba(6, 20, 42, 0.12), 0 18px 36px rgba(6, 20, 42, 0.18); z-index: 1; }
+  .pc__card :global(a) { display: block; color: inherit; text-decoration: none; }
+  .pc__photo, .pc__card :global(img) { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--paper-dark); }
+  .pc__cap, .pc__card :global(.pc__cap) { display: block; padding: 0.45rem 0.15rem 0.55rem; font-family: var(--font-accent); font-style: var(--accent-style); font-size: 1.05rem; line-height: 1.2; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc__card :global(.pc__type) { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(6, 20, 42, 0.6); color: #fff; }
+  .is-loading .pc__photo { background: linear-gradient(100deg, var(--paper-dark) 30%, #efe7da 50%, var(--paper-dark) 70%) 0 0 / 300% 100%; animation: pc-shimmer 1.4s ease-in-out infinite; }
+  @keyframes pc-shimmer { to { background-position: -150% 0; } }
+
+  /* Follow tile */
+  .pc__card--cta { background: var(--navy); padding: 7px; }
+  .pc__card--cta a { height: 100%; min-height: 100%; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; text-align: center; color: #fff !important; padding: 1rem 0.5rem; border: 1.5px dashed rgba(255, 210, 122, 0.5); aspect-ratio: auto; }
+  .pc__card--cta strong { font-size: 1.05rem; word-break: break-word; }
+  .pc__card--cta span[data-followers] { font-size: 0.85rem; opacity: 0.75; }
+  .pc__card--cta em { font-family: var(--font-accent); font-style: var(--accent-style); color: var(--gold, #ffd27a); font-size: 1.2rem; }
+  .pc__card--cta:hover { background: var(--signal); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  @media (max-width: 900px) { .social__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  @media (max-width: 1000px) { .pc__wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .pc__wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pc__cap, .pc__card :global(.pc__cap) { font-size: 0.95rem; } }
+  @media (prefers-reduced-motion: reduce) { .pc__card { transition: none; } .is-loading .pc__photo { animation: none; } }
 </style>
 
 <script>
-  // Swap in the latest Instagram posts when a Behold JSON feed is configured.
-  const section = document.querySelector<HTMLElement>('.social[data-feed]');
-  const url = section?.dataset.feed;
-  if (section && url) {
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        const posts: any[] = (Array.isArray(data) ? data : data?.posts) || [];
-        if (!posts.length) return;
-        const grid = section.querySelector('[data-grid]')!;
-        const cta = grid.querySelector('.social__cta');
-        grid.querySelectorAll('li:not(.social__cta)').forEach((li) => li.remove());
-        posts.slice(0, 5).forEach((p) => {
+  type Tile = { img: string; alt: string; caption: string; href: string; type: string };
+  const section = document.querySelector<HTMLElement>('.pc');
+  if (section) {
+    const wall = section.querySelector<HTMLElement>('[data-wall]')!;
+    const count = Number(section.dataset.count || 9);
+    const fallback: Tile[] = JSON.parse(section.querySelector('[data-fallback]')?.textContent || '[]');
+    const typeIcon: Record<string, string> = {
+      VIDEO: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',
+      CAROUSEL_ALBUM: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>',
+    };
+    const firstLine = (s = '') => s.split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#')) || '';
+
+    const fill = (tiles: Tile[]) => {
+      const cards = [...wall.querySelectorAll<HTMLElement>('.pc__card:not(.pc__card--cta)')];
+      cards.forEach((li, i) => {
+        const t = tiles[i];
+        if (!t) { li.remove(); return; }
+        li.classList.remove('is-loading'); li.removeAttribute('aria-hidden');
+        const a = document.createElement('a');
+        a.href = t.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', `${t.caption || t.alt} (opens Instagram in a new tab)`);
+        const img = document.createElement('img');
+        img.src = t.img; img.alt = t.alt; img.loading = 'lazy'; img.decoding = 'async'; img.width = 480; img.height = 480;
+        const cap = document.createElement('span');
+        cap.className = 'pc__cap'; cap.textContent = t.caption || '\u00a0'; cap.setAttribute('aria-hidden', 'true');
+        a.append(img, cap);
+        if (typeIcon[t.type]) { const b = document.createElement('span'); b.className = 'pc__type'; b.innerHTML = typeIcon[t.type]; a.append(b); }
+        li.replaceChildren(a);
+      });
+    };
+
+    const url = section.dataset.feed;
+    const load = url ? fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null);
+    load.then((data) => {
+      const posts: any[] = (Array.isArray(data) ? data : data?.posts) || [];
+      const live: Tile[] = posts
+        .map((p) => {
           const img = p.sizes?.medium?.mediaUrl || (p.mediaType === 'VIDEO' ? p.thumbnailUrl : p.mediaUrl);
-          if (!img) return;
-          const li = document.createElement('li');
-          if (p.mediaType === 'VIDEO') li.className = 'social__post-video';
-          const a = document.createElement('a');
-          a.href = p.permalink; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          const caption = (p.prunedCaption || p.caption || 'Instagram post').slice(0, 120);
-          a.setAttribute('aria-label', `${caption} (opens Instagram in a new tab)`);
-          const im = document.createElement('img');
-          im.src = img; im.alt = caption; im.loading = 'lazy'; im.decoding = 'async'; im.width = 600; im.height = 600;
-          a.appendChild(im); li.appendChild(a); grid.insertBefore(li, cta);
-        });
-      })
-      .catch(() => {});
+          const caption = firstLine(p.prunedCaption || p.caption);
+          return img && p.permalink ? { img, alt: caption ? `Instagram post: ${caption}` : 'Instagram post from Casa Del Lago', caption, href: p.permalink, type: p.mediaType } : null;
+        })
+        .filter(Boolean) as Tile[];
+      fill([...live, ...fallback].slice(0, count));
+      const f = data?.followersCount;
+      if (f) section.querySelector('[data-followers]')!.textContent = `${Number(f).toLocaleString()} followers`;
+    });
   }
 </script>
