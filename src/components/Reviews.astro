@@ -40,6 +40,7 @@ const boards = [
           </a>
         ))}
       </div>
+      {ratings.google.reviewUrl && <p class="reviews__write">Stayed with us? <a class="link" href={ratings.google.reviewUrl} target="_blank" rel="noopener" data-track="reviews_write_google">Leave a Google review<span class="sr-only"> (opens in a new tab)</span></a></p>}
       {reviewsEmbedHtml && <div set:html={reviewsEmbedHtml} />}
       {!reviewsEmbedHtml && (
         <figure class="reviews__lead">
@@ -93,6 +94,7 @@ const boards = [
   .board__blurb { margin: 0; color: var(--muted); font-size: 0.95rem; }
   .board__more { margin-top: auto; padding-top: 0.75rem; font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--signal); }
   .board__card:hover .board__more { color: var(--signal); }
+  .reviews__write { margin: 1rem 0 0; font-size: 0.95rem; color: var(--muted); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 860px) {
     .board { grid-template-columns: 1fr; }

@@ -146,7 +146,7 @@ export const site = {
   typePairing: 'pennant',
 
   analytics: {
-    ga4Id: '', // TODO e.g. 'G-XXXXXXXXXX'
+    ga4Id: 'G-BTHH94QSXM', // Google Analytics 4 (public ID, safe to commit)
     metaPixelId: '', // TODO e.g. '1234567890'
   },
 };
@@ -225,7 +225,7 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
       { label: 'High-speed Wi-Fi (up to 100 Mbps)', icon: 'wifi' },
       { label: 'Parking for 3–4 cars (2-car garage + driveway)', icon: 'car-front' },
       { label: 'Self check-in', icon: 'key' },
-      { label: 'Washer & dryer', icon: 'washing-machine' }, // TODO confirm
+      { label: 'Washer & dryer', icon: 'washing-machine' },
       { label: 'Pets welcome ($245, up to 2)', icon: 'paw-print' },
     ],
   },
@@ -348,8 +348,8 @@ export const ratings = {
     count: 22,
     badge: '22 for 22',
     blurb: 'Every Google review is five stars.',
-    // TODO: swap for your Google Business "share" link so it opens straight to your reviews.
-    url: 'https://www.google.com/maps/search/?api=1&query=Casa+Del+Lago+Gravois+Mills+MO',
+    url: 'https://maps.google.com/?cid=2886164662307295953', // the Casa Del Lago Google listing (reviews are on it)
+    reviewUrl: 'https://g.page/r/CdGSHAR4tw0oEAE/review', // opens Google's "write a review" box
   },
 };
 

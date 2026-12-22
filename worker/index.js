@@ -10,9 +10,17 @@
 import { availabilityResponse } from '../src/lib/ical.mjs';
 import { weatherResponse } from '../src/lib/weather.mjs';
 
+// Pages from the old Wix site, so existing links and Google results still land somewhere useful.
+const REDIRECTS = {
+  '/amenities': '/#amenities',
+  '/photo-gallery': '/#photos',
+};
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const to = REDIRECTS[url.pathname.replace(/\/+$/, '').toLowerCase()];
+    if (to) return Response.redirect(new URL(to, url.origin).toString(), 301);
     if (url.pathname === '/api/availability' && request.method === 'GET') {
       return availabilityResponse(request, env, (p) => ctx.waitUntil(p));
     }

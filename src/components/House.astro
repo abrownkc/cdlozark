@@ -124,7 +124,7 @@ const bathLabel = (id: string, shared: boolean) => {
   <script type="application/json" data-room-photos set:html={JSON.stringify(tiles.map((t) => ({ src: t.large, alt: t.alt, badge: t.badge, title: t.sub ? `${t.title} · ${t.sub}` : t.title })))} />
 
   <div class="wrap">
-    <div class="amen">
+    <div class="amen" id="amenities">
       <h3 class="amen__title">What’s here</h3>
       <div class="amen__groups">
         {amenityGroups.map((g) => (
@@ -253,6 +253,7 @@ const bathLabel = (id: string, shared: boolean) => {
   .roombox__nav.prev { left: 1rem; }
   .roombox__nav.next { right: 1rem; }
 
+  #amenities { scroll-margin-top: 100px; }
   .amen { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 2px solid var(--navy); }
   .amen__title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0 0 1.25rem; }
   .amen__groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem 2rem; }
