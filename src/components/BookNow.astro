@@ -46,6 +46,15 @@ const petMax = site.fees.petMax;
       <table class="bn__charges"><tbody data-charges></tbody></table>
     </div>
     <ul class="bn__quote-errs" data-quote-errs hidden></ul>
+    <details class="bn__promo" data-promo>
+      <summary>Have a promo code?</summary>
+      <div class="bn__promo-row">
+        <label class="sr-only" for="bn-code">Promo code</label>
+        <input id="bn-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="Promo code" />
+        <button type="button" class="bn__promo-btn" data-promo-apply>Apply</button>
+      </div>
+      <p class="bn__promo-msg" data-promo-msg hidden></p>
+    </details>
   </div>
 
   <fieldset class="bn__you">
@@ -111,7 +120,7 @@ const petMax = site.fees.petMax;
       }
       if (party() > max) { box.empty.hidden = true; box.body.hidden = true; return; }
       box.empty.hidden = true; box.loading.hidden = false;
-      const params = new URLSearchParams({ arrival: ci.value, departure: co.value, adults: val('adults'), children: val('children'), pets: val('pets') });
+      const params = new URLSearchParams({ arrival: ci.value, departure: co.value, adults: val('adults'), children: val('children'), pets: val('pets'), code: val('code') });
       try {
         const r = await fetch('/api/booking/quote?' + params);
         const d = await r.json();
@@ -130,6 +139,15 @@ const petMax = site.fees.petMax;
           box.body.hidden = false;
         } else box.body.hidden = true;
         quoteOk = !!d.ok;
+        // OwnerRez ignores codes it doesn't recognize, so check for a discount line ourselves.
+        const code = val('code');
+        if (code && d.ok) {
+          const hit = d.charges?.some((c: { type: string; label: string; amount: number }) => c.amount < 0 || /discount|promo|coupon/i.test(`${c.type} ${c.label}`));
+          promoMsg.textContent = hit ? `Code ${code.toUpperCase()} applied.` : `Code ${code.toUpperCase()} doesn’t apply to these dates.`;
+          promoMsg.classList.toggle('is-bad', !hit);
+          promoMsg.hidden = false;
+          if (hit) gtag('event', 'promo_applied', { code: code.toUpperCase() });
+        } else promoMsg.hidden = true;
         showList(box.errs, d.ok ? [] : d.errors?.length ? d.errors : ['Those dates can’t be booked online. Call or text us and we’ll sort it out.']);
         if (d.ok) { lastTotal = d.total; gtag('event', 'view_quote', { value: d.total, currency: 'USD', nights: d.nights }); }
       } catch {
@@ -140,6 +158,14 @@ const petMax = site.fees.petMax;
       updateButton();
     }
 
+    const codeEl = form.elements.namedItem('code') as HTMLInputElement;
+    const promoMsg = q<HTMLElement>('[data-promo-msg]');
+    q<HTMLButtonElement>('[data-promo-apply]').addEventListener('click', () => {
+      if (!ci.value || !co.value) { promoMsg.textContent = 'Pick your dates first, then apply the code.'; promoMsg.classList.add('is-bad'); promoMsg.hidden = false; return; }
+      quote();
+    });
+    codeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); q<HTMLButtonElement>('[data-promo-apply]').click(); } });
+    codeEl.addEventListener('input', () => { promoMsg.hidden = true; });
     form.addEventListener('cal:change', quote);
     form.querySelectorAll('[data-q]').forEach((el) => el.addEventListener('change', quote));
 
@@ -167,7 +193,7 @@ const petMax = site.fees.petMax;
             arrival: ci.value, departure: co.value,
             adults: val('adults'), children: val('children'), pets: val('pets'),
             firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'),
-            comments: val('comments'), website: val('website'), referrer: document.referrer,
+            comments: val('comments'), code: val('code'), website: val('website'), referrer: document.referrer,
           }),
         });
         const d = await r.json();
@@ -220,6 +246,7 @@ const petMax = site.fees.petMax;
   .bn input:focus, .bn select:focus, .bn textarea:focus { outline: none; border-bottom-color: var(--signal); }
   .bn [aria-invalid='true'] { border-bottom-color: var(--signal); }
   .bn .hp { position: absolute; left: -9999px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bn__err, .bn__errs { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
   .bn__errs { padding-left: 1.1rem; }
 
@@ -233,6 +260,15 @@ const petMax = site.fees.petMax;
   .bn__charges :global(td:last-child) { text-align: right; font-variant-numeric: tabular-nums; }
   .bn__quote-errs { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--signal); font-weight: 600; font-size: 0.92rem; }
 
+  .bn__promo { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-size: 0.92rem; }
+  .bn__promo summary { cursor: pointer; color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; width: max-content; }
+  .bn__promo-row { display: flex; gap: 0.75rem; align-items: end; margin-top: 0.75rem; max-width: 340px; }
+  .bn__promo-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .bn__promo-row input::placeholder { text-transform: none; letter-spacing: 0; }
+  .bn__promo-btn { font: inherit; font-weight: 700; color: var(--navy); background: transparent; border: 1.5px solid var(--navy); padding: 0.45rem 1rem; cursor: pointer; }
+  .bn__promo-btn:hover { background: var(--navy); color: var(--white); }
+  .bn__promo-msg { margin: 0.6rem 0 0; font-weight: 600; color: var(--navy); }
+  .bn__promo-msg.is-bad { color: var(--signal); }
   .bn__go { display: grid; gap: 0.75rem; justify-items: start; }
   .bn__btn { background: var(--signal); font-size: 1.05rem; padding-inline: 1.75rem; }
   .bn__btn:hover:not(:disabled) { background: #b93a21; }
