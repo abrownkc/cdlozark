@@ -106,7 +106,7 @@ const nameName = provider === 'mailerlite' ? 'fields[name]' : provider === 'kit'
           : { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         if (!viaProvider && !res.ok) throw new Error(String(res.status));
         ok.hidden = false;
-        (window as any).dataLayer?.push({ event: 'email_signup', list: 'last_minute' });
+        (window as any).gtag?.('event', 'email_signup', { list: 'last_minute' });
         (window as any).fbq?.('track', 'Lead', { content_name: 'last_minute_list' });
       } catch {
         err.textContent = 'Something hiccuped. Try again, or text Andy and he’ll add you.';
