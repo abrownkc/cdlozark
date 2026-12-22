@@ -19,6 +19,11 @@ const REDIRECTS = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // One address for the site: send cdlozark.com (no www) to www.cdlozark.com, keeping the path.
+    if (url.hostname === 'cdlozark.com') {
+      url.hostname = 'www.cdlozark.com';
+      return Response.redirect(url.toString(), 301);
+    }
     const to = REDIRECTS[url.pathname.replace(/\/+$/, '').toLowerCase()];
     if (to) return Response.redirect(new URL(to, url.origin).toString(), 301);
     if (url.pathname === '/api/availability' && request.method === 'GET') {

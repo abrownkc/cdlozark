@@ -36,8 +36,8 @@ npm run build    # production build into dist/
 4. **Analytics:** create a GA4 property and a Meta Pixel, put the IDs in `analytics` in `site.ts`.
 5. **Hosting (Cloudflare Workers, free):** the Worker `cdlozark` is connected to this GitHub repo and rebuilds on every commit. Build command `npm run build`, deploy command `npx wrangler deploy` (Cloudflare's defaults). Settings live in `wrangler.jsonc`; its `name` must match the Worker's name in Cloudflare. `worker/index.js` serves the live calendar at `/api/availability`; everything else is the static site in `dist/`. Node 22 is set by `.node-version`. (`functions/` is only used if you ever move to a Cloudflare *Pages* project instead.)
 6. **Inquiry form:** get a free key at web3forms.com (enter the email that should receive inquiries) and paste it into `forms.web3formsKey` in `site.ts`. Until then the form shows an error with your email address instead of sending.
-7. **Domain:** in Cloudflare Pages → Custom domains, add `www.cdlozark.com` and follow its DNS steps (or transfer the domain out of Wix). Cancel the Wix plan only after the new site is live.
-8. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap-index.xml` (optional: add `@astrojs/sitemap`).
+7. **Domain:** move the domain's DNS to Cloudflare (keep all email records), then in **Workers & Pages → cdlozark → Settings → Domains & Routes** add `www.cdlozark.com` and `cdlozark.com` as custom domains. `worker/index.js` redirects `cdlozark.com` to `www.cdlozark.com`. Cancel the Wix site plan only after the new site is live, and keep the domain itself renewing.
+8. **Google Search Console:** add the domain and submit `https://www.cdlozark.com/sitemap.xml`.
 
 ## Reviews (Airbnb, VRBO, Google)
 
