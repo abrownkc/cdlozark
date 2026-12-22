@@ -1,6 +1,7 @@
 ---
 import { reviews as allReviews, reviewsEmbedHtml, ratings, type Review } from '../data/site';
 import PlatformLogo from './PlatformLogo.astro';
+import Icon from './Icon.astro';
 interface Props { tag?: 'family' | 'group' }
 const { tag } = Astro.props;
 // On landing pages, lead with reviews from the same kind of trip.
@@ -25,7 +26,7 @@ const boards = [
       <h2 class="display reviews__title">{total} reviews in. <span class="accent">Here are a few.</span></h2>
       <div class="board">
         {boards.map((b) => (
-          <a class="board__card" href={b.url} target="_blank" rel="noopener" data-track={`reviews_${b.key}`}>
+          <div class="board__card">
             <PlatformLogo platform={b.key} />
             <div class="board__score">
               <span class="board__num">{b.score}</span>
@@ -36,11 +37,15 @@ const boards = [
             </div>
             <p class="board__badge">{b.badge}</p>
             <p class="board__blurb">{b.blurb}</p>
-            <span class="board__more">Read all {b.count} on {b.name} →</span>
-          </a>
+            {b.key === 'google' && ratings.google.reviewUrl && (
+              <a class="board__write" href={ratings.google.reviewUrl} target="_blank" rel="noopener" data-track="reviews_write_google">
+                <Icon name="pencil-line" size={16} /> Stayed with us? Leave a review<span class="sr-only"> on Google (opens in a new tab)</span>
+              </a>
+            )}
+            <a class="board__more" href={b.url} target="_blank" rel="noopener" data-track={`reviews_${b.key}`}>Read all {b.count} on {b.name} →<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
         ))}
       </div>
-      {ratings.google.reviewUrl && <p class="reviews__write">Stayed with us? <a class="link" href={ratings.google.reviewUrl} target="_blank" rel="noopener" data-track="reviews_write_google">Leave a Google review<span class="sr-only"> (opens in a new tab)</span></a></p>}
       {reviewsEmbedHtml && <div set:html={reviewsEmbedHtml} />}
       {!reviewsEmbedHtml && (
         <figure class="reviews__lead">
@@ -93,8 +98,21 @@ const boards = [
   .board__badge { margin: 0; white-space: nowrap; font-weight: 800; font-size: 1.15rem; }
   .board__blurb { margin: 0; color: var(--muted); font-size: 0.95rem; }
   .board__more { margin-top: auto; padding-top: 0.75rem; font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--signal); }
-  .board__card:hover .board__more { color: var(--signal); }
-  .reviews__write { margin: 1rem 0 0; font-size: 0.95rem; color: var(--muted); }
+  .board__card:hover:not(:has(.board__write:hover)) .board__more { color: var(--signal); }
+  /* Whole card is clickable via the "Read all" link; the review button sits above it. */
+  .board__card { position: relative; }
+  .board__more { color: inherit; }
+  .board__more::after { content: ''; position: absolute; inset: 0; }
+  .board__more:focus-visible { outline: none; }
+  .board__card:has(.board__more:focus-visible) { outline: 2px solid var(--signal); outline-offset: 4px; }
+  .board__write {
+    position: relative; z-index: 1; margin-top: 0.75rem;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.55rem 1rem; border: 1.5px solid var(--navy); border-radius: 999px;
+    font-weight: 700; font-size: 0.88rem; color: var(--navy); text-decoration: none; white-space: nowrap;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .board__write:hover, .board__write:focus-visible { background: var(--navy); color: #fff; transform: translateY(-1px); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 860px) {
     .board { grid-template-columns: 1fr; }
