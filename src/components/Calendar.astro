@@ -177,16 +177,22 @@ const url = source === 'ownerrez' ? '/api/booking/calendar' : availabilityUrl;
       setStatus(); render();
       root.dispatchEvent(new CustomEvent('cal:change', { bubbles: true, detail: { checkIn, checkOut } }));
     });
-    monthsEl.addEventListener('mouseover', (e) => {
-      if (!checkIn || checkOut) return;
+    // Hover preview for mouse only. On iPhones a hover handler that redraws the dates swallows the tap.
+    monthsEl.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse' || !checkIn || checkOut) return;
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-date]');
       const d = btn && !btn.disabled ? btn.dataset.date! : null;
       if (d !== hover) { hover = d; render(); }
     });
     root.querySelector('[data-prev]')!.addEventListener('click', () => { offset = Math.max(0, offset - 1); render(); });
     root.querySelector('[data-next]')!.addEventListener('click', () => { offset += 1; render(); });
-    clearBtn.addEventListener('click', () => { checkIn = checkOut = null; setStatus(); render(); });
-    addEventListener('resize', () => render());
+    clearBtn.addEventListener('click', () => {
+      checkIn = checkOut = null; setStatus(); render();
+      root.dispatchEvent(new CustomEvent('cal:change', { bubbles: true, detail: { checkIn, checkOut } }));
+    });
+    // Phones fire resize while scrolling (the address bar); only redraw when the month count changes.
+    let shown = visibleMonths();
+    addEventListener('resize', () => { const n = visibleMonths(); if (n !== shown) { shown = n; render(); } });
 
     render();
     fetch(root.dataset.url!)
@@ -262,6 +268,7 @@ const url = source === 'ownerrez' ? '/api/booking/calendar' : availabilityUrl;
   .cal__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 1rem; flex-wrap: wrap; }
   .cal__legend { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: var(--muted); }
   .cal__legend li { display: flex; align-items: center; gap: 0.4rem; }
+  @media (max-width: 560px) { .cal__legend { display: grid; grid-template-columns: auto auto; gap: 0.55rem 1.5rem; } .cal__legend li:nth-child(3) { grid-column: 1 / -1; order: 3; } }
   .sw { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--rule); }
   .sw--booked { background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.3) 0 2px, transparent 2px 5px), rgba(11, 31, 58, 0.12); border-color: rgba(11, 31, 58, 0.35); }
   .sw--gap { border: 0; font-size: 0.75rem; line-height: 14px; text-align: center; color: rgba(11, 31, 58, 0.3); width: auto; }

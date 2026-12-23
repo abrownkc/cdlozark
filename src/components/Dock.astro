@@ -121,5 +121,12 @@ const catches = home.catches;
     .dock__day { grid-template-columns: 1fr 1fr; }
     .dock__day::before { display: none; }
   }
-  @media (max-width: 480px) { .dock__day { grid-template-columns: 1fr; } }
+  /* Phones: a vertical timeline, icon on the left, a dashed line linking them */
+  @media (max-width: 600px) {
+    .dock__day { grid-template-columns: 1fr; gap: 1.6rem; }
+    .dock__day::before { display: block; left: 21px; right: auto; top: 22px; bottom: 22px; border-top: 0; border-left: 2px dashed rgba(11, 31, 58, 0.25); }
+    .dock__day li { padding-left: 64px; min-height: 44px; }
+    .dock__ico { position: absolute; left: 0; top: 0; margin: 0; }
+    .dock__day time { line-height: 1; margin: 0.2rem 0 0.35rem; }
+  }
 </style>

@@ -9,8 +9,12 @@ import { site } from '../data/site';
 <script>
   // Only show once the hero (which has its own button) is scrolled past.
   const bar = document.querySelector<HTMLElement>('[data-sticky]');
-  const onScroll = () => bar?.classList.toggle('is-on', scrollY > innerHeight * 0.75);
+  // Hide it again while the booking form is on screen, so it doesn't cover the total.
+  let inBook = false;
+  const onScroll = () => bar?.classList.toggle('is-on', scrollY > innerHeight * 0.75 && !inBook);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const book = document.getElementById('book');
+  if (book) new IntersectionObserver(([e]) => { inBook = e.isIntersecting; onScroll(); }).observe(book);
 </script>
 
 <style>

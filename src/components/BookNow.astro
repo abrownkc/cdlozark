@@ -14,6 +14,7 @@ const petMax = site.fees.petMax;
   <fieldset class="bn__dates">
     <legend class="bn__label">1. Pick your dates</legend>
     <Calendar source="ownerrez" />
+    <p class="bn__mini" data-mini hidden><span><strong data-mini-total></strong> <span data-mini-for></span></span> <a href="#bn-quote">See the breakdown ↓</a></p>
   </fieldset>
 
   <fieldset class="bn__party">
@@ -38,7 +39,7 @@ const petMax = site.fees.petMax;
     <p class="bn__err" data-party-err hidden>That’s more than {max} people. The house sleeps {site.stats.sleepsInBeds} in beds and {max} max with air mattresses.</p>
   </fieldset>
 
-  <div class="bn__quote" data-quote aria-live="polite">
+  <div class="bn__quote" id="bn-quote" data-quote aria-live="polite">
     <p class="bn__quote-empty" data-quote-empty>Pick your dates to see your total.</p>
     <p class="bn__quote-loading" data-quote-loading hidden>Getting your total…</p>
     <div class="bn__quote-body" data-quote-body hidden>
@@ -96,6 +97,12 @@ const petMax = site.fees.petMax;
       body: q<HTMLElement>('[data-quote-body]'), errs: q<HTMLUListElement>('[data-quote-errs]'),
       total: q<HTMLElement>('[data-total]'), totalFor: q<HTMLElement>('[data-total-for]'), charges: q<HTMLElement>('[data-charges]'),
     };
+    // Phones: a one-line total under the calendar, since the full quote sits below the guest pickers.
+    const mini = q<HTMLElement>('[data-mini]');
+    const setMini = (total?: string, forText?: string) => {
+      mini.hidden = !total;
+      if (total) { q<HTMLElement>('[data-mini-total]').textContent = total; q<HTMLElement>('[data-mini-for]').textContent = forText || ''; }
+    };
     const val = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement).value;
     const party = () => Number(val('adults')) + Number(val('children'));
 
@@ -112,7 +119,7 @@ const petMax = site.fees.petMax;
 
     async function quote() {
       const my = ++seq;
-      quoteOk = false; updateButton();
+      quoteOk = false; updateButton(); setMini();
       partyErr.hidden = party() <= max;
       showList(box.errs, []);
       if (!ci.value || !co.value) {
@@ -137,6 +144,7 @@ const petMax = site.fees.petMax;
             tr.append(a, b); box.charges.appendChild(tr);
           }
           box.body.hidden = false;
+          if (d.ok) setMini(box.total.textContent, box.totalFor.textContent);
         } else box.body.hidden = true;
         quoteOk = !!d.ok;
         // OwnerRez ignores codes it doesn't recognize, so check for a discount line ourselves.
@@ -250,7 +258,13 @@ const petMax = site.fees.petMax;
   .bn__err, .bn__errs { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
   .bn__errs { padding-left: 1.1rem; }
 
-  .bn__quote { background: var(--white); border-top: 3px solid var(--navy); padding: 1.25rem 1.4rem; }
+  .bn__mini { display: none; }
+  @media (max-width: 760px) {
+    .bn__mini:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; margin: 0.25rem 0 0; padding: 0.8rem 1rem; background: var(--navy); color: var(--white); font-size: 0.92rem; }
+    .bn__mini strong { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.3rem; }
+    .bn__mini a { color: #ffd27a; font-weight: 700; }
+  }
+  .bn__quote { scroll-margin-top: 90px; background: var(--white); border-top: 3px solid var(--navy); padding: 1.25rem 1.4rem; }
   .bn__quote-empty, .bn__quote-loading { margin: 0; color: var(--muted); }
   .bn__total { margin: 0 0 0.75rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
   .bn__total [data-total] { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1; color: var(--navy); }

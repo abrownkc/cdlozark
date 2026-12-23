@@ -9,7 +9,7 @@
   --muted: #55607a;
   --rule: rgba(11, 31, 58, 0.18);
   --white: #fff;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --gutter: clamp(1.5rem, 5vw, 3.5rem);
   --max: 1320px;
 }
 

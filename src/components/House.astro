@@ -198,7 +198,7 @@ const bathLabel = (id: string, shared: boolean) => {
   .beds tbody th { font-weight: 600; }
   .room { display: inline-flex; align-items: center; gap: 0.6rem; }
   .room :global(.icon) { color: var(--navy); flex: none; }
-  .beds td.num, .beds thead th.num, .beds tbody th.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 4.5rem; }
+  .beds td.num, .beds thead th.num, .beds tbody th.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; width: 4.5rem; padding-right: 0.75rem; }
   .beds td.num--wide { white-space: nowrap; font-weight: 600; font-size: 0.9rem; }
   .num--wide .short { display: none; }
   .beds__group { border-bottom: 1px solid var(--rule); }
@@ -210,7 +210,7 @@ const bathLabel = (id: string, shared: boolean) => {
   .beds__bath :global(.icon) { color: var(--muted); }
   .beds__label td { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; padding-top: 1rem !important; }
   .beds__total th, .beds__total td { border-top: 2px solid var(--navy); font-weight: 800; padding: 0.6rem 0 0.6rem 0.75rem !important; }
-  .beds__total td.num { padding-left: 0 !important; }
+  .beds__total td.num { padding-left: 0 !important; padding-right: 0.75rem !important; }
   .beds__total--max th, .beds__total--max td { color: var(--signal); border-top-width: 1px; }
   .beds__fee { display: flex; align-items: center; gap: 0.45rem; margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--ink); font-weight: 600; }
   .beds__fee :global(.icon) { color: var(--signal); flex: none; }
