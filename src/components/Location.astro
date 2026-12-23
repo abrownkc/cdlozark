@@ -1,0 +1,117 @@
+---
+/** Map + "where we'd send you". Address is public. */
+import { localSpots, site } from '../data/site';
+import Icon from './Icon.astro';
+const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
+const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
+const a = site.address;
+const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
+const q = encodeURIComponent(full);
+const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=${site.map.zoom}&output=embed`;
+const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+---
+<section class="loc" id="nearby">
+  <div class="wrap loc__grid">
+    <div class="loc__map">
+      <iframe
+        src={mapSrc}
+        title={`Map of ${site.name}, ${full}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <div class="loc__side">
+      <h2 class="display">Where you’ll be</h2>
+      <p class="loc__lede">Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a boat ride away.</p>
+      <address class="loc__addr">{a.street}<br />{a.city}, {a.region} {a.postalCode}</address>
+      <p class="loc__links">
+        <a class="link" href={dirUrl} target="_blank" rel="noopener" data-track="directions">Get directions</a>
+        <a class="link" href={openUrl} target="_blank" rel="noopener" data-track="open_map">Open in Google Maps</a>
+      </p>
+      <h3 class="loc__h3">Where we’d send you</h3>
+      <table class="spots">
+        <caption class="sr-only">Nearby spots with travel times from the house</caption>
+        <thead>
+          <tr>
+            <th scope="col">Spot</th>
+            <th scope="col" class="t"><Icon name="car" size={16} /> By car</th>
+            <th scope="col" class="t"><Icon name="pontoon" size={16} /> By water</th>
+          </tr>
+        </thead>
+        <tbody>
+          {localSpots.map((s) => (
+            <tr>
+              <th scope="row">
+                <span class="spots__name">{s.name}</span>
+                <span class="spots__links">
+                  {(Object.keys(linkIcons) as (keyof typeof linkIcons)[]).map((k) => s.links[k] && (
+                    <a href={s.links[k]} target="_blank" rel="noopener noreferrer" title={`${s.name} ${linkLabels[k]}`} data-track={`spot_${k}`}>
+                      <Icon name={linkIcons[k]} size={15} />
+                      <span class="sr-only">{s.name} on {linkLabels[k]} (opens in a new tab)</span>
+                    </a>
+                  ))}
+                </span>
+                {s.note && <span class="spots__note">{s.note}</span>}
+              </th>
+              <td class="t">{s.car}</td>
+              <td class="t">{s.water}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="spots__fine">Times are rough and depend on traffic, wake and how many snack stops you make.</p>
+      <a class="spots__more" href="/during-your-stay#food">More restaurants, groceries, boat rentals &amp; the closest ramp <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .loc { padding: clamp(3.5rem, 7vw, 6rem) 0; background: var(--paper-dark); }
+  .loc__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: stretch; }
+  .loc__map { position: relative; min-height: 460px; border: 2px solid var(--navy); background: #dfe6ea; }
+  .loc__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: 0.75rem; }
+  .loc__lede { color: var(--muted); margin: 0 0 1rem; }
+  .loc__addr { font-style: normal; font-weight: 700; line-height: 1.4; }
+  .loc__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0.75rem 0 1.75rem; }
+  .loc__h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.5rem; }
+  .spots { width: 100%; border-collapse: collapse; }
+  .spots thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; text-align: left; padding: 0 0 0.5rem; border-bottom: 2px solid var(--navy); white-space: nowrap; }
+  .spots thead :global(.icon) { vertical-align: -3px; margin-right: 0.15rem; }
+  .spots tbody th, .spots tbody td { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; font-weight: 400; }
+  .spots thead th.t, .spots tbody td.t { text-align: right; white-space: nowrap; padding-left: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .spots tbody td.t { color: var(--signal); font-size: 0.92rem; }
+  /* keep the first and last columns off the edges, like the bedroom table */
+  .spots tr > :first-child { padding-left: 0.75rem; }
+  .spots tr > :last-child { padding-right: 0.75rem; }
+  .spots__more { display: inline-block; margin-top: 1rem; font-weight: 700; color: var(--navy); text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .spots__more:hover { color: var(--signal); }
+  .spots__name { font-weight: 700; margin-right: 0.5rem; }
+  .spots__links { display: inline-flex; gap: 0.15rem; vertical-align: -2px; }
+  .spots__links a { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -6px 0; border-radius: 50%; color: var(--navy); transition: background 0.15s, color 0.15s; }
+  .spots__links a:hover, .spots__links a:focus-visible { background: var(--navy); color: #fff; }
+  .spots__note { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
+  .spots__fine { font-size: 0.78rem; color: var(--muted); margin: 0.6rem 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 860px) {
+    .loc__grid { grid-template-columns: 1fr; }
+    .loc__map { min-height: 340px; order: 2; }
+  }
+  /* Phones: name and times on one line, then the links and a full-width description */
+  @media (max-width: 560px) {
+    .spots, .spots thead, .spots tbody { display: block; }
+    .spots tr { display: grid; grid-template-columns: 1fr 5.4rem 5.4rem; align-items: baseline; column-gap: 0.4rem; }
+    .spots thead tr { border-bottom: 2px solid var(--navy); padding: 0 0.75rem 0.5rem; }
+    .spots thead th { border: 0; padding: 0 !important; }
+    .spots tbody tr { padding: 0.85rem 0.75rem; border-bottom: 1px solid var(--rule); }
+    .spots tbody th { display: contents; }
+    .spots__name { grid-column: 1; grid-row: 1; margin: 0; }
+    .spots tbody td.t { grid-row: 1; padding: 0 !important; border: 0; }
+    .spots tbody td.t:nth-of-type(1) { grid-column: 2; }
+    .spots tbody td.t:nth-of-type(2) { grid-column: 3; }
+    .spots__links { grid-column: 1 / -1; grid-row: 2; margin: 0.45rem 0 0 -4px; }
+    .spots__note { grid-column: 1 / -1; grid-row: 3; margin-top: 0.4rem; }
+  }
+</style>
