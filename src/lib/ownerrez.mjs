@@ -177,12 +177,23 @@ export async function bookResponse(request) {
       },
       body: form,
     });
-    const d = await r.json();
-    const url = d && d.success ? d.paymentForm || d.redirectUrl : null;
-    if (url && /^https:\/\/[a-z0-9.-]*(ownerrez|ownerreservations)\.com\//i.test(url)) return json({ ok: true, url });
-    const errors = (d && Array.isArray(d.errors) ? d.errors.map((e) => e.message || String(e)) : []).filter(Boolean);
+    const text = await r.text();
+    let d = null;
+    try { d = JSON.parse(text); } catch {}
+    // Shows up in Cloudflare → Workers → Logs, so a failed booking can be traced.
+    console.log('ownerrez book', r.status, text.slice(0, 1500));
+    const raw = d && d.success ? d.paymentForm || d.redirectUrl : null;
+    let url = null;
+    try {
+      // OwnerRez may send a full URL or a path on app.ownerrez.com.
+      const u = raw ? new URL(raw, OR) : null;
+      if (u && u.protocol === 'https:' && /(^|\.)(ownerrez\.com|ownerreservations\.com|orez\.io)$/i.test(u.hostname)) url = u.href;
+    } catch {}
+    if (url) return json({ ok: true, url });
+    const errors = (d && Array.isArray(d.errors) ? d.errors.map((e) => (e && (e.message || e.Message)) || (typeof e === 'string' ? e : '')) : []).filter(Boolean);
     if (d && d.errorMessage) errors.unshift(String(d.errorMessage));
-    return json({ ok: false, errors: errors.length ? errors : ['That didn’t go through. Check your details and try again.'] }, 422);
+    if (d && d.success && !errors.length) errors.push('Your booking was received, but the payment page didn’t open. Call or text us and we’ll finish it up.');
+    return json({ ok: false, errors: errors.length ? errors : ['That didn’t go through. Check your details and try again.'], status: r.status }, 422);
   } catch {
     return json({ ok: false, errors: ['Booking is having a moment. Try again, or call or text us.'], offline: true }, 502);
   }
