@@ -233,6 +233,14 @@ const petMax = site.fees.petMax;
       gtag('event', 'booking_fallback');
     });
   });
+const params = new URLSearchParams(location.search);
+const promo = params.get('or_code') || params.get('promo') || params.get('code');
+if (promo) {
+  const codeInput = document.querySelector('#bn-code');
+  const promoDetails = document.querySelector('[data-promo]');
+  if (codeInput) codeInput.value = promo.toUpperCase();
+  if (promoDetails) promoDetails.open = true;
+}
 </script>
 
 <style>
