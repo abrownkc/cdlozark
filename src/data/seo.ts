@@ -206,6 +206,6 @@ export const guidePages: GuidePage[] = [
     ]
   ),
 ];
-import { site } from './site';
+import  {  faqs  }  from  './site';
 // Single FAQ source for the homepage, FAQPage schema, and LLM files.
-export const allFaqs = [...site.faqs, ...extraFaqs];
+export  const  allFaqs  =  [...faqs,  ...extraFaqs];
