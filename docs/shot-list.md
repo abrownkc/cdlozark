@@ -210,7 +210,6 @@ For each room, shoot: one **wide from the doorway**, one **wide from the opposit
 
 - ☐ Kids jumping off the dock with a parent watching
 - ☐ Kid holding up a fish (the 45 lb flathead story; recreate the vibe)
-- ☐ S'mores or fire pit at night (if you have one)
 - ☐ Breakfast at the table, pajamas
 - ☐ Walking to Lake Burger together for milkshakes
 - ☐ Dog in a life jacket
