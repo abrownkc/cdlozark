@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 const rules = [
-  ['Guests', `Maximum ${site.stats.maxGuests} overnight guests. Everyone staying must be listed on the reservation. Primary guest must be 25+.`],
+  ['Guests', `Maximum ${site.stats.maxGuests} overnight guests. Everyone staying must be listed on the reservation. Primary guest must be 21+.`],
   ['Quiet hours', '10:00pm – 8:00am. Sound carries over the water, so please keep music on the decks and dock low after 10.'],
   ['Events', 'No outside events, parties with non-registered guests, or extra visitors without written approval.'],
   ['The lake & dock', 'Swim at your own risk. No lifeguard. Children must be supervised at all times on the dock and in the water. Life jackets strongly recommended. No diving off the dock.'],
@@ -17,8 +17,7 @@ const rules = [
 <Base headerOverlay={false} title="House Rules & Policies" description="House rules, safety and booking policies for Casa Del Lago at Lake of the Ozarks.">
   <section class="rules">
     <div class="wrap narrow">
-      <h1 class="display">House rules</h1>
-      <p class="lead">A few simple rules keep the house great for every group and keep us on good terms with the neighbors. The full rental agreement is signed online at booking.</p>
+      <h1 class="display">House rules</h1>      <p class="lead">A few simple rules keep the house great for every group and keep us on good terms with the neighbors. The full rental agreement is signed online at booking.</p>
       <dl>
         {rules.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
       </dl>
