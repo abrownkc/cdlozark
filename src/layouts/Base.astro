@@ -18,7 +18,6 @@ interface Props {
 const { title, description = site.description, noindex = false, ogImage, ogImageAlt, headerOverlay = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url);
-// Share image: 1200x630 (the size Facebook, iMessage and Slack expect).
 const share = await getImage({ src: ogImage ?? photos.heroDusk, width: 1200, height: 630, format: 'jpg' });
 const shareUrl = new URL(share.src, site.url).href;
 const shareAlt = ogImageAlt ?? 'Casa Del Lago at dusk, seen from the private dock on Lake of the Ozarks';
@@ -34,7 +33,7 @@ const jsonLd = {
   name: site.name,
   alternateName: 'Casa Del Lago - Lake of the Ozarks',
   description:
-    'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 12 across three levels with two full kitchens, a private dock with a 12 x 32 ft boat slip, and a wood-burning fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, minimum stay 3 nights in summer and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
+    'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, minimum stay 3 nights in summer and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
   url: site.url,
   mainEntityOfPage: site.url,
   image: [shareUrl],
@@ -46,8 +45,8 @@ const jsonLd = {
   checkoutTime: '11:00',
   petsAllowed: true,
   occupancy: { '@type': 'QuantitativeValue', maxValue: 12, unitText: 'guests' },
-  numberOfBedrooms: 4,
-  numberOfBathroomsTotal: 2,
+  numberOfBedrooms: 3,
+  numberOfBathroomsTotal: 3,
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.address.street,
@@ -88,7 +87,6 @@ const jsonLd = {
     <meta name="theme-color" content="#0e2a33" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Share cards -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
@@ -103,7 +101,6 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareUrl} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <!-- Fonts are self-hosted, so no request goes to Google. -->
     <link rel="preload" href="/fonts/fraunces-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   </head>
@@ -113,8 +110,6 @@ const jsonLd = {
     <Footer />
     <StickyBookBar />
     <script>
-      // Sticky bar appears once the hero's booking card is off screen; hides again
-      // while the real booking section is in view (no point showing both).
       const bar = document.querySelector('.stickybar');
       const heroCard = document.querySelector('.hero__card');
       const booking = document.getElementById('book');
