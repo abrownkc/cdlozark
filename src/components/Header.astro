@@ -231,3 +231,12 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     update();
   })();
 </script>
+<style>
+  /* Reveal the scrollspy sub-bar with the header's actual scrolled class. */
+  :global(.header.is-scrolled .subnav),
+  :global(.header.is-open .subnav) {
+    max-height: 44px; opacity: 1; pointer-events: auto;
+  }
+  :global(.subnav a.is-active) { border-bottom-color: var(--signal, #e07a3f); }
+  :global(.header nav a.is-active) { box-shadow: inset 0 -2px 0 var(--signal, #e07a3f); }
+</style>
