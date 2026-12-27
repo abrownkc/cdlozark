@@ -1,6 +1,7 @@
 ---
 /**
- * Ad landing pages, one per audience, generated from `landingPages` in src/data/site.ts.
+ * Ad landing pages (landingPages, noindex) plus public guide pages
+ * (guidePages in src/data/seo.ts, indexable) under /stay/.
  */
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
@@ -12,48 +13,111 @@ import Booking from '../../components/Booking.astro';
 import Details from '../../components/Details.astro';
 import LastMinute from '../../components/LastMinute.astro';
 import { landingPages, photos } from '../../data/site';
+import { guidePages } from '../../data/seo';
 
 export function getStaticPaths() {
-  return landingPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+  return [...landingPages, ...guidePages].map((page) => ({ params: { slug: page.slug }, props: { page } }));
 }
 
-const { page } = Astro.props;
-const heroImage = photos[page.heroImage];
-const reviewTag = page.slug === 'family-lake-vacation' ? 'family' : page.slug === 'off-season-escape' ? 'offseason' : 'group';
+const { page } = Astro.props as { page: any };
+const isGuide = Boolean(page.h1);
+const heroImage = isGuide ? page.image : photos[page.heroImage];
+const headline = page.h1 ?? page.headline;
+const subhead = page.intro ?? page.subhead;
+const points = isGuide ? page.sections.map((s: any) => s.h) : page.points;
+const related = guidePages.filter((p) => p.slug !== page.slug);
+const faqSchema = isGuide
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: page.faqs.map((f: any) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
 ---
-<Base title={page.title} description={page.metaDescription} noindex={page.noindex} ogImage={heroImage}>
-  <Hero image={heroImage} alt={page.title} kicker={`${page.audience} · Lake of the Ozarks`} headline={page.headline} subhead={page.subhead} />
 
-  <section class="points">
-    <div class="wrap points__grid">
-      <p class="points__intro display">Why it works for {page.audience.toLowerCase()} trips</p>
-      <ol>
-        {page.points.map((p, i) => (
-          <li><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>
-        ))}
-      </ol>
-    </div>
+<Base title={page.metaTitle} description={page.metaDescription} noindex={page.noindex}>
+  <Hero image={heroImage} eyebrow={page.eyebrow} headline={headline} subhead={subhead} />
+  <LastMinute />
+  <section class="wrap section" aria-label="Why Casa Del Lago">
+    <ul class="points">
+      {points.map((point: string) => <li>{point}</li>)}
+    </ul>
   </section>
-
-  <Gallery />
-  <Reviews tag={reviewTag} />
+  {
+    isGuide && (
+      <section class="wrap section guide" aria-label={page.title}>
+        {page.sections.map((s: any) => (
+          <>
+            <h2>{s.h}</h2>
+            <p>{s.p}</p>
+          </>
+        ))}
+        <h2>Questions, answered</h2>
+        {page.faqs.map((f: any) => (
+          <>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </>
+        ))}
+        <h2>More guides</h2>
+        <ul>
+          {related.map((p) => (
+            <li>
+              <a href={`/stay/${p.slug}`}>{p.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
   <Dock />
+  <Gallery />
+  <Reviews tag={page.reviewTag} />
   <Location />
   <Booking />
   <Details />
-  <LastMinute />
+  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 </Base>
 
 <style>
-  .points { padding: clamp(3rem, 6vw, 4.5rem) 0 0; }
-  .points__grid { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-  .points__intro { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.05; text-transform: none; }
-  ol { list-style: none; padding: 0; margin: 0; }
-  li {
-    display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline;
-    padding: 1rem 0; border-top: 1px solid var(--rule);
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 500;
+  .points {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-lede);
   }
-  li span { color: var(--signal); font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  @media (max-width: 800px) { .points__grid { grid-template-columns: 1fr; } }
+  .points li {
+    padding-left: 1.6rem;
+    position: relative;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.85rem;
+    height: 2px;
+    background: var(--c-brass);
+  }
+  @media (min-width: 720px) {
+    .points {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 3rem;
+    }
+  }
+  .guide {
+    max-width: 46rem;
+  }
+  .guide h2 {
+    margin-top: 2.2rem;
+  }
+  .guide p {
+    line-height: 1.7;
+  }
 </style>
