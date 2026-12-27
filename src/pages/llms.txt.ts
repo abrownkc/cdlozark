@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
     `- Phone: ${site.contact.phoneDisplay}`,
     `- Email: ${site.contact.email}`,
     `- Book direct: ${site.url}/#book`,
-    `- Also listed on Airbnb (${site.booking.airbnb}) and Vrbo (${site.booking.vrbo}), but direct booking is cheaper in fees`,
+    `- Also listed on Airbnb (${site.airbnbUrl}) and Vrbo (${site.vrboUrl}), but direct booking is cheaper in fees`,
     '',
     '## Guides',
     '',
