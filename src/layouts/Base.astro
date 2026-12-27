@@ -15,134 +15,118 @@ interface Props {
   headerOverlay?: boolean;
 }
 
-const { title, description = site.description, noindex = false, ogImage = photos.privateDock, ogImageAlt = 'Private covered dock at Casa Del Lago on the Lake of the Ozarks', headerOverlay = true } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Lakefront Rental with Private Dock, Lake of the Ozarks`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
-// Share image: 1200×630 (the size Facebook, iMessage, LinkedIn and X expect), cropped from the page's photo.
-const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-const ogUrl = new URL(og.src, site.url).href;
-const { ga4Id, metaPixelId } = site.analytics;
-const fontUrls: Record<string, string> = {
-  boathouse: 'family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Inter+Tight:wght@400;500;600',
-  pennant: 'family=Archivo:wdth,wght@62..125,400..800&family=Yellowtail',
-  editorial: 'family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600',
-};
+const { title, description = site.description, noindex = false, ogImage, ogImageAlt, headerOverlay = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, site.url);
+// Share image: 1200x630 (the size Facebook, iMessage and Slack expect).
+const share = await getImage({ src: ogImage ?? photos.heroDusk, width: 1200, height: 630, format: 'jpg' });
+const shareUrl = new URL(share.src, site.url).href;
+const shareAlt = ogImageAlt ?? 'Casa Del Lago at dusk, seen from the private dock on Lake of the Ozarks';
 
-// Structured data so Google understands this is a vacation rental.
+// Amenities the house does not have must never be advertised in schema.
+const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib/i;
+
+// VacationRental schema: what Google and AI answer engines read for the listing.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VacationRental',
+  '@id': `${site.url}/#rental`,
   name: site.name,
-  description: site.description,
+  alternateName: 'Casa Del Lago - Lake of the Ozarks',
+  description:
+    'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 12 across three levels with two full kitchens, a private dock with a 12 x 32 ft boat slip, and a wood-burning fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, minimum stay 3 nights in summer and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
   url: site.url,
-  image: ogUrl,
-  ...(site.contact.phone && { telephone: site.contact.phone }),
-  ...(site.contact.email && { email: site.contact.email }),
-  ...(site.geo && { geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon } }),
-  ...([site.social.instagram, site.social.facebook, site.social.linkedin].some(Boolean) && { sameAs: [site.social.instagram, site.social.facebook, site.social.linkedin].filter(Boolean) }),
+  mainEntityOfPage: site.url,
+  image: [shareUrl],
+  telephone: site.contact.phoneDisplay,
+  email: site.contact.email,
+  priceRange: '$$',
+  currenciesAccepted: 'USD',
+  checkinTime: '15:00',
+  checkoutTime: '11:00',
+  petsAllowed: true,
+  occupancy: { '@type': 'QuantitativeValue', maxValue: 12, unitText: 'guests' },
+  numberOfBedrooms: 4,
+  numberOfBathroomsTotal: 2,
   address: {
     '@type': 'PostalAddress',
-    ...(site.address.street && { streetAddress: site.address.street }),
+    streetAddress: site.address.street,
     addressLocality: site.address.city,
     addressRegion: site.address.region,
     postalCode: site.address.postalCode,
     addressCountry: site.address.country,
   },
-  checkinTime: '16:00',
-  checkoutTime: '10:00',
-  petsAllowed: true,
-  hasMap: `https://www.google.com/maps/search/?api=1&query=${site.geo.lat},${site.geo.lon}`,
-  containedInPlace: { '@type': 'LakeBodyOfWater', name: 'Lake of the Ozarks' },
-  containsPlace: {
-    '@type': 'Accommodation',
-    additionalType: 'EntirePlace',
-    numberOfBedrooms: site.stats.bedrooms,
-    numberOfBathroomsTotal: site.stats.bathrooms,
-    occupancy: { '@type': 'QuantitativeValue', value: site.stats.maxGuests },
-    amenityFeature: ['Lakefront', ...amenityGroups.flatMap((g) => g.items.map((i) => i.label))].map((name) => ({
-      '@type': 'LocationFeatureSpecification', name, value: true,
-    })),
-  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${site.geo.lat},${site.geo.lng}`,
+  amenityFeature: amenityGroups.flatMap((g) =>
+    g.items
+      .filter((i) => !EXCLUDED_AMENITIES.test(i.label))
+      .map((i) => ({ '@type': 'LocationFeatureSpecification', name: i.label, value: true }))
+  ),
+  additionalProperty: [
+    { '@type': 'PropertyValue', name: 'Boat slip', value: 'Private dock, 12 x 32 ft slip' },
+    { '@type': 'PropertyValue', name: 'Pet policy', value: 'Up to 2 pets, $245 pet fee per stay' },
+    { '@type': 'PropertyValue', name: 'Primary guest age', value: '21 or older' },
+    { '@type': 'PropertyValue', name: 'Quiet hours', value: '10pm to 8am' },
+    { '@type': 'PropertyValue', name: 'Minimum stay', value: '3 nights in summer, 2 nights otherwise' },
+    { '@type': 'PropertyValue', name: 'Direct booking', value: 'About 12% less in fees than third-party platforms' },
+  ],
+  sameAs: [site.booking.airbnb, site.booking.vrbo],
 };
 ---
+
 <!doctype html>
-<html lang="en" data-type={site.typePairing}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="alternate" type="text/plain" title="Casa Del Lago for AI assistants" href="/llms.txt" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0e2a33" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0b1f3a" />
-
+    <!-- Share cards -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image" content={shareUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogUrl} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={`https://fonts.googleapis.com/css2?${fontUrls[site.typePairing]}&display=swap`} rel="stylesheet" />
-
+    <meta name="twitter:image" content={shareUrl} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-
-    {ga4Id && (
-      <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
-        <script is:inline define:vars={{ ga4Id }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          window.gtag = gtag;
-          gtag('js', new Date());
-          gtag('config', ga4Id);
-        </script>
-      </>
-    )}
-    {metaPixelId && (
-      <script is:inline define:vars={{ metaPixelId }}>
-        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-        document,'script','https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', metaPixelId); fbq('track', 'PageView');
-      </script>
-    )}
+    <!-- Fonts are self-hosted, so no request goes to Google. -->
+    <link rel="preload" href="/fonts/fraunces-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <Header overlay={headerOverlay} />
-    <main>
-      <slot />
-    </main>
+    <main><slot /></main>
     <Footer />
     <StickyBookBar />
-
-    <script is:inline>
-      // Track clicks on any booking button as a conversion step for Google & Meta ads.
-      document.addEventListener('click', (e) => {
-        const el = e.target.closest('[data-track]');
-        if (!el) return;
-        const action = el.dataset.track;
-        if (window.gtag) window.gtag('event', action, { link_url: el.href || '' });
-        if (window.fbq) window.fbq('trackCustom', action);
-      });
+    <script>
+      // Sticky bar appears once the hero's booking card is off screen; hides again
+      // while the real booking section is in view (no point showing both).
+      const bar = document.querySelector('.stickybar');
+      const heroCard = document.querySelector('.hero__card');
+      const booking = document.getElementById('book');
+      if (bar && heroCard) {
+        let pastHero = false;
+        let bookingVisible = false;
+        const update = () => bar.classList.toggle('is-shown', pastHero && !bookingVisible);
+        new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; update(); }).observe(heroCard);
+        if (booking) {
+          new IntersectionObserver(([e]) => { bookingVisible = e.isIntersecting; update(); }, { rootMargin: '-25% 0px' }).observe(booking);
+        }
+      }
     </script>
   </body>
 </html>
