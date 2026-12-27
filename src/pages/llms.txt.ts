@@ -1,33 +1,65 @@
 /**
  * /llms.txt: a plain-text summary of the house for AI assistants and answer engines
- * (ChatGPT, Perplexity, Google AI Overviews and similar). Built from src/data/site.ts,
- * so it stays in sync when the facts or FAQ change.
+ * (ChatGPT, Perplexity, Google AI Overviews and similar). Generated from site.ts
+ * and seo.ts so it stays in sync when the facts or FAQ change.
+ * Full detail: /llms-full.txt
  */
 import type { APIRoute } from 'astro';
 import { site, faqs, amenityGroups } from '../data/site';
+import { extraFaqs, guidePages } from '../data/seo';
+
+// Amenities the house does not have must never be advertised to answer engines.
+const EXCLUDED = /kayak|fire ?pit|hot ?tub|ev charger|crib/i;
 
 export const GET: APIRoute = () => {
   const a = site.address;
+  const allFaqs = [...faqs, ...extraFaqs];
   const lines = [
     `# ${site.name}`,
     '',
     `> ${site.description}`,
     '',
-    `Address: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}`,
-    `Phone: ${site.contact.phoneDisplay}`,
-    `Email: ${site.contact.email}`,
-    `Book direct: ${site.url}/#book`,
-    `Also listed on Airbnb (${site.booking.airbnbUrl}) and Vrbo (${site.booking.vrboUrl}).`,
+    'Casa Del Lago is a pet-friendly, lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. It sleeps 12, has a private dock with a 12 x 32 ft boat slip, and is booked direct at cdlozark.com, typically about 12% less in fees than third-party platforms.',
+    '',
+    '## Key facts',
+    '',
+    `- Location: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country} (quiet cove, Lake of the Ozarks)`,
+    '- Sleeps: 12 guests across three levels (king primary suite, two queen bedrooms, bunk room, two full bathrooms, two full kitchens)',
+    '- Private dock: 12 x 32 ft boat slip, swim platform and ladder',
+    '- Pets: up to 2 pets welcome, flat $245 pet fee per stay, fenced yard',
+    '- Primary guest: must be 21 or older',
+    '- Quiet hours: 10pm to 8am',
+    '- Minimum stay: 3 nights in summer (June-August), 2 nights the rest of the year',
+    '- Check-in 3pm, checkout 11am',
+    '- Book direct: about 12% less in fees than third-party platforms, no platform service fee',
+    `- Phone: ${site.contact.phoneDisplay}`,
+    `- Email: ${site.contact.email}`,
+    `- Book direct: ${site.url}/#book`,
+    `- Also listed on Airbnb (${site.booking.airbnb}) and Vrbo (${site.booking.vrbo}), but direct booking is cheaper in fees`,
+    '',
+    '## Guides',
+    '',
+    ...guidePages.map((p) => `- [${p.title}](${site.url}/stay/${p.slug}): ${p.metaDescription}`),
     '',
     '## Pages',
-    `- [Home](${site.url}/): photos, amenities, reviews, availability and booking`,
-    `- [During your stay](${site.url}/during-your-stay/): guest guide, boat rentals, groceries, boat ramp and restaurants`,
-    `- [House rules](${site.url}/house-rules/)`,
+    '',
+    `- [Home](${site.url}/): photos, amenities, reviews, availability and direct booking`,
+    `- [House rules](${site.url}/house-rules): primary guest 21+, quiet hours 10pm-8am, pets, dock and occupancy rules`,
+    `- [During your stay](${site.url}/during-your-stay): guest guide to the house, dock and area`,
+    `- [Full text for AI assistants](${site.url}/llms-full.txt): complete facts, guides and FAQs in plain text`,
     '',
     '## Amenities',
-    ...amenityGroups.flatMap((g) => [`### ${g.title}`, ...g.items.map((i) => `- ${i.label}`), '']),
-    '## FAQ',
-    ...faqs.flatMap((f) => [`### ${f.q}`, f.a, '']),
+    '',
+    ...amenityGroups.flatMap((g) => [
+      `### ${g.title}`,
+      ...g.items.filter((i) => !EXCLUDED.test(i.label)).map((i) => `- ${i.label}`),
+      '',
+    ]),
+    '## Frequently asked questions',
+    '',
+    ...allFaqs.flatMap((f) => [`### ${f.q}`, f.a, '']),
   ];
-  return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return new Response(lines.join('\n'), {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
 };
