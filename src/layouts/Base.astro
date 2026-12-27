@@ -22,7 +22,7 @@ const  fontUrls  =  {
 const  fonts  =  fontUrls[site.typePairing];
 
 const { title, description = site.description, noindex = false, ogImage, ogImageAlt, headerOverlay = false } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Lakefront Rental with Private Dock, Lake of the Ozarks`;
+const  fullTitle=title?(title.includes(site.name)?title:title+'\u0020|\u0020'+site.name):site.name;
 const canonical = new URL(Astro.url.pathname, site.url);
 const share = await getImage({ src: ogImage ?? photos.exteriorLakeside, width: 1200, height: 630, format: 'jpg' });
 const shareUrl = new URL(share.src, site.url).href;
