@@ -18,7 +18,7 @@ interface Props {
 const { title, description = site.description, noindex = false, ogImage, ogImageAlt, headerOverlay = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, site.url);
-const share = await getImage({ src: ogImage ?? photos.heroDusk, width: 1200, height: 630, format: 'jpg' });
+const share = await getImage({ src: ogImage ?? photos.exteriorLakeside, width: 1200, height: 630, format: 'jpg' });
 const shareUrl = new URL(share.src, site.url).href;
 const shareAlt = ogImageAlt ?? 'Casa Del Lago at dusk, seen from the private dock on Lake of the Ozarks';
 
