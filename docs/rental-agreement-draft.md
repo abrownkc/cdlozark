@@ -4,7 +4,7 @@
 
 **Property:** Casa Del Lago, Gravois Mills, MO 65037 ("Property")
 **Owner/Manager:** ______________________ ("Owner")
-**Guest:** ______________________ ("Guest"), age 25 or older
+**Guest:** ______________________ ("Guest"), age 21 or older
 **Dates:** Check-in ________ at 4:00 PM · Check-out ________ at 10:00 AM
 **Registered guests:** ____ (maximum 12 overnight guests; maximum 12 total on the Property at any time unless approved in writing)
 
