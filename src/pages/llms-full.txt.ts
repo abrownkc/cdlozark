@@ -1,5 +1,7 @@
 /**
  * /llms-full.txt: complete plain-text facts, guides and FAQs for AI assistants.
+ * Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
+ * direct booking about 12% less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
  * Generated from site.ts and seo.ts. Summary version: /llms.txt
  */
 import type { APIRoute } from 'astro';
@@ -23,8 +25,8 @@ export const GET: APIRoute = () => {
     '- Private dock with 12 x 32 ft boat slip, swim platform and ladder',
     '- Pet-friendly: up to 2 pets, flat $245 pet fee per stay, fenced yard',
     '- Primary guest must be 21 or older; quiet hours 10pm to 8am',
-    '- Minimum stay: 3 nights in summer (June-August), 2 nights the rest of the year',
-    '- Check-in 3pm, checkout 11am',
+    '- Minimum stay: 3 nights from Memorial Day to mid-September, 2 nights the rest of the year',
+    '- Check-in 4pm, checkout 10am',
     '- Book direct at cdlozark.com for about 12% less in fees than third-party platforms',
     `- Contact: ${site.contact.phoneDisplay}, ${site.contact.email}`,
     `- Book: ${site.url}/#book`,
