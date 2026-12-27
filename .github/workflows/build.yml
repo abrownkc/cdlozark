@@ -1,0 +1,31 @@
+name: Build
+
+# Verify the Astro site builds on every push to main (Cloudflare deploys separately).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Verify generated guide and llms files
+        run: |
+          test -f dist/llms.txt
+          test -f dist/llms-full.txt
+          test -f dist/sitemap.xml
+          test -f dist/stay/pet-friendly-gravois-mills/index.html
+          test -f dist/stay/boat-slip-lake-of-the-ozarks/index.html
+          test -f dist/stay/winter-fireplace-lake-house/index.html
+          test -f dist/stay/kansas-city-weekend-lake-getaway/index.html
+          test -f dist/stay/family-reunion-lake-house-sleeps-12/index.html
+          grep -q "Check-in 4pm, checkout 10am" dist/llms.txt
+          ! grep -R -q -E "Check-in 3pm|checkout 11am|checkinTime.:.15:00|checkoutTime.:.11:00" dist/llms.txt dist/llms-full.txt dist/stay dist/index.html
