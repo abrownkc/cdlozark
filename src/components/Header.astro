@@ -16,7 +16,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
       {links.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
   
 </nav>
-    <a  href="tel:+19139082639"  class="header__call">Call</a>
+  
     <a  href="/#book"  class="header__book">Book  direct</a>
     <button  class="header__menu"  type="button"  aria-expanded="false"  aria-controls="main-nav"  data-menu>☰</button>
 
@@ -132,7 +132,102 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 @media (max-width: 520px) { .brand :global(.logo) { --F: 23px; } .header__call { margin-left: auto; } }
 </style>
 
-
-
-
-<style>.brand :global(.logo) { white-space: nowrap; }</style>
+<style>
+  /* Nav fixes: align hamburger with the content gutter / Book direct edge,
+     keep the Casa wordmark on one line, and add a scrollspy sub-bar. */
+  .header .header__menu { margin-right: 0; padding: 0.5rem 0 0.5rem 0.5rem; }
+  .brand { white-space: nowrap; }
+  .brand :global(.logo) { white-space: nowrap; }
+  :global(html:has(.subnav)) { scroll-padding-top: 112px; }
+  :global(.header nav a.is-active) { color: #fff; box-shadow: inset 0 -2px 0 var(--accent, #f2c14e); }
+  :global(.subnav) {
+    max-height: 0; opacity: 0; overflow: hidden; pointer-events: none;
+    background: rgba(0, 0, 0, 0.18); border-top: 1px solid rgba(255, 255, 255, 0.14);
+    transition: max-height 0.25s ease, opacity 0.25s ease;
+  }
+  :global(.header.is-solid .subnav), :global(.header.is-open .subnav) {
+    max-height: 44px; opacity: 1; pointer-events: auto;
+  }
+  :global(.subnav__inner) {
+    display: flex; gap: 0.25rem; align-items: stretch;
+    max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter);
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  :global(.subnav__inner::-webkit-scrollbar) { display: none; }
+  :global(.subnav a) {
+    flex: none; padding: 0.6rem 0.7rem; white-space: nowrap; text-decoration: none;
+    font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.75); border-bottom: 2px solid transparent;
+  }
+  :global(.subnav a:hover), :global(.subnav a:focus-visible) { color: #fff; }
+  :global(.subnav a.is-active) { color: #fff; border-bottom-color: var(--accent, #f2c14e); }
+</style>
+<script>
+  // Scrollspy sub-bar under the main nav (home page sections only).
+  (() => {
+    const header = document.querySelector('.header');
+    if (!header || header.querySelector('.subnav')) return;
+    const items = [
+      ['photos', 'Photos'], ['dock', 'Dock'], ['house', 'House'],
+      ['reviews', 'Reviews'], ['nearby', 'Nearby'], ['about', 'About'],
+      ['book', 'Book'], ['faq', 'FAQ'],
+    ].filter(([id]) => document.getElementById(id));
+    if (items.length < 3) return;
+    const nav = document.createElement('nav');
+    nav.className = 'subnav';
+    nav.setAttribute('aria-label', 'On this page');
+    const inner = document.createElement('div');
+    inner.className = 'subnav__inner';
+    nav.append(inner);
+    const links = items.map(([id, label]) => {
+      const a = document.createElement('a');
+      a.href = '#' + id;
+      a.textContent = label;
+      a.dataset.section = id;
+      inner.append(a);
+      return a;
+    });
+    header.append(nav);
+    let current = '';
+    const setActive = (id) => {
+      if (id === current) return;
+      current = id;
+      links.forEach((a) => {
+        const on = a.dataset.section === id;
+        a.classList.toggle('is-active', on);
+        if (on) {
+          a.setAttribute('aria-current', 'true');
+          inner.scrollTo({ left: a.offsetLeft - (inner.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+      header.querySelectorAll('nav a').forEach((a) => {
+        if (a.closest('.subnav')) return;
+        const href = a.getAttribute('href') || '';
+        a.classList.toggle('is-active', !!id && href.endsWith('#' + id));
+      });
+    };
+    const update = () => {
+      const y = window.scrollY + 140;
+      let id = '';
+      for (const [sid] of items) {
+        const el = document.getElementById(sid);
+        if (el && el.getBoundingClientRect().top + window.scrollY <= y) id = sid;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        id = items[items.length - 1][0];
+      }
+      setActive(id);
+    };
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => { update(); ticking = false; });
+      }
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+</script>
