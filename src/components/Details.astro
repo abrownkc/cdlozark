@@ -1,8 +1,7 @@
 ---
-/** FAQ: heading left, accordions right. Extra FAQs from seo.ts feed both the accordions and FAQPage schema. */
-import { faqs, site } from '../data/site';
-import { extraFaqs, guidePages } from '../data/seo';
-const allFaqs = [...faqs, ...extraFaqs];
+//FAQ
+import{site}from'../data/site';
+import{allFaqs}from'../data/seo';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -15,9 +14,7 @@ const jsonLd = {
     <div>
       <h2 class="display">Before you ask</h2>
       <p class="details__more">Anything else, just <a href={`sms:${site.contact.phoneSms}`}>text {site.contact.phoneDisplay}</a>. Andy answers, not a call center.</p>
-      <p class="details__more">Guides: {guidePages.map((p, i) => (<>{i > 0 && ' · '}<a href={`/stay/${p.slug}`}>{p.title}</a></>))}</p>
-    </div>
-    <div>
+</div><div>
       {
         allFaqs.map((f) => (
           <details>
@@ -90,4 +87,8 @@ const jsonLd = {
       gap: 4rem;
     }
   }
+</style>
+<style>
+  .details summary { font-weight: 700; }
+  .details details p { font-weight: 400; }
 </style>
