@@ -8,7 +8,7 @@ import type { APIRoute } from 'astro';
 import { site, faqs, amenityGroups } from '../data/site';
 import { extraFaqs, guidePages } from '../data/seo';
 
-const EXCLUDED = /kayak|fire ?pit|hot ?tub|ev charger|crib|paddle?board|canoe|jacuzzi|pool|sauna|gym/i;
+const EXCLUDED = /kayak|fire ?pit|hot ?tub|ev charger|crib|paddle\s?board|canoe|jacuzzi|pool|sauna|gym/i;
 
 export const GET: APIRoute = () => {
   const a = site.address;
