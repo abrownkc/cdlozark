@@ -36,7 +36,8 @@ const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib/i;
 // direct booking about 12% less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'VacationRental',
+  '@type': 'VacationRental', identifier: 'casa-del-lago-cdlozark', additionalType: 'EntirePlace', containsPlace: { '@type': 'Accommodation', additionalType: 'EntirePlace', occupancy: { '@type': 'QuantitativeValue', value: 12, maxValue: 12 }, numberOfBedrooms: 3, numberOfBathroomsTotal: 3, bed: [{ '@type': 'BedDetails', typeOfBed: 'King', numberOfBeds: 2 }, { '@type': 'BedDetails', typeOfBed: 'Queen', numberOfBeds: 1 }] },
+  
   '@id': `${site.url}/#rental`,
   name: site.name,
   alternateName: 'Casa Del Lago - Lake of the Ozarks',
@@ -44,7 +45,7 @@ const jsonLd = {
     'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, check-in 4pm, checkout 10am, minimum stay 3 nights from Memorial Day to mid-September and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
   url: site.url,
   mainEntityOfPage: site.url,
-  image: [shareUrl],
+  image: [shareUrl, ...[photos.exteriorLakeside, photos.upperDeckView, photos.sideDeck, photos.livingRoom, photos.kitchen, photos.primaryBedroom, photos.kingBedroom, photos.queenBedroom, photos.privateDock].map((p) => new URL(p.src, site.url).href)],
   telephone: site.contact.phoneDisplay,
   email: site.contact.email,
   priceRange: '$$',
