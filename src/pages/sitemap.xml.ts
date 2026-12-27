@@ -1,11 +1,17 @@
 /**
  * sitemap.xml for search engines: the public, indexable pages only.
- * Hidden pages (the /stay landing pages, thanks, 404) are left out on purpose.
- * Add a line here when you add a new public page.
+ * Hidden pages (the /stay ad landing pages, thank-you pages) stay out.
+ * Public guide pages come from src/data/seo.ts.
  */
 import type { APIRoute } from 'astro';
+import { guidePages } from '../data/seo';
 
-const pages = ['/', '/during-your-stay/', '/house-rules/'];
+const pages = [
+  '/',
+  '/during-your-stay/',
+  '/house-rules/',
+  ...guidePages.map((p) => `/stay/${p.slug}/`),
+];
 
 export const GET: APIRoute = ({ site }) => {
   const base = (site?.toString() ?? 'https://www.cdlozark.com/').replace(/\/$/, '');
