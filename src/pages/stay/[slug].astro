@@ -21,7 +21,7 @@ export function getStaticPaths() {
 
 const { page } = Astro.props as { page: any };
 const isGuide = Boolean(page.h1);
-const heroImage = isGuide ? page.image : photos[page.heroImage];
+const heroImage = photos[isGuide ? page.image : page.heroImage];
 const headline = page.h1 ?? page.headline;
 const subhead = page.intro ?? page.subhead;
 const points = isGuide ? page.sections.map((s: any) => s.h) : page.points;
@@ -40,7 +40,7 @@ const faqSchema = isGuide
 ---
 
 <Base title={page.metaTitle} description={page.metaDescription} noindex={page.noindex}>
-  <Hero image={heroImage} eyebrow={page.eyebrow} headline={headline} subhead={subhead} />
+  <Hero image={heroImage} alt={headline} kicker={page.eyebrow ?? page.audience} headline={headline} subhead={subhead} />
   <LastMinute />
   <section class="wrap section" aria-label="Why Casa Del Lago">
     <ul class="points">
