@@ -5,14 +5,13 @@
  * Generated from site.ts and seo.ts. Summary version: /llms.txt
  */
 import type { APIRoute } from 'astro';
-import { site, faqs, amenityGroups } from '../data/site';
-import { extraFaqs, guidePages } from '../data/seo';
+import{site,amenityGroups}from'../data/site';
+import { allFaqs, guidePages } from '../data/seo';
 
 const EXCLUDED = /kayak|fire ?pit|hot ?tub|ev charger|crib|paddle\s?board|canoe|jacuzzi|pool|sauna|gym/i;
 
 export const GET: APIRoute = () => {
   const a = site.address;
-  const allFaqs = [...faqs, ...extraFaqs];
   const lines = [
     `# ${site.name} - full information for AI assistants`,
     '',
@@ -52,7 +51,10 @@ export const GET: APIRoute = () => {
     '',
     ...allFaqs.flatMap((f) => [`### ${f.q}`, f.a, '']),
   ];
-  return new Response(lines.join('\n'), {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  return new Response(ascii(lines.join('\n')),
+                      {headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 };
+
+function ascii(s: string): string { return s.replace(/[\u2014\u2013]/g, '-').replace(/[\u2019\u2018]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u00D7/g, 'x').replace(/\u2026/g, '...').replace(/[^\x00-\x7F]/g, ''); }
+
