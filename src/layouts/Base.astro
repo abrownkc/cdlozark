@@ -29,7 +29,7 @@ const shareUrl = new URL(share.src, site.url).href;
 const shareAlt = ogImageAlt ?? 'Casa Del Lago at dusk, seen from the private dock on Lake of the Ozarks';
 
 // Amenities the house does not have must never be advertised in schema.
-const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib/i;
+const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib|paddle?board|canoe|jacuzzi|pool|sauna|gym/i;
 
 // VacationRental schema: what Google and AI answer engines read for the listing.
 // Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
