@@ -240,3 +240,44 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   :global(.subnav a.is-active) { border-bottom-color: var(--signal, #e07a3f); }
   :global(.header nav a.is-active) { box-shadow: inset 0 -2px 0 var(--signal, #e07a3f); }
 </style>
+<script>
+  // Inline reveal for the scrollspy sub-bar (scoped styles do not reach
+  // script-created elements), synced with scroll position.
+  (() => {
+    const bar = document.querySelector('.header .subnav');
+    if (!bar) return;
+    const sync = () => {
+      const show = window.scrollY > 40;
+      bar.style.display = show ? 'block' : 'none';
+      bar.style.maxHeight = show ? '44px' : '0';
+      bar.style.opacity = show ? '1' : '0';
+      bar.style.pointerEvents = show ? 'auto' : 'none';
+      bar.style.position = 'relative';
+      bar.style.background = 'rgba(0,0,0,0.18)';
+      bar.style.borderTop = '1px solid rgba(255,255,255,0.14)';
+      const inner = bar.querySelector('.subnav__inner');
+      if (inner) {
+        inner.style.display = 'flex';
+        inner.style.overflowX = 'auto';
+        inner.style.maxWidth = 'var(--max)';
+        inner.style.margin = '0 auto';
+        inner.style.padding = '0 var(--gutter)';
+        inner.style.scrollbarWidth = 'none';
+      }
+      bar.querySelectorAll('a').forEach((a) => {
+        a.style.flex = 'none';
+        a.style.padding = '0.6rem 0.7rem';
+        a.style.whiteSpace = 'nowrap';
+        a.style.textDecoration = 'none';
+        a.style.fontSize = '0.85rem';
+        a.style.fontWeight = '600';
+        const on = a.classList.contains('is-active');
+        a.style.color = on ? '#fff' : 'rgba(255,255,255,0.75)';
+        a.style.borderBottom = on ? '2px solid var(--signal, #e07a3f)' : '2px solid transparent';
+      });
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+</script>
