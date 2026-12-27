@@ -1,41 +1,93 @@
 ---
-/** FAQ: heading left, accordions right. */
+/** FAQ: heading left, accordions right. Extra FAQs from seo.ts feed both the accordions and FAQPage schema. */
 import { faqs, site } from '../data/site';
+import { extraFaqs, guidePages } from '../data/seo';
+const allFaqs = [...faqs, ...extraFaqs];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  mainEntity: allFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 ---
+
 <section class="details" id="faq">
   <div class="wrap details__grid">
     <div>
       <h2 class="display">Before you ask</h2>
-      <p class="details__more">Anything else, <a class="link" href={`mailto:${site.contact.email}`}>email Andy</a>.</p>
+      <p class="details__more">Anything else, just <a href={`sms:${site.contact.phoneSms}`}>text {site.contact.phoneDisplay}</a>. Andy answers, not a call center.</p>
+      <p class="details__more">Guides: {guidePages.map((p, i) => (<>{i > 0 && ' · '}<a href={`/stay/${p.slug}`}>{p.title}</a></>))}</p>
     </div>
     <div>
-      {faqs.map((f) => (
-        <details>
-          <summary>{f.q}</summary>
-          <p>{f.a}</p>
-        </details>
-      ))}
+      {
+        allFaqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
     </div>
   </div>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 </section>
 
 <style>
-  .details { padding: clamp(3.5rem, 7vw, 6rem) 0; }
-  .details__grid { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
-  h2 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin-bottom: 1.25rem; }
-  .details__more { color: var(--muted); }
-  details { border-top: 1px solid var(--rule); }
-  details:last-child { border-bottom: 1px solid var(--rule); }
-  summary { cursor: pointer; list-style: none; padding: 0.9rem 0; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: '+'; color: var(--signal); font-size: 1.3rem; line-height: 1; transition: transform 0.2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { color: var(--muted); margin: 0 0 1rem; }
-  @media (max-width: 860px) { .details__grid { grid-template-columns: 1fr; } }
+  .details {
+    background: var(--c-paper-2);
+    padding-block: var(--section-pad);
+  }
+  .details__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .details__more {
+    color: var(--c-ink-soft);
+    margin-top: 1.1rem;
+    max-width: 22rem;
+  }
+  .details__more a {
+    color: var(--c-lake-deep);
+    font-weight: 600;
+  }
+  details {
+    border-top: 1px solid var(--c-line);
+    padding-block: 1.05rem;
+  }
+  details:last-of-type {
+    border-bottom: 1px solid var(--c-line);
+  }
+  summary {
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-family: var(--font-body);
+    color: var(--c-brass);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    color: var(--c-ink-soft);
+    margin-top: 0.65rem;
+    max-width: 38rem;
+  }
+  @media (min-width: 880px) {
+    .details__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 4rem;
+    }
+  }
 </style>
