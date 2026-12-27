@@ -3,13 +3,9 @@ import Logo from './Logo.astro';
 interface Props { overlay?: boolean }
 const { overlay = true } = Astro.props;
 const links = [
-  ['/#photos', 'Photos'],
-  ['/#dock', 'Dock'],
+  ['/#photos',  'Photos'],
   ['/#house', 'House'],
   ['/#reviews', 'Reviews'],
-  ['/#nearby', 'Map'],
-  ['/#faq', 'FAQ'],
-  ['/house-rules', 'House rules'],
 ];
 const path = Astro.url.pathname.replace(/\/$/, '');
 ---
@@ -18,12 +14,12 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     <a href="/" class="brand" aria-label="Casa Del Lago home"><Logo /></a>
     <nav aria-label="Main" id="main-nav">
       {links.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
-    </nav>
-    <a href="/#book" class="header__book" data-track="click_book_header"><span class="header__label">Check dates</span><span class="header__arrow" aria-hidden="true">→</span></a>
-    <button class="header__menu" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>
-      <span class="header__bars" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="sr-only">Menu</span>
-    </button>
+  
+</nav>
+    <a  href="tel:+19139082639"  class="header__call">Call</a>
+    <a  href="/#book"  class="header__book">Book  direct</a>
+    <button  class="header__menu"  type="button"  aria-expanded="false"  aria-controls="main-nav"  data-menu>☰</button>
+
   </div>
 </header>
 
@@ -64,6 +60,12 @@ const path = Astro.url.pathname.replace(/\/$/, '');
 </script>
 
 <style>
+
+.header__inner { height: 60px; gap: 1.4rem; }
+.header__call { color: inherit; text-decoration: none; font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
+.header__menu { font-size: 1.35rem; line-height: 1; }
+@media (max-width: 1000px) { .header__call { margin-left: auto; } .header__book { margin-left: 0; } }
+@media (max-width: 520px) { .header__inner { height: 56px; gap: 0.6rem; padding: 0 0.8rem; } .header__book { display: inline-flex; padding: 0.5rem 0.7rem; font-size: 0.85rem; } .header__call { font-size: 0.85rem; } .header__menu { margin-left: 0; padding: 0.35rem; } }
   .header {
     position: sticky; top: 0; z-index: 50;
     background: var(--navy); color: var(--white);
@@ -73,7 +75,8 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   .header--overlay.is-solid { background: var(--navy); }
   .header__inner {
     max-width: var(--max); margin-inline: auto; padding: 0 var(--gutter);
-    height: 76px; display: flex; align-items: center; gap: 2.5rem;
+    height:  60px;  display:  flex;  align-items:  center;  gap:  1.4rem;
+    }
   }
   .brand { text-decoration: none; }
   nav { margin-left: auto; display: flex; gap: clamp(1.1rem, 2vw, 2rem); font-size: 0.92rem; }
@@ -119,7 +122,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   @media (max-width: 1180px) and (min-width: 1001px) { .brand :global(.logo) { --F: 28px; } }
   @media (max-width: 380px) { .brand :global(.logo) { --F: 26px; } }
   @media (max-width: 520px) {
-    .header__book { display: none; }
+    .header__book  {  display:  inline-flex;  padding:  .5rem  .7rem;  font-size:  .85rem;  }
     .header__menu { margin-left: auto; }
   }
 </style>
