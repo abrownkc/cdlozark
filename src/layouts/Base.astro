@@ -14,6 +14,12 @@ interface Props {
   ogImageAlt?: string;
   headerOverlay?: boolean;
 }
+const  fontUrls  =  {
+  boathouse:  'family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Inter+Tight:wght@400;500;600',
+  pennant:  'family=Archivo:wdth,wght@62..125,400..800&family=Yellowtail',
+  editorial:  'family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600',
+};
+const  fonts  =  fontUrls[site.typePairing];
 
 const { title, description = site.description, noindex = false, ogImage, ogImageAlt, headerOverlay = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
@@ -79,7 +85,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en"  data-type={site.typePairing}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -105,8 +111,9 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareUrl} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <link rel="preload" href="/fonts/fraunces-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+     <link  rel="preconnect"  href="https://fonts.googleapis.com"  />
+         <link  rel="preconnect"  href="https://fonts.gstatic.com"  crossorigin  />
+             <link  href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`}  rel="stylesheet"  />
   </head>
   <body>
     <Header overlay={headerOverlay} />
