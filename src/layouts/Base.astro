@@ -64,8 +64,8 @@ const jsonLd = {
     postalCode: site.address.postalCode,
     addressCountry: site.address.country,
   },
-  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
-  hasMap: `https://www.google.com/maps/search/?api=1&query=${site.geo.lat},${site.geo.lng}`,
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lon },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${site.geo.lat},${site.geo.lon}`,
   amenityFeature: amenityGroups.flatMap((g) =>
     g.items
       .filter((i) => !EXCLUDED_AMENITIES.test(i.label))
