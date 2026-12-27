@@ -7,29 +7,9 @@ const FACTS =
   'Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets are welcome for a flat $245 pet fee. The primary guest must be 21 or older and quiet hours are 10pm to 8am. Check-in is 4pm and checkout is 10am. Minimum stay is 3 nights from Memorial Day to mid-September and 2 nights the rest of the year. Booking direct at cdlozark.com typically costs about 12% less in fees than third-party platforms.';
 
 export const extraFaqs = [
-  {
-    q: 'How much do I save by booking direct?',
-    a: 'Booking direct at cdlozark.com typically costs about 12% less in fees than booking the same stay through a third-party platform, because there is no platform service fee. You also deal directly with the owner, Andy.',
-  },
-  {
+ {
     q: 'How old does the primary guest need to be?',
     a: 'The primary guest must be 21 or older. Quiet hours are 10pm to 8am, so evenings on the decks and dock stay relaxed for everyone on the cove.',
-  },
-  {
-    q: 'What size boat slip is included?',
-    a: 'Casa Del Lago has a private dock with a 12 x 32 ft boat slip, plus a swim platform and ladder. Bring your boat or rent one nearby and tie up right at the house.',
-  },
-  {
-    q: 'How many pets can I bring, and what is the pet fee?',
-    a: 'Up to 2 pets are welcome for a flat $245 pet fee per stay. The yard is fenced and pet bowls are provided; please add your pets when you book so we can prepare.',
-  },
-  {
-    q: 'What is the minimum stay?',
-    a: 'The minimum stay is 3 nights from Memorial Day to mid-September and 2 nights the rest of the year. Check-in is 4pm and checkout is 10am.',
-  },
-  {
-    q: 'How many people does Casa Del Lago sleep?',
-    a: 'Casa Del Lago sleeps 9-12, with a maximum of 12 guests, in 3 bedrooms (two king beds and one queen bed) and 3 bathrooms, plus two living rooms. That makes it a good fit for family reunions and multi-family trips.',
   },
 ] as const;
 
@@ -226,3 +206,6 @@ export const guidePages: GuidePage[] = [
     ]
   ),
 ];
+import { site } from './site';
+// Single FAQ source for the homepage, FAQPage schema, and LLM files.
+export const allFaqs = [...site.faqs, ...extraFaqs];
