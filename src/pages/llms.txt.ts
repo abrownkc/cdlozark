@@ -1,8 +1,8 @@
 /**
- * /llms.txt: a plain-text summary of the house for AI assistants and answer engines
- * (ChatGPT, Perplexity, Google AI Overviews and similar). Generated from site.ts
- * and seo.ts so it stays in sync when the facts or FAQ change.
- * Full detail: /llms-full.txt
+ * /llms.txt: plain-text summary for AI assistants and answer engines.
+ * Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
+ * direct booking about 12% less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
+ * Generated from site.ts and seo.ts. Full detail: /llms-full.txt
  */
 import type { APIRoute } from 'astro';
 import { site, faqs, amenityGroups } from '../data/site';
@@ -29,8 +29,8 @@ export const GET: APIRoute = () => {
     '- Pets: up to 2 pets welcome, flat $245 pet fee per stay, fenced yard',
     '- Primary guest: must be 21 or older',
     '- Quiet hours: 10pm to 8am',
-    '- Minimum stay: 3 nights in summer (June-August), 2 nights the rest of the year',
-    '- Check-in 3pm, checkout 11am',
+    '- Minimum stay: 3 nights from Memorial Day to mid-September, 2 nights the rest of the year',
+    '- Check-in 4pm, checkout 10am',
     '- Book direct: about 12% less in fees than third-party platforms, no platform service fee',
     `- Phone: ${site.contact.phoneDisplay}`,
     `- Email: ${site.contact.email}`,
@@ -44,7 +44,7 @@ export const GET: APIRoute = () => {
     '## Pages',
     '',
     `- [Home](${site.url}/): photos, amenities, reviews, availability and direct booking`,
-    `- [House rules](${site.url}/house-rules): primary guest 21+, quiet hours 10pm-8am, pets, dock and occupancy rules`,
+    `- [House rules](${site.url}/house-rules): check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am, pets, dock and occupancy rules`,
     `- [During your stay](${site.url}/during-your-stay): guest guide to the house, dock and area`,
     `- [Full text for AI assistants](${site.url}/llms-full.txt): complete facts, guides and FAQs in plain text`,
     '',
