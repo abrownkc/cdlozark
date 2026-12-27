@@ -47,3 +47,18 @@ The site is hosted on **Cloudflare Pages** (free). It rebuilds and publishes aut
 One-time setup (already done): Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo → build command `npm run build`, output directory `dist`.
 
 The contact / inquiry forms are handled by a small Cloudflare Pages Function in `functions/api/inquiry.ts` that emails you via [Web3Forms](https://web3forms.com). It needs one environment variable in Cloudflare (Settings → Environment variables): `WEB3FORMS_ACCESS_KEY`.
+
+## Standing site QA checklist (after every site commit)
+
+Wait for the deploy, then verify the live site at https://www.cdlozark.com/ and report pass/fail for each item:
+
+- [ ] Fonts: Archivo and Yellowtail load and render as intended (no fallback-font regression)
+- [ ] Title: homepage `<title>` unchanged/correct
+- [ ] Hero/nav: hero image/headline and navigation links render and work
+- [ ] Booking widget: dates, guests, and quote flow work — do NOT submit a test booking
+- [ ] House rules: displayed rules match current policy (check-in/out, age, quiet hours, pets, occupancy)
+- [ ] Guide pages: public guide pages load and links work
+- [ ] `llms.txt` and full version load and match live facts
+- [ ] Sitemap loads and lists current pages
+- [ ] Mobile width: layout fits a narrow/mobile viewport with no horizontal overflow or overlap
+- [ ] No false amenities: every amenity/claim shown is actually offered; keep code, comments, schema, llms.txt, and guides in sync
