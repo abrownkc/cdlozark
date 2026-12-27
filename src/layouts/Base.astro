@@ -26,6 +26,8 @@ const shareAlt = ogImageAlt ?? 'Casa Del Lago at dusk, seen from the private doc
 const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib/i;
 
 // VacationRental schema: what Google and AI answer engines read for the listing.
+// Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
+// direct booking about 12% less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VacationRental',
@@ -33,7 +35,7 @@ const jsonLd = {
   name: site.name,
   alternateName: 'Casa Del Lago - Lake of the Ozarks',
   description:
-    'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, minimum stay 3 nights in summer and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
+    'Pet-friendly lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets for a $245 pet fee. Primary guest 21 or older, quiet hours 10pm to 8am, check-in 4pm, checkout 10am, minimum stay 3 nights from Memorial Day to mid-September and 2 nights otherwise. Book direct at cdlozark.com for about 12% less in fees than third-party platforms.',
   url: site.url,
   mainEntityOfPage: site.url,
   image: [shareUrl],
@@ -41,8 +43,8 @@ const jsonLd = {
   email: site.contact.email,
   priceRange: '$$',
   currenciesAccepted: 'USD',
-  checkinTime: '15:00',
-  checkoutTime: '11:00',
+  checkinTime: '16:00',
+  checkoutTime: '10:00',
   petsAllowed: true,
   occupancy: { '@type': 'QuantitativeValue', maxValue: 12, unitText: 'guests' },
   numberOfBedrooms: 3,
@@ -67,7 +69,9 @@ const jsonLd = {
     { '@type': 'PropertyValue', name: 'Pet policy', value: 'Up to 2 pets, $245 pet fee per stay' },
     { '@type': 'PropertyValue', name: 'Primary guest age', value: '21 or older' },
     { '@type': 'PropertyValue', name: 'Quiet hours', value: '10pm to 8am' },
-    { '@type': 'PropertyValue', name: 'Minimum stay', value: '3 nights in summer, 2 nights otherwise' },
+    { '@type': 'PropertyValue', name: 'Check-in', value: '4pm' },
+    { '@type': 'PropertyValue', name: 'Checkout', value: '10am' },
+    { '@type': 'PropertyValue', name: 'Minimum stay', value: '3 nights Memorial Day to mid-September, 2 nights otherwise' },
     { '@type': 'PropertyValue', name: 'Direct booking', value: 'About 12% less in fees than third-party platforms' },
   ],
   sameAs: [site.booking.airbnb, site.booking.vrbo],
