@@ -7,7 +7,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
 const a = site.address;
 const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
 const q = encodeURIComponent(`${site.name}, ${full}`);
-const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=${site.map.zoom}&output=embed`;
+const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=15&output=embed`;
 const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
 ---
