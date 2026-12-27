@@ -281,3 +281,28 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     sync();
   })();
 </script>
+<script is:inline>
+  // Keep the scrollspy sub-bar visible once scrolled (polls, so script
+  // order / bundling cannot leave it hidden).
+  (() => {
+    const sync = () => {
+      const bar = document.querySelector('.header .subnav');
+      if (!bar) return;
+      const show = window.scrollY > 40;
+      bar.style.cssText = show
+        ? 'display:block;max-height:44px;opacity:1;pointer-events:auto;position:relative;background:rgba(0,0,0,0.18);border-top:1px solid rgba(255,255,255,0.14)'
+        : 'display:none;max-height:0;opacity:0;pointer-events:none';
+      const inner = bar.querySelector('.subnav__inner');
+      if (inner) inner.style.cssText = 'display:flex;gap:0.25rem;overflow-x:auto;max-width:var(--max);margin:0 auto;padding:0 var(--gutter);scrollbar-width:none';
+      bar.querySelectorAll('a').forEach((a) => {
+        const on = a.classList.contains('is-active');
+        a.style.cssText = 'flex:none;padding:0.6rem 0.7rem;white-space:nowrap;text-decoration:none;font-size:0.85rem;font-weight:600;letter-spacing:0.02em;color:' + (on ? '#fff' : 'rgba(255,255,255,0.75)') + ';border-bottom:2px solid ' + (on ? 'var(--signal,#e07a3f)' : 'transparent');
+      });
+    };
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    window.addEventListener('load', sync);
+    setInterval(sync, 300);
+    sync();
+  })();
+</script>
