@@ -60,7 +60,7 @@ const sections: [string, string, string, GuideItem[]][] = [
     </div>
   </nav>
 
-  {sections.map(([id, title, script, items]) => (
+  <Location spots={practicalSpots} id="practical" kicker="Practical map" title="Groceries, gas, bait & help" lede="Tap or hover a card to find its pin. Gas is labeled land vs. water — Lake Burger next door fuels boats and jet skis at its gas dock. Directions open in Google Maps." /> {sections.map(([id, title, script, items]) => (
     <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
       <div class="wrap">
         <h2 id={`${id}-h`} class="display g-title" aria-label={`${title} ${script}`}><span class="accent accent--over" aria-hidden="true">{script}</span><span aria-hidden="true">{title}</span></h2>
