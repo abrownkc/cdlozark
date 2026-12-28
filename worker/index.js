@@ -18,7 +18,7 @@ const REDIRECTS = {
   '/photo-gallery': '/#photos',
 };
 
-export default {
+/* Security headers (mirrors public/_headers; CSP report-only first). */ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://w.behold.so https://app.ownerrez.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.ownerrez.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://feeds.behold.so https://app.ownerrez.com; frame-src https://www.google.com https://maps.google.com https://app.ownerrez.com https://www.youtube.com; form-action 'self' https://app.ownerrez.com https://api.web3forms.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"; function withHeaders(res) { const h = new Headers(res.headers); h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains'); h.set('Referrer-Policy', 'strict-origin-when-cross-origin'); h.set('X-Content-Type-Options', 'nosniff'); h.set('X-Frame-Options', 'DENY'); h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()'); h.set('Content-Security-Policy-Report-Only', CSP); return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h }); } export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // One address for the site: send cdlozark.com (no www) to www.cdlozark.com, keeping the path.
@@ -38,6 +38,6 @@ export default {
     if (url.pathname === '/api/weather' && request.method === 'GET') {
       return weatherResponse(request, (p) => ctx.waitUntil(p));
     }
-    return env.ASSETS.fetch(request);
+    return withHeaders(await env.ASSETS.fetch(request));
   },
 };
