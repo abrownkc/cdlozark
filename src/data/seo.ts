@@ -55,7 +55,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'pet-friendly-gravois-mills',
     'Pet-Friendly Lake House in Gravois Mills',
-    'Pet-friendly lakefront rental in Gravois Mills on Lake of the Ozarks. Up to 2 pets, $245 pet fee, fenced yard, private dock, sleeps 9-12. Check-in 4pm, checkout 10am. Book direct and save about 12% in fees.',
+    'Pet-friendly lakefront rental in Gravois Mills on Lake of the Ozarks. Up to 2 pets, $245 pet fee, fenced yard, private dock, sleeps 9-12. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
     'Pet-friendly - Gravois Mills',
     'A pet-friendly lake house in Gravois Mills',
     'Casa Del Lago welcomes up to 2 pets for a flat $245 pet fee per stay, so the whole family can come to Lake of the Ozarks. The house sits on a quiet cove in Gravois Mills with a fenced yard, big decks, and a private dock.',
@@ -82,7 +82,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'boat-slip-lake-of-the-ozarks',
     'Lake House With Private Dock and 12x32 Boat Slip',
-    'Lakefront rental in Gravois Mills with a private dock and 12 x 32 ft boat slip, swim platform, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save about 12% in fees.',
+    'Lakefront rental in Gravois Mills with a private dock and 12 x 32 ft boat slip, swim platform, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
     'Private dock - 12 x 32 ft slip',
     'Bring the boat: a private dock and 12 x 32 ft slip',
     'Casa Del Lago has its own private dock on a quiet cove in Gravois Mills, with a 12 x 32 ft boat slip, swim platform, and ladder. Tie up at the house instead of trailering back and forth.',
@@ -112,7 +112,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'winter-fireplace-lake-house',
     'Winter Lake House With a Fireplace',
-    'Cozy winter lake house in Gravois Mills with a gas fireplace, lake views, Starlink Wi-Fi, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save about 12% in fees.',
+    'Cozy winter lake house in Gravois Mills with a gas fireplace, lake views, Starlink Wi-Fi, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
     'Winter - Fireplace',
     'A winter lake house with a fireplace',
     'When the lake quiets down, Casa Del Lago turns into a fireplace house: a gas fireplace, big windows over the cove, two living rooms, and room for 9-12 to settle in.',
@@ -142,7 +142,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'kansas-city-weekend-lake-getaway',
     'Kansas City Weekend Getaway at Lake of the Ozarks',
-    'Weekend lake getaway for Kansas City travelers: lakefront house in Gravois Mills, private dock with 12x32 slip, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save about 12% in fees.',
+    'Weekend lake getaway for Kansas City travelers: lakefront house in Gravois Mills, private dock with 12x32 slip, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save vs Airbnb/Vrbo in fees.',
     'Kansas City - Weekend getaway',
     'A Kansas City weekend getaway on the lake',
     'Casa Del Lago is owned by Andy, a Kansas City native who knows the drive down to Lake of the Ozarks well. It is an easy weekend escape: a lakefront house in Gravois Mills that sleeps 9-12, with a private dock and room to breathe.',
@@ -175,7 +175,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'family-reunion-lake-house-sleeps-12',
     'Family Reunion Lake House That Sleeps 12',
-    'Family reunion rental at Lake of the Ozarks that sleeps 9-12: 3 bedrooms, 3 bathrooms, two living rooms, private dock with 12x32 slip, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save about 12% in fees.',
+    'Family reunion rental at Lake of the Ozarks that sleeps 9-12: 3 bedrooms, 3 bathrooms, two living rooms, private dock with 12x32 slip, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save vs Airbnb/Vrbo in fees.',
     'Family reunion - Sleeps 12',
     'A family reunion lake house that sleeps 12',
     'Casa Del Lago sleeps 9-12 (maximum 12) in Gravois Mills, with 3 bedrooms, 3 bathrooms, and two living rooms, so a reunion does not mean one crowded room or a line for the shower.',

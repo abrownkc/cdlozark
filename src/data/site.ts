@@ -30,6 +30,18 @@ import upstairsCouch from '../assets/photos/rooms/upstairs-couch.jpg';
 import bathEnsuite from '../assets/photos/rooms/bath-ensuite.jpg';
 import bathWalkin from '../assets/photos/rooms/bath-walkin.jpg';
 import bathTub from '../assets/photos/rooms/bath-tub.jpg';
+import kitchenSink from '../assets/photos/kitchen-sink-dishwasher.jpg';
+import primaryBedroom2 from '../assets/photos/rooms/primary-bedroom-2.jpg';
+import laundryRoom from '../assets/photos/laundry-room.jpg';
+import queenBedroom2 from '../assets/photos/rooms/queen-bedroom-2.jpg';
+import kingBedroom2 from '../assets/photos/rooms/king-bedroom-2.jpg';
+import basementBar from '../assets/photos/basement-bar.jpg';
+import dockNoodles from '../assets/photos/dock-noodles.jpg';
+import towels from '../assets/photos/towels.jpg';
+import lakeBurger from '../assets/photos/lake-burger.jpg';
+import millCreekCove from '../assets/photos/mill-creek-cove.jpg';
+import millCreekCoveView from '../assets/photos/mill-creek-cove-view.jpg';
+import millCreekCove2 from '../assets/photos/mill-creek-cove-2.jpg';
 
 export const photos = {
   exteriorLakeside,
@@ -460,28 +472,40 @@ export const landingPages = [
   },
 ] as const;
 
-export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [ { key: 'aerialDock', alt: 'Private dock and boat slip on Lake of the Ozarks at Casa Del Lago', caption: 'Your private dock' },
-  // The first 5 show on the page; the rest open with "View all photos".
-  { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
-  { key: 'coveredDeck', alt: 'Covered upper deck with ceiling fans and a wide view of the lake', caption: 'Upper deck' },
-  { key: 'aerialDock', alt: 'Aerial view of the private covered dock with six loungers and an umbrella table at Lake of the Ozarks', caption: 'The dock' },
-  { key: 'upstairsCouch', alt: 'Main upstairs living area with a gas fireplace and a view out to the lake', caption: 'Upstairs living area' },
-  { key: 'diningView', alt: 'Dining table set for eight in front of windows looking out to the lake', caption: 'Dining with a view' },
-  { key: 'openKitchen', alt: 'Open kitchen and dining area with an island and bar stools', caption: 'Kitchen & dining' },
-  { key: 'kitchenIsland', alt: 'Kitchen island with stainless steel refrigerator and wood cabinets', caption: 'Kitchen' },
-  { key: 'kitchen', alt: 'Kitchen with stainless steel range, dishwasher and microwave', caption: 'Kitchen' },
-  { key: 'privateDock', alt: 'Covered private dock with sun loungers and umbrella table on the lake', caption: 'Dock loungers' },
-  { key: 'upperDeckView', alt: 'View of the lake from the covered upper deck with blue Adirondack chairs', caption: 'Deck chairs' },
-  { key: 'primaryBedroom', alt: 'Primary bedroom with a king bed, lamps on both nightstands and a ceiling fan', caption: 'Primary bedroom' },
-  { key: 'bathEnsuite', alt: 'Primary en-suite bathroom with vanity and white towels', caption: 'En-suite bath' },
-  { key: 'kingBedroom', alt: 'Downstairs bedroom with a king bed and round mirrors on the wall', caption: 'Downstairs king bedroom' },
-  { key: 'queenBedroom', alt: 'Upstairs bedroom with a queen bed, upholstered headboard and lake-themed prints', caption: 'Upstairs queen bedroom' },
-  { key: 'basementLiving', alt: 'Basement living room with sectional sofa, TV and bar', caption: 'Basement living room' },
-  { key: 'basementFoldout', alt: 'Basement living room with the full-size fold-out bed opened up', caption: 'Basement fold-out' },
-  { key: 'bathWalkin', alt: 'Downstairs bathroom with a long vanity and glass walk-in shower', caption: 'Walk-in shower bath' },
-  { key: 'bathTub', alt: 'Hallway bathroom with a shower and tub combo behind glass doors', caption: 'Shower/tub bath' },
-  { key: 'sideDeck', alt: 'Side deck with modern black railing leading toward the lake', caption: 'Side deck' },
-  { key: 'garage', alt: 'Two-car attached garage beside the house, with the lake behind', caption: '2-car garage' },
-  { key: 'flatheadCatch', alt: 'Young guest at night on the dock holding a 45-pound flathead catfish', caption: 'Dock record: 45+ lb flathead (Aug 2025)' },
-  { key: 'catfishCatch', alt: 'Guest wearing a headlamp holding a 32-pound catfish caught at Lake of the Ozarks', caption: '32+ lb catfish (Aug 2022)' },
+export const gallery = [
+  { img: images.aerialDock, caption: "Private covered dock with boat slip and swim platform" },
+  { img: images.exteriorLakeside, caption: "Lakeside exterior with two covered decks" },
+  { img: images.upstairsCouch, caption: "Upstairs living room with fireplace" },
+  { img: images.diningView, caption: "Dining area with lake views" },
+  { img: images.openKitchen, caption: "Open kitchen and dining area" },
+  { img: images.primaryBedroom, caption: "Primary king bedroom" },
+  { img: images.bathEnsuite, caption: "Primary ensuite bathroom" },
+  { img: images.basementLiving, caption: "Basement living area" },
+  { img: images.kitchenIsland, caption: "Fully stocked kitchen with island" },
+  { img: images.coveredDeck, caption: "Covered upper deck" },
+  { img: images.livingRoom, caption: "Living room with fireplace and lake views" },
+  { img: kitchenSink, caption: "Kitchen sink, dishwasher and stove" },
+  { img: images.kitchen, caption: "Kitchen with stainless appliances" },
+  { img: images.upperDeckView, caption: "Upper deck seating with lake views" },
+  { img: primaryBedroom2, caption: "Primary king bedroom, another angle" },
+  { img: laundryRoom, caption: "Laundry room" },
+  { img: images.queenBedroom, caption: "Queen bedroom" },
+  { img: queenBedroom2, caption: "Queen bedroom, another angle" },
+  { img: images.bathTub, caption: "Bathroom with tub" },
+  { img: kingBedroom2, caption: "Basement king bedroom" },
+  { img: images.kingBedroom, caption: "Basement king bedroom, another angle" },
+  { img: images.bathWalkin, caption: "Bathroom with walk-in shower" },
+  { img: images.basementFoldout, caption: "Basement foldout sleeping area" },
+  { img: basementBar, caption: "Basement bar" },
+  { img: images.sideDeck, caption: "Lower covered deck" },
+  { img: images.garage, caption: "Garage and parking" },
+  { img: dockNoodles, caption: "Pool noodles at the private dock" },
+  { img: towels, caption: "Towels provided" },
+  { img: images.privateDock, caption: "Private dock with lounge chairs" },
+  { img: lakeBurger, caption: "Lake Burger nearby on Mill Creek Cove" },
+  { img: millCreekCove, caption: "Mill Creek Cove aerial view" },
+  { img: millCreekCoveView, caption: "View from Mill Creek Cove toward the Gravois Arm" },
+  { img: millCreekCove2, caption: "Mill Creek Cove at golden hour" },
+  { img: images.flathead, caption: "45-lb flathead catfish caught at the dock" },
+  { img: images.catfish, caption: "32-lb catfish caught at the dock" },
 ];
