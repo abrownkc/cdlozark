@@ -220,3 +220,11 @@ const catches = home.catches;
     .dock__day time { line-height: 1; margin: 0.2rem 0 0.35rem; }
   }
 </style>
+
+<style>
+  /* Andy QA: mobile DOCK FISHING — G was cut off; size to fit one line at 320-430px. */
+  @media (max-width: 760px) {
+    .hall__title { max-width: 100%; overflow: visible; }
+    .hall__main { font-size: clamp(1.7rem, 9vw, 2.75rem) !important; max-width: 100%; padding-right: 0.08em; }
+  }
+</style>
