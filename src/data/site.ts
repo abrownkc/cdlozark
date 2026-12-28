@@ -164,7 +164,7 @@ export const site = {
      * '' = the embedHtml widget if set, otherwise the inquiry form.
      */
     engine: 'ownerrez' as '' | 'ownerrez',
-    airbnbUrl: 'https://www.airbnb.com/p/cdlozark',
+    airbnbUrl: 'https://www.airbnb.com/rooms/36483261',
     vrboUrl: 'https://www.vrbo.com/1584269',
     /** Booked dates come from your Airbnb + Vrbo calendars (see README → Availability calendar). */
     availabilityUrl: '/api/availability',
