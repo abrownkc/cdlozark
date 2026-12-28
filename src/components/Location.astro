@@ -16,7 +16,7 @@ const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Insta
 const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
 // Same locations on both map pages: union of homepage + During Your Stay spots, deduped by name.
 const groupColors: Record<string, string> = { 'Food & drink': '#e4572e', 'Groceries & supplies': '#2e933c', 'Gas, bait & marinas': '#1d7fb8', 'Boat & ramp': '#7b4ba8', 'Help & health': '#c2185b' };
-function groupOf(s: Spot) { const c = (s.category + ' ' + s.name).toLowerCase(); if (/urgent|pharmacy|hospital|clinic/.test(c)) return 'Help & health'; if (/grocery|market|hardware|liquor|walmart|dollar|store/.test(c)) return 'Groceries & supplies'; if (/gas|marina|bait|fuel/.test(c)) return 'Gas, bait & marinas'; if (/boat|ramp|repair|tow/.test(c)) return 'Boat & ramp'; return 'Food & drink'; }
+function groupOf(s: Spot) { const c = (s.category + ' ' + s.name).toLowerCase(); if (/restaurant|bar & grill|beach bar/.test(c)) return 'Food & drink'; if (/urgent|pharmacy|hospital|clinic/.test(c)) return 'Help & health'; if (/grocery|market|hardware|liquor|walmart|dollar|store/.test(c)) return 'Groceries & supplies'; if (/gas|marina|bait|fuel/.test(c)) return 'Gas, bait & marinas'; if (/boat|ramp|repair|tow/.test(c)) return 'Boat & ramp'; return 'Food & drink'; }
 const merged = new Map<string, Spot>();
 for (const s of [...localSpots, ...practicalSpots] as Spot[]) { const k = s.name.toLowerCase().replace(/[^a-z0-9]/g, ''); const prev = merged.get(k); if (!prev) merged.set(k, { ...s }); else { prev.category = [...new Set([prev.category, s.category])].join(' · '); prev.note = [prev.note, s.note].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '); prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links }; } }
 const spots = [...merged.values()].map((s) => { const group = groupOf(s); return { ...s, group, color: groupColors[group] }; });
@@ -80,7 +80,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     }
     function marker(s, isHome) {
       var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin" style="background:' + (s.color || '#123a5f') + '"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
-      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 280, offset: [0, -20], autoPanPadding: [48, 72], keepInView: true });
+      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 280, offset: [0, -20], autoPanPaddingTopLeft: [24, 200], autoPanPaddingBottomRight: [24, 24], keepInView: true });
     }
     var cluster = L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true, disableClusteringAtZoom: 15, maxClusterRadius: 56, iconCreateFunction: function (c) { return L.divIcon({ className: 'loc-cluster', html: '<span>' + c.getChildCount() + '</span>', iconSize: [38, 38] }); } }).addTo(map) : null;
         var markers = [marker(home, true)].concat(spots.map(function (s) { return marker(s, false); }));
