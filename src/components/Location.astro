@@ -6,7 +6,7 @@ const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Insta
 const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
 const a = site.address;
 const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
-const q = encodeURIComponent(`${site.name}, ${full}`);
+const q = encodeURIComponent(`${site.geo.lat},${site.geo.lon}`); /* Google-verified pin; consistent with schema */
 const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=15&output=embed`;
 const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
