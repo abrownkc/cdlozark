@@ -7,7 +7,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
 const a = site.address;
 const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
 const q = encodeURIComponent(`${site.geo.lat},${site.geo.lon}`); /* Google-verified pin; consistent with schema */
-const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.name + ', ' + full)}&t=&z=16&ie=UTF8&iwloc=B&output=embed`;
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.name + ', ' + full)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
 ---
