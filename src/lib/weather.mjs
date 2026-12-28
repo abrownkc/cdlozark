@@ -4,8 +4,8 @@
  *   { temp: 72, kind: 'clear' | 'partly' | 'cloudy' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm',
  *     isDay: true, text: 'Sunny', updated: '...' }
  */
-const LAT = 38.2856; // 29461 Mill Creek Marina Rd, Gravois Mills (keep in sync with site.geo)
-const LON = -92.8106;
+const LAT = 38.2564163; // 29461 Mill Creek Marina Rd, Gravois Mills (keep in sync with site.geo)
+const LON = -92.7679432;
 const UA = 'cdlozark-weather/1.0 (+https://www.cdlozark.com)';
 const CACHE_SECONDS = 600;
 
