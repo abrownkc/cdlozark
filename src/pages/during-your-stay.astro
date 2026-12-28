@@ -495,3 +495,9 @@ const sections: [string, string, string, GuideItem[]][] = [
   /* Orange subhead ratio matches the other accent--over headings (was .52em, too small). */
   #boats .accent { font-size: .62em; }
 </style>
+
+<script>
+  // Scrollspy correction: Practical map sits before Inside in the DOM, so sort by page position.
+  const sub2 = document.querySelector('[data-subnav]');
+  if (sub2) { const links2 = [...sub2.querySelectorAll('a[data-sec]')]; const secs2 = links2.map((a) => document.getElementById(a.dataset.sec)).filter(Boolean).sort((a, b) => a.offsetTop - b.offsetTop); const set2 = (id) => links2.forEach((a) => a.classList.toggle('is-active', a.dataset.sec === id)); links2.forEach((a) => a.addEventListener('click', () => set2(a.dataset.sec))); let t2; const spy2 = () => { const y = window.scrollY + 126; let cur = null; for (const s of secs2) if (s.offsetTop <= y) cur = s.id; set2(cur); }; addEventListener('scroll', () => { clearTimeout(t2); t2 = setTimeout(spy2, 60); }, { passive: true }); spy2(); }
+</script>
