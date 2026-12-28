@@ -185,7 +185,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   (() => {
     const header = document.querySelector('.header');
     if (!header || header.querySelector('.subnav')) return;
-    const pagePath = location.pathname.replace(/\/$/, '') || '/'; const sets = { '/': [['photos','Photos'],['dock','Dock'],['house','House'],['reviews','Reviews'],['nearby','Nearby'],['about','About'],['book','Book'],['faq','FAQ']], '/during-your-stay': [['getting-around','Getting around'],['house-notes','House notes'],['dock-lake','Dock & lake'],['food-supplies','Food & supplies'],['nearby','Nearby map'],['emergency','In an emergency']] }; const items = (sets[pagePath] || []).filter(([id]) => document.getElementById(id));
+    const pagePath = location.pathname.replace(/\/$/, '') || '/'; const sets = { '/': [['photos','Photos'],['dock','Dock'],['house','House'],['reviews','Reviews'],['nearby','Nearby'],['about','About'],['book','Book'],['faq','FAQ']] }; const items = (sets[pagePath] || []).filter(([id]) => document.getElementById(id));
     if (items.length < 3) return;
     const nav = document.createElement('nav');
     nav.className = 'subnav';
