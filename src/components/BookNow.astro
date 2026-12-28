@@ -6,7 +6,7 @@
  * If OwnerRez's data doesn't load, it swaps itself for the OwnerRez widget (site.booking.embedHtml).
  */
 import { site } from '../data/site';
-import Calendar from './Calendar.astro';
+import Calendar from './Calendar.astro'; import Logo from './Logo.astro'; import PlatformLogo from './PlatformLogo.astro';
 const max = site.stats.maxGuests;
 const petMax = site.fees.petMax;
 ---
@@ -44,7 +44,7 @@ const petMax = site.fees.petMax;
     <p class="bn__quote-loading" data-quote-loading hidden>Getting your total…</p>
     <div class="bn__quote-body" data-quote-body hidden>
       <p class="bn__total"><span data-total></span> <span class="bn__total-for" data-total-for></span></p>
-      <table class="bn__charges"><tbody data-charges></tbody></table><div class="bn__compare" data-compare hidden><p class="bn__compare-head">Same stay, estimated elsewhere</p><p><span>Book direct here</span><strong data-cmp-direct></strong></p><p><span>Airbnb estimate</span><span data-cmp-airbnb></span></p><p><span>Vrbo estimate</span><span data-cmp-vrbo></span></p><p class="bn__compare-save" data-cmp-save></p><p class="bn__compare-note">Estimates add typical Airbnb/Vrbo guest service fees to this quote; taxes included. Actual platform totals vary.</p></div>
+      <table class="bn__charges"><tbody data-charges></tbody></table><div class="bn__compare" data-compare hidden><p class="bn__compare-head">Same stay, estimated elsewhere</p><p class="bn__cmp-row bn__cmp-row--casa"><span class="bn__cmp-brand"><Logo /><small>Book direct</small></span><strong data-cmp-direct></strong></p><p class="bn__cmp-row"><span class="bn__cmp-brand"><PlatformLogo platform="airbnb" /><small data-cmp-airbnb-save></small></span><span data-cmp-airbnb></span></p><p class="bn__cmp-row"><span class="bn__cmp-brand"><PlatformLogo platform="vrbo" /><small data-cmp-vrbo-save></small></span><span data-cmp-vrbo></span></p><p class="bn__compare-save" data-cmp-save></p><p class="bn__compare-note">Estimates add typical Airbnb/Vrbo guest service fees to this quote; taxes included. Actual platform totals vary.</p></div>
     </div>
     <ul class="bn__quote-errs" data-quote-errs hidden></ul>
     <details class="bn__promo" data-promo>
@@ -299,4 +299,17 @@ if (promo) {
   .bn-fallback { max-width: 720px; min-height: 620px; }
   .bn-fallback :global(iframe) { width: 100% !important; border: 0; }
   @media (max-width: 560px) { .bn__row--2, .bn__row--3 { grid-template-columns: 1fr; } }
+</style>
+
+<style>
+  /* Price rows: horizontal logos (Casa / Airbnb / Vrbo); Casa row larger + highlighted. */
+  .bn__cmp-row { align-items: center; padding: .65rem .8rem; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .bn__cmp-brand { display: inline-flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
+  .bn__cmp-brand small { color: var(--signal); font-weight: 700; font-size: .82rem; white-space: nowrap; }
+  .bn__cmp-row :global(.platform-logo) { height: 1.35rem; width: auto; }
+  .bn__cmp-row--casa { background: var(--navy); color: var(--white); border: 0; border-radius: .6rem; padding: .9rem 1rem; margin: .6rem 0 .2rem; box-shadow: 4px 4px 0 var(--signal); }
+  .bn__cmp-row--casa :global(.logo) { --F: 36px; color: var(--white); }
+  .bn__cmp-row--casa .bn__cmp-brand small { color: var(--white); opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }
+  .bn__cmp-row--casa strong { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+  @media (max-width: 560px) { .bn__cmp-row--casa :global(.logo) { --F: 27px; } .bn__cmp-row--casa strong { font-size: 1.35rem; } .bn__cmp-brand { gap: .5rem; } }
 </style>
