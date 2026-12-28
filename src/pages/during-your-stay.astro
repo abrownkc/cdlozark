@@ -12,12 +12,7 @@ const jump = [
   ['supplies', 'Groceries', 'shopping-cart'],
   ['food', 'Food & drinks', 'utensils'], ['practical', 'Practical map', 'map-pin'],
 ];
-const facts = [
-  ['footprints', '60 sec', 'walk to Lake Burger'],
-  ['map-pin', '4 MM', 'Gravois Arm, for boaters'],
-  ['moon', '10p–8a', 'quiet  hours,  music off, decks & dock'],
-  ['key-round', '10a', 'check-out'],
-];
+const facts = [ ['map-pin', '4 MM', 'Gravois Arm, for boaters'], ['key-round', '4p', 'check-in'], ['moon', '10p–8a', 'quiet hours, music off, decks & dock'], ['key-round', '10a', 'check-out'], ];
 const { phone, phoneDisplay } = site.contact;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 const [featured, ...restaurants] = guide.food;
@@ -33,11 +28,11 @@ const sections: [string, string, string, GuideItem[]][] = [
   headerOverlay={false}
   title="During Your Stay: Guest Guide"
   description="Casa Del Lago guest guide: TVs, fireplace, Bluetooth speakers and grill, boat and jet ski rentals, groceries, the closest boat ramp, and our favorite Lake of the Ozarks restaurants."
-  ogImage={photos.aerialDock}
+  ogImage={photos.coveredDeck}
   ogImageAlt="Aerial view of the Casa Del Lago dock on the Lake of the Ozarks"
 >
   <header class="g-head">
-    <Image src={photos.aerialDock} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
+    <Image src={photos.coveredDeck} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
     <div class="wrap g-head__body">
       <p class="g-kicker">Guest guide</p>
       <h1 class="display" aria-label="During your stay. Here’s how it all works."><span class="accent accent--over accent--over--light" aria-hidden="true">Here’s how it all works.</span><span aria-hidden="true">During your stay.</span></h1>
@@ -482,3 +477,21 @@ const sections: [string, string, string, GuideItem[]][] = [
 
 <style>#boats .accent{display:block;white-space:nowrap;font-size:.52em;margin-top:.45em;line-height:1.1}</style>
 
+
+<style>
+  /* Header: distinct covered-deck photo, blue gradient for legibility, section boxes smaller + one line on desktop. */
+  .g-head::after { background: linear-gradient(90deg, rgba(5,28,58,.92) 0%, rgba(8,45,88,.78) 48%, rgba(10,58,105,.42) 100%), linear-gradient(0deg, rgba(5,28,58,.62), transparent 58%); }
+  .g-head { padding: clamp(2.6rem, 6vw, 4.2rem) 0 clamp(2rem, 4vw, 3rem); }
+  @media (min-width: 901px) {
+    .g-jump { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; margin-top: 1.4rem; }
+    .g-jump a { padding: .7rem .45rem; font-size: .92rem; white-space: nowrap; }
+    .g-jump a :global(svg) { width: 19px; height: 19px; }
+  }
+  .g-facts { margin-top: 1.1rem; }
+  .g-facts li { padding: .8rem 1rem; }
+  /* Anchor offset: sticky site header + guide subnav, no double margin. */
+  :global(html:has(.g-subnav)) { scroll-padding-top: 118px; }
+  .g-sec, .g-boats, #practical { scroll-margin-top: 0; }
+  /* Orange subhead ratio matches the other accent--over headings (was .52em, too small). */
+  #boats .accent { font-size: .62em; }
+</style>
