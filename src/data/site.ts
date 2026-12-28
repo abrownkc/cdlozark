@@ -74,7 +74,7 @@ export const site = {
     country: 'US',
   },
   /** Used for the live weather in the hero. */
-  geo: { lat: 38.2856, lon: -92.8106 },
+  geo: { lat: 38.2564163, lon: -92.7679432 },
 
   map: {
     /** Zoom level for the basic map: 10 = whole lake, 11 = this part of the lake, 13 = the cove. */
