@@ -43,7 +43,7 @@ const catches = home.catches;
 </div>
 <ol class="hall__podium">
 <li class="hall__card hall__card--gold">
-<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">1</text></svg></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><path class="medal-pennant" d="M16 31h32q5 0 5 5v16a21 21 0 0 1-42 0V36q0-5 5-5z"/><path class="medal-pennant-inner" d="M18.5 35.5h27q3 0 3 3V52a16.5 16.5 0 0 1-33 0V38.5q0-3 3-3z"/><text class="medal-num" x="32" y="60" text-anchor="middle">1</text></svg></span>
 <Image src={photos.flatheadCatch} alt="The 45 lb flathead catfish caught off the private dock" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 33vw" />
 <div class="hall__meta">
 <p class="hall__place">Gold</p>
@@ -52,7 +52,7 @@ const catches = home.catches;
 </div>
 </li>
 <li class="hall__card hall__card--silver">
-<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">2</text></svg></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><path class="medal-pennant" d="M16 31h32q5 0 5 5v16a21 21 0 0 1-42 0V36q0-5 5-5z"/><path class="medal-pennant-inner" d="M18.5 35.5h27q3 0 3 3V52a16.5 16.5 0 0 1-33 0V38.5q0-3 3-3z"/><text class="medal-num" x="32" y="60" text-anchor="middle">2</text></svg></span>
 <Image src={photos.catfishCatch} alt="The 32 lb catfish caught off the private dock" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 33vw" />
 <div class="hall__meta">
 <p class="hall__place">Silver</p>
@@ -61,7 +61,7 @@ const catches = home.catches;
 </div>
 </li>
 <li class="hall__card hall__card--bronze">
-<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">3</text></svg></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><path class="medal-pennant" d="M16 31h32q5 0 5 5v16a21 21 0 0 1-42 0V36q0-5 5-5z"/><path class="medal-pennant-inner" d="M18.5 35.5h27q3 0 3 3V52a16.5 16.5 0 0 1-33 0V38.5q0-3 3-3z"/><text class="medal-num" x="32" y="60" text-anchor="middle">3</text></svg></span>
 <div class="hall__blank" aria-hidden="true">
 <Icon name="fish" size={54} />
 <p class="accent">Your catch here</p>
@@ -147,25 +147,25 @@ const catches = home.catches;
   .hall__main { display: block; white-space: nowrap; }
   .hall__intro { margin: 1.1rem 0 0; max-width: 38rem; color: var(--muted); line-height: 1.6; }
   .hall__podium { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; margin: clamp(1.75rem, 4vw, 2.5rem) 0 0; padding: 1.6rem 0 0; }
-  .hall__card { --medal: #d9a62e; --medal-light: #f6d67c; --medal-dark: #9a6f14; position: relative; background: #fff; border: 1.5px solid var(--navy); border-radius: 2px; }
+  .hall__card { --medal: #f2b234; --medal-light: #ffe29a; --medal-dark: #9a6f14; position: relative; background: #fff; border: 1.5px solid var(--navy); border-radius: 2px; }
   .hall__card--gold { order: 2; box-shadow: 8px 8px 0 var(--signal); margin-top: -1.6rem; }
-  .hall__card--silver { --medal: #b9c4cc; --medal-light: #eef2f4; --medal-dark: #617684; order: 1; box-shadow: 6px 6px 0 var(--paper-dark); }
-  .hall__card--bronze { --medal: #c07a45; --medal-light: #e5b088; --medal-dark: #7e4a22; order: 3; box-shadow: 6px 6px 0 var(--paper-dark); }
+  .hall__card--silver { --medal: #c9d3dc; --medal-light: #ffffff; --medal-dark: #617684; order: 1; box-shadow: 6px 6px 0 var(--paper-dark); }
+  .hall__card--bronze { --medal: #c97b4a; --medal-light: #f0b287; --medal-dark: #7e4a22; order: 3; box-shadow: 6px 6px 0 var(--paper-dark); }
   .hall__card :global(img), .hall__blank { width: 100%; aspect-ratio: 4 / 5; display: block; border-bottom: 1.5px solid var(--navy); }
   .hall__card :global(img) { object-fit: cover; object-position: 50% 18%; background: var(--navy); }
   /* 1st place is portrait (880x1167): contain shows the whole catch, face included. */
   .hall__card--gold :global(img) { aspect-ratio: 3 / 4; object-fit: contain; object-position: 50% 50%; }
   .hall__blank { display: grid; place-items: center; color: var(--medal-dark); background: repeating-linear-gradient(-45deg, var(--paper) 0 14px, var(--paper-dark) 14px 28px); }
   .hall__blank .accent { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1; color: var(--signal); }
-  /* Medal: flat ribbon + stamped disc, navy outline like the site line icons. */
+  /* Medal: Andy's pick — option C pennant badge shape in option B gold/silver/bronze, navy/signal ribbons. */
   .hall__medal { position: absolute; z-index: 2; top: -2.45rem; left: 1rem; width: 4rem; filter: drop-shadow(2px 3px 0 rgb(11 31 58 / .18)); }
   .hall__medal svg { display: block; width: 100%; height: auto; }
   .medal-ribbon--left { fill: var(--navy); }
   .medal-ribbon--right { fill: var(--signal); }
-  .medal-disc { fill: var(--medal); stroke: var(--navy); stroke-width: 2; }
-  .medal-ring { fill: var(--medal-light); stroke: var(--medal-dark); stroke-width: 1.5; }
-  .medal-star { fill: var(--medal-dark); }
-  .medal-num { font-family: var(--font-display); font-weight: 900; font-size: 15px; fill: var(--navy); }
+  .medal-pennant { fill: var(--medal); stroke: var(--navy); stroke-width: 2; stroke-linejoin: round; }
+  .medal-pennant-inner { fill: none; stroke: var(--medal-light); stroke-width: 1.5; opacity: 0.85; }
+  /* rank number sits centered on the pennant */
+  .medal-num { font-family: var(--font-display); font-weight: 900; font-size: 26px; fill: var(--navy); }
   .hall__meta { padding: 1rem 1.15rem 1.15rem; }
   .hall__place { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: .78rem; color: var(--medal-dark); }
   .hall__weight { margin: .15rem 0 0; font-family: var(--font-display); font-weight: 900; line-height: 1; font-size: clamp(2.3rem, 5vw, 3.2rem); letter-spacing: -.01em; color: var(--navy); }
