@@ -307,31 +307,31 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
  * Links open in a new tab; leave any blank to hide that icon.
  */
 export const localSpots: {
-  name: string; note: string; car: string; water: string;
+  name: string; category: string; icon: string; address: string; lat: number; lon: number; note: string; car: string; water: string; water: string;
   links: { website?: string; facebook?: string; instagram?: string };
 }[] = [
   {
-    name: 'Lake Burger', car: '60-sec walk', water: 'Next door',
+    name: 'Lake Burger', category: 'Restaurant', icon: '🍔', address: '29475 Mill Creek Marina Rd, Gravois Mills, MO 65037', lat: 38.2555081, lon: -92.7680635, car: '60-sec walk', water: 'Next door',
     note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.',
     links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
   {
-    name: 'Lil Bass Hole', car: '~5 min', water: '~10 min',
+    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38. car: '~5 min', water: '~10 min',
     note: 'Our local pick for food and drinks.',
     links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
   },
   {
-    name: 'Coconuts', car: '13 min', water: '13 min',
+    name: 'Coconuts', category: 'Beach bar', icon: '🌴', address: '15208 Red Hollow Rd, Gravois Mills, MO 65037', lat: 38.2909131, lon: -92.7988358, car: '13 min', water: '13 min',
     note: 'Beach bar on the Gravois Arm. Pull the boat up and stay a while.',
     links: { website: 'https://www.coconutsatthelake.com/', facebook: 'https://www.facebook.com/coconutsatthelake', instagram: 'https://www.instagram.com/coconutsloz/' },
   },
   {
-    name: 'Jolly Rogers', car: '~1 hr', water: '~5 min',
+    name: 'Jolly Rogers', category: 'Restaurant & bar', icon: '🏴‍☠️', address: '28443 Polk Dr, Rocky Mount, MO 65072', lat: 38.2707746, lon: -92.7666635, car: '~1 hr', water: '~5 min',
     note: 'Pirate-themed grub and grog across the arm. Big red roof; you can’t miss it.',
     links: { website: 'https://www.jollyrogersgrubandgrog.com/', facebook: 'https://www.facebook.com/jollyrogersgrubngrog', instagram: 'https://www.instagram.com/jollyrogersgrub/' },
   },
   {
-    name: 'Maggie’s on the Lake', car: '~10 min', water: '~10 min',
+    name: 'Maggie’s on the Lake', category: 'Bar & grill', icon: '🍹', address: '15251 Fleener Dr, Gravois Mills, MO 65037', lat: 38.303978, lon: -92.7966947, car: '~10 min', water: '~10 min',
     note: 'Waterfront bar and grill with a view.',
     links: { facebook: 'https://www.facebook.com/people/Maggies-on-the-lake/100063252129346/' },
   },
