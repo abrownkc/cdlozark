@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { site, ratings } from '../data/site';
 import WeatherFx from './WeatherFx.astro';
 import HeroVideo from './HeroVideo.astro';
@@ -14,11 +14,11 @@ interface Props {
   video?: { desktop: string; mobile: string }; // optional background loop; the photo should be its first frame
 }
 const { image, alt, headline, headlineAccent, subhead, kicker, video } = Astro.props;
-const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
+const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster = the hero still (video's first frame), so mobile never shows a black hero while the loop loads. */ const poster = video ? await getImage({ src: image, width: 1200, format: 'jpg' }) : null;
 ---
 <section class="hero">
   <Image src={image} alt={alt} class="hero__img" widths={[750, 1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
-  {video && <HeroVideo {...video} />}
+  {video && <HeroVideo {...video} poster={poster?.src} />}
   <div class="hero__shade"></div>
   <WeatherFx />
   <div class="hero__body wrap">
