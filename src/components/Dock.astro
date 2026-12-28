@@ -11,7 +11,7 @@ const catches = home.catches;
       <Image src={photos.aerialDock} alt="Aerial view of the private covered dock with six loungers, an umbrella table and the boat slip" widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 55vw" />
     </div>
     <div class="dock__copy">
-      <h2 class="display">Your dock. <span class="accent">Not the neighbors’.</span></h2>
+      <h2 class="display" aria-label="Your dock. Not the neighbors’."><span class="accent accent--over" aria-hidden="true">Not the neighbors’.</span><span aria-hidden="true">Your dock.</span></h2>
       <dl>
         {home.dockSpecs.map(([k, v]) => (
           <div>
@@ -38,13 +38,12 @@ const catches = home.catches;
   <div class="wrap">
     <div class="hall" aria-labelledby="hall-title">
       <div class="hall__head">
-<p class="hall__kicker"><Icon name="trophy" size={18} /> Mill Creek Cove · Private dock</p>
-<h3 id="hall-title" class="hall__title">Dock Fishing <span class="accent">Hall of Fame</span></h3>
+<h3 id="hall-title" class="hall__title" aria-label="Dock Fishing Hall of Fame"><span class="accent accent--over" aria-hidden="true">Hall of Fame</span><span class="hall__main" aria-hidden="true">Dock Fishing</span></h3>
 <p class="hall__intro">Winter, summer, or any time of year, fish right off your private dock in Mill Creek Cove — catfish, bass, and crappie are all in play. These are the catches to beat.</p>
 </div>
 <ol class="hall__podium">
 <li class="hall__card hall__card--gold">
-<span class="hall__medal" aria-hidden="true"><span>1</span></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">1</text></svg></span>
 <Image src={photos.flatheadCatch} alt="The 45 lb flathead catfish caught off the private dock" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 33vw" />
 <div class="hall__meta">
 <p class="hall__place">Gold</p>
@@ -53,7 +52,7 @@ const catches = home.catches;
 </div>
 </li>
 <li class="hall__card hall__card--silver">
-<span class="hall__medal" aria-hidden="true"><span>2</span></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">2</text></svg></span>
 <Image src={photos.catfishCatch} alt="The 32 lb catfish caught off the private dock" widths={[400, 700]} sizes="(max-width: 700px) 100vw, 33vw" />
 <div class="hall__meta">
 <p class="hall__place">Silver</p>
@@ -62,7 +61,7 @@ const catches = home.catches;
 </div>
 </li>
 <li class="hall__card hall__card--bronze">
-<span class="hall__medal" aria-hidden="true"><span>3</span></span>
+<span class="hall__medal" aria-hidden="true"><svg viewBox="0 0 64 78" focusable="false"><path class="medal-ribbon medal-ribbon--left" d="M19 2h9l5 30-9 4z"/><path class="medal-ribbon medal-ribbon--right" d="M45 2h-9l-5 30 9 4z"/><circle class="medal-disc" cx="32" cy="52" r="21"/><circle class="medal-ring" cx="32" cy="52" r="15.5"/><path class="medal-star" d="M32 40l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/><text class="medal-num" x="32" y="65" text-anchor="middle">3</text></svg></span>
 <div class="hall__blank" aria-hidden="true">
 <Icon name="fish" size={54} />
 <p class="accent">Your catch here</p>
@@ -75,13 +74,13 @@ const catches = home.catches;
 </li>
 </ol>
 <div class="hall__cta">
-<p><strong>Think you can top the board?</strong> Email Andy your photo and the weight, and we’ll add your catch to the Hall of Fame.</p>
+<p><span class="hall__trophy" aria-hidden="true"><Icon name="trophy" size={20} /></span><strong>Think you can top the board?</strong> Email Andy your photo and the weight, and we’ll add your catch to the Hall of Fame.</p>
 <a class="hall__btn" href="mailto:andy@cdlozark.com?subject=Dock%20Fishing%20Hall%20of%20Fame%20catch&body=Hi%20Andy%2C%0A%0AHere%27s%20my%20catch%20for%20the%20Dock%20Fishing%20Hall%20of%20Fame.%0A%0AWeight%3A%20%0AFish%3A%20%0A%0APhoto%20attached."><Icon name="mail" size={18} /> Email Andy your catch <span>andy@cdlozark.com</span></a>
 </div>
 </div>
 <div class="agenda">
       <div class="agenda__head">
-        <h3 class="agenda__title">{home.dayIntro.title} <span class="accent">{home.dayIntro.aside}</span></h3>
+        <h3 class="agenda__title" aria-label={`${home.dayIntro.title} ${home.dayIntro.aside}`}><span class="accent accent--over" aria-hidden="true">{home.dayIntro.aside}</span><span aria-hidden="true">{home.dayIntro.title}</span></h3>
         <p>{home.dayIntro.text}</p>
       </div>
       <ol class="dock__day" aria-label={home.dayIntro.title}>
@@ -142,43 +141,51 @@ const catches = home.catches;
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .catch__pop { transition: none; } }
   /* Dock Fishing Hall of Fame */
-  .hall { margin-top: clamp(2.5rem, 6vw, 4.5rem); padding: clamp(1.5rem, 4vw, 3rem); background: var(--navy); color: var(--paper); border-radius: 18px; box-shadow: 10px 10px 0 var(--signal); overflow: hidden; }
+  .hall { margin-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 2px solid var(--navy); padding-top: clamp(1.75rem, 4vw, 2.5rem); }
   .hall__head { max-width: 46rem; }
-  .hall__kicker { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-family: var(--font-display); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; color: #f2c14e; }
-  .hall__title { margin: 0; font-family: var(--font-display); font-weight: 900; line-height: .95; letter-spacing: -.02em; font-size: clamp(2.2rem, 6vw, 4rem); text-transform: uppercase; }
-  .hall__title .accent { color: #f2c14e; text-transform: none; letter-spacing: 0; }
-  .hall__intro { margin: 1rem 0 0; font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.6; color: color-mix(in srgb, var(--paper) 86%, transparent); }
-  .hall__podium { list-style: none; margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 1.25rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 3vw, 1.75rem); align-items: start; }
-  .hall__card { position: relative; background: var(--paper); color: var(--navy); border-radius: 14px; }
-  .hall__card--gold { order: 2; box-shadow: 0 0 0 3px #f2c14e, 8px 8px 0 rgb(0 0 0 / .28); }
-  .hall__card--silver { order: 1; margin-top: 2rem; box-shadow: 0 0 0 3px #c7cedb, 8px 8px 0 rgb(0 0 0 / .28); }
-  .hall__card--bronze { order: 3; margin-top: 2.75rem; box-shadow: 0 0 0 3px #c47b4a, 8px 8px 0 rgb(0 0 0 / .28); }
-  .hall__card :global(img), .hall__blank { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 14px 14px 0 0; }
-  .hall__card :global(img) { object-fit: cover; }
-  .hall__blank { display: grid; place-content: center; justify-items: center; gap: .25rem; color: var(--muted); background: repeating-linear-gradient(-45deg, #ece3d2 0 14px, #f3ede2 14px 28px); box-shadow: inset 0 0 0 3px #c47b4a; }
-  .hall__blank .accent { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1; color: var(--signal); }
-  .hall__medal { position: absolute; z-index: 1; top: -1.4rem; left: 1.1rem; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-display); font-weight: 900; font-size: 1.55rem; color: var(--navy); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .45), inset 0 0 0 7px rgb(11 31 58 / .16), 0 6px 14px rgb(0 0 0 / .3); }
-  .hall__medal::before, .hall__medal::after { content: ""; position: absolute; z-index: -1; top: 2.5rem; width: 1.05rem; height: 2.1rem; background: var(--signal); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
-  .hall__medal::before { left: .55rem; transform: rotate(14deg); }
-  .hall__medal::after { right: .55rem; transform: rotate(-14deg); background: #a8321d; }
-  .hall__card--gold .hall__medal { background: radial-gradient(circle at 35% 30%, #ffe9a8, #f2c14e 55%, #c98f16); }
-  .hall__card--silver .hall__medal { background: radial-gradient(circle at 35% 30%, #ffffff, #c7cedb 55%, #8d99ae); }
-  .hall__card--bronze .hall__medal { background: radial-gradient(circle at 35% 30%, #f3c49b, #c47b4a 55%, #8f5227); }
-  .hall__meta { padding: 1.1rem 1.25rem 1.35rem; }
-  .hall__place { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: .78rem; color: var(--signal); }
-  .hall__weight { margin: .15rem 0 0; font-family: var(--font-display); font-weight: 900; line-height: 1; font-size: clamp(2.3rem, 5vw, 3.2rem); letter-spacing: -.02em; }
+  .hall__title { margin: 0; font-size: clamp(2.4rem, 6.5vw, 4.4rem); font-family: var(--font-display); font-stretch: var(--display-stretch, 100%); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; line-height: .95; color: var(--navy); }
+  .hall__main { display: block; white-space: nowrap; }
+  .hall__intro { margin: 1.1rem 0 0; max-width: 38rem; color: var(--muted); line-height: 1.6; }
+  .hall__podium { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; margin: clamp(1.75rem, 4vw, 2.5rem) 0 0; padding: 1.6rem 0 0; }
+  .hall__card { --medal: #d9a62e; --medal-light: #f6d67c; --medal-dark: #9a6f14; position: relative; background: #fff; border: 1.5px solid var(--navy); border-radius: 2px; }
+  .hall__card--gold { order: 2; box-shadow: 8px 8px 0 var(--signal); margin-top: -1.6rem; }
+  .hall__card--silver { --medal: #b9c4cc; --medal-light: #eef2f4; --medal-dark: #617684; order: 1; box-shadow: 6px 6px 0 var(--paper-dark); }
+  .hall__card--bronze { --medal: #c07a45; --medal-light: #e5b088; --medal-dark: #7e4a22; order: 3; box-shadow: 6px 6px 0 var(--paper-dark); }
+  .hall__card :global(img), .hall__blank { width: 100%; aspect-ratio: 4 / 5; display: block; border-bottom: 1.5px solid var(--navy); }
+  .hall__card :global(img) { object-fit: cover; object-position: 50% 18%; background: var(--navy); }
+  /* 1st place is portrait (880x1167): contain shows the whole catch, face included. */
+  .hall__card--gold :global(img) { aspect-ratio: 3 / 4; object-fit: contain; object-position: 50% 50%; }
+  .hall__blank { display: grid; place-items: center; color: var(--medal-dark); background: repeating-linear-gradient(-45deg, var(--paper) 0 14px, var(--paper-dark) 14px 28px); }
+  .hall__blank .accent { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1; color: var(--signal); }
+  /* Medal: flat ribbon + stamped disc, navy outline like the site line icons. */
+  .hall__medal { position: absolute; z-index: 2; top: -2.1rem; left: 1rem; width: 3.4rem; filter: drop-shadow(2px 3px 0 rgb(11 31 58 / .18)); }
+  .hall__medal svg { display: block; width: 100%; height: auto; }
+  .medal-ribbon--left { fill: var(--navy); }
+  .medal-ribbon--right { fill: var(--signal); }
+  .medal-disc { fill: var(--medal); stroke: var(--navy); stroke-width: 2; }
+  .medal-ring { fill: var(--medal-light); stroke: var(--medal-dark); stroke-width: 1.5; }
+  .medal-star { fill: var(--medal-dark); }
+  .medal-num { font-family: var(--font-display); font-weight: 900; font-size: 15px; fill: var(--navy); }
+  .hall__meta { padding: 1rem 1.15rem 1.15rem; }
+  .hall__place { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: .78rem; color: var(--medal-dark); }
+  .hall__weight { margin: .15rem 0 0; font-family: var(--font-display); font-weight: 900; line-height: 1; font-size: clamp(2.3rem, 5vw, 3.2rem); letter-spacing: -.01em; color: var(--navy); }
   .hall__fish { margin: .35rem 0 0; font-weight: 700; color: var(--muted); }
-  .hall__cta { margin-top: clamp(1.75rem, 4vw, 2.5rem); padding-top: 1.5rem; border-top: 1px solid rgb(243 237 226 / .28); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-  .hall__cta p { margin: 0; max-width: 34rem; line-height: 1.55; }
-  .hall__btn { flex: none; min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .8rem 1.35rem; border-radius: 999px; background: var(--signal); color: #fff; font-family: var(--font-display); font-weight: 800; text-decoration: none; box-shadow: 5px 5px 0 rgb(0 0 0 / .3); }
+  .hall__cta { margin-top: clamp(1.75rem, 4vw, 2.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .hall__cta p { margin: 0; max-width: 34rem; line-height: 1.55; color: var(--muted); }
+  .hall__cta strong { color: var(--navy); }
+  /* Trophy lives here now: small navy disc beside the invitation. */
+  .hall__trophy { display: inline-grid; place-items: center; vertical-align: -.65rem; width: 2.4rem; height: 2.4rem; margin-right: .7rem; border-radius: 50%; background: var(--navy); color: #ffd27a; box-shadow: 3px 3px 0 var(--signal); }
+  .hall__btn { flex: none; min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .8rem 1.35rem; border-radius: 2px; background: var(--signal); color: #fff; font-family: var(--font-display); font-weight: 800; text-decoration: none; }
   .hall__btn span { font-weight: 600; opacity: .88; }
   .hall__btn:hover, .hall__btn:focus-visible { background: #b93a22; }
   @media (max-width: 760px) {
-    .hall { box-shadow: 6px 6px 0 var(--signal); }
-    .hall__podium { grid-template-columns: 1fr; padding-top: 1.5rem; }
-    .hall__card--gold { order: 1; }
-    .hall__card--silver { order: 2; margin-top: .75rem; }
-    .hall__card--bronze { order: 3; margin-top: .75rem; }
+    .hall__title { font-size: clamp(2.15rem, 11vw, 3rem); }
+    .hall__podium { grid-template-columns: 1fr; padding-top: 2.1rem; }
+    .hall__card--gold { order: 1; margin-top: 0; }
+    .hall__card--silver { order: 2; margin-top: 1.6rem; }
+    .hall__card--bronze { order: 3; margin-top: 1.6rem; }
+    .hall__card :global(img), .hall__blank { aspect-ratio: 5 / 4; }
+    .hall__card--gold :global(img) { aspect-ratio: 3 / 4; }
     .hall__cta { flex-direction: column; align-items: stretch; }
     .hall__btn { width: 100%; flex-wrap: wrap; text-align: center; }
   }

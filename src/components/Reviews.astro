@@ -23,7 +23,7 @@ const boards = [
 {(reviewsEmbedHtml || lead) && (
   <section class="reviews" id="reviews">
     <div class="wrap">
-      <h2 class="display reviews__title">{total} reviews in. <span class="accent">Here are a few.</span></h2>
+      <h2 class="display reviews__title" aria-label={`${total} reviews in. Here are a few.`}><span class="accent accent--over" aria-hidden="true">Here are a few.</span><span aria-hidden="true">{total} reviews in.</span></h2>
       <div class="board">
         {boards.map((b) => (
           <div class="board__card">
@@ -83,7 +83,6 @@ const boards = [
 <style>
   .reviews { padding: clamp(3.5rem, 7vw, 6rem) 0; }
   .reviews__title { font-size: clamp(1.7rem, 2.8vw, 2.4rem); margin: 0 0 1.5rem; }
-  .reviews__title .accent { color: var(--signal); font-size: 1.15em; font-weight: 400; white-space: nowrap; }
   .board { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--navy); border-bottom: 1px solid var(--rule); margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .board__card {
     display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1.5rem clamp(0rem, 2vw, 2rem) 1.5rem 0;

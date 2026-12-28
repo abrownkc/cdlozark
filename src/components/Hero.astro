@@ -59,7 +59,8 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
     position: absolute; inset: 0; z-index: -1;
     background:
       linear-gradient(180deg, rgba(6, 20, 42, 0.8) 0%, rgba(6, 20, 42, 0.45) 110px, rgba(6, 20, 42, 0) 240px),
-      linear-gradient(0deg, rgba(6, 20, 42, 0.92) 0%, rgba(6, 20, 42, 0.6) 38%, rgba(6, 20, 42, 0.1) 72%);
+      linear-gradient(0deg, rgba(6, 20, 42, 0.96) 0%, rgba(6, 20, 42, 0.74) 42%, rgba(6, 20, 42, 0.18) 74%),
+      linear-gradient(55deg, rgba(6, 20, 42, 0.82) 0%, rgba(6, 20, 42, 0.42) 46%, rgba(6, 20, 42, 0) 72%);
   }
   .hero__body { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
   .wx {
@@ -83,12 +84,12 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
   h1 { font-size: clamp(2.6rem, min(7.5vw, 11.5vh), 6.5rem); max-width: 14ch; }
   /* Big sentence-case line + orange script line, like the section headings. */
   h1.hero__title--script { text-transform: none; font-stretch: 112%; font-weight: 750; letter-spacing: -0.03em; line-height: 0.95; max-width: none; font-size: clamp(2.7rem, min(7.2vw, 11vh), 6.2rem); text-shadow: 0 2px 24px rgba(6, 20, 42, 0.35); }
-  h1 .accent { display: block; position: relative; color: #ff7448; font-size: 1.25em; line-height: 0.85; letter-spacing: 0; margin: -0.08em 0 0 -0.3em; transform: rotate(-4deg); /* shifted left so "cooler" clears the p in "open" */ transform-origin: left center; text-shadow: 0 2px 18px rgba(6, 20, 42, 0.5); }
+  h1 .accent { display: block; position: relative; color: var(--signal-bright); font-size: 1.25em; line-height: 0.85; letter-spacing: 0; margin: -0.08em 0 0 -0.3em; transform: rotate(-4deg); /* shifted left so "cooler" clears the p in "open" */ transform-origin: left center; text-shadow: 0 2px 18px rgba(6, 20, 42, 0.5); }
   .hero__row {
     display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .hero__sub { max-width: 34rem; font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin: 0; color: rgba(255, 255, 255, 0.88); }
+  .hero__sub { max-width: 34rem; font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin: 0; color: rgba(255, 255, 255, 0.97); text-shadow: 0 1px 3px rgba(6, 20, 42, 0.85), 0 2px 18px rgba(6, 20, 42, 0.65); }
   .hero__facts { border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.9rem; }
   .hero__facts .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 2.25rem; padding-block: 1.1rem; }
   .hero__proof { margin-left: auto; color: #ffd27a; }
@@ -96,6 +97,8 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
   @media (max-width: 480px) { h1.hero__title--script { font-size: 9.6vw; } }
   @media (max-width: 700px) {
     .hero__proof { margin-left: 0; }
+    .hero__shade { background: linear-gradient(0deg, rgba(6, 20, 42, 0.97) 0%, rgba(6, 20, 42, 0.84) 48%, rgba(6, 20, 42, 0.34) 78%), linear-gradient(55deg, rgba(6, 20, 42, 0.9) 0%, rgba(6, 20, 42, 0.55) 55%, rgba(6, 20, 42, 0.12) 82%); }
+    .hero__sub { text-shadow: 0 1px 3px rgba(6, 20, 42, 0.95), 0 2px 22px rgba(6, 20, 42, 0.8); }
     .hero__loc { display: none; }
     .hero__facts .wrap { gap: 0.3rem 1.25rem; }
   }

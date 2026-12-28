@@ -40,7 +40,7 @@ const sections: [string, string, string, GuideItem[]][] = [
     <Image src={photos.aerialDock} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
     <div class="wrap g-head__body">
       <p class="g-kicker">Guest guide</p>
-      <h1 class="display">During your stay. <span class="accent">Here’s how it all works.</span></h1>
+      <h1 class="display" aria-label="During your stay. Here’s how it all works."><span class="accent accent--over accent--over--light" aria-hidden="true">Here’s how it all works.</span><span aria-hidden="true">During your stay.</span></h1>
       <p class="g-lead">{guide.intro}</p>
       <nav class="g-jump" aria-label="On this page">
         {jump.map(([id, label, icon]) => <a href={`#${id}`}><Icon name={icon} size={22} /><span>{label}</span></a>)}
@@ -63,7 +63,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   {sections.map(([id, title, script, items]) => (
     <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
       <div class="wrap">
-        <h2 id={`${id}-h`} class="display g-title">{title} <span class="accent">{script}</span></h2>
+        <h2 id={`${id}-h`} class="display g-title" aria-label={`${title} ${script}`}><span class="accent accent--over" aria-hidden="true">{script}</span><span aria-hidden="true">{title}</span></h2>
         <div class="g-cards">
           {items.map((it) => (
             <article class="g-card">
@@ -273,7 +273,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6, 20, 42, 0.94) 0%, rgba(6, 20, 42, 0.8) 45%, rgba(6, 20, 42, 0.45) 100%); }
   .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ffd27a; margin: 0 0 0.75rem; }
   h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); text-transform: none; line-height: 0.95; margin: 0 0 1.75rem; }
-  h1 .accent { display: block; position: relative; color: #ff7448; font-size: 0.8em; line-height: 0.9; margin: -0.05em 0 0 0.4em; transform: rotate(-3deg); transform-origin: left center; }
+  .g-head .accent--over { font-size: 0.72em; } /* long phrase: keep it on one line */
   .g-lead { max-width: 38rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.88); margin: 0 0 2rem; }
   .g-jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; max-width: 46rem; }
   .g-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.9rem 0.4rem 0.75rem; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.82rem; text-align: center; backdrop-filter: blur(3px); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
@@ -318,7 +318,6 @@ const sections: [string, string, string, GuideItem[]][] = [
   /* Sections */
   .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 140px; }
   .g-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0 0 2rem; }
-  .g-title .accent { display: block; position: relative; color: var(--signal); font-size: 0.85em; line-height: 0.9; margin: -0.05em 0 0 0.5em; transform: rotate(-3deg); transform-origin: left center; text-transform: none; }
   .g-title--light { color: #fff; }
   .g-title--light .accent { color: #ff7448; }
 

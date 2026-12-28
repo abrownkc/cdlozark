@@ -209,13 +209,9 @@ export const home = {
     ['Seating', '6 loungers & 1 table for 4'],
     ['Shade', 'Covered + umbrella'],
     ['From the back door', 'One short ramp'],
-    ['Biggest catch', '45+ lb flathead (Aug 2025)'],
-    ['Runner-up', '32+ lb catfish (Aug 2022)'],
   ],
   /** Photos that pop up when someone hovers (or taps) a dock spec. Keyed by the spec's label. */
   catches: {
-    'Biggest catch': { photo: 'flatheadCatch', caption: 'The record: Aug 2025', alt: 'Young guest at night on the Casa Del Lago dock holding a 45-pound flathead catfish', post: '' },
-    'Runner-up': { photo: 'catfishCatch', caption: 'Aug 2022', alt: 'Guest wearing a headlamp holding a 32-pound catfish caught at Lake of the Ozarks', post: '' },
   } as Record<string, { photo: PhotoKey; caption: string; alt: string; post: string }>,
 };
 

@@ -2,10 +2,17 @@
 import Logo from './Logo.astro';
 interface Props { overlay?: boolean }
 const { overlay = true } = Astro.props;
-const links = [
-  ['/#photos',  'Photos'],
+/* Dropdown: homepage sections are indented under Home; the two guest pages
+   sit at top level, unindented. */
+const sections = [
+  ['/#photos', 'Photos'],
+  ['/#dock', 'Dock'],
   ['/#house', 'House'],
   ['/#reviews', 'Reviews'],
+  ['/#nearby', 'Nearby'],
+  ['/#about', 'About'],
+  ['/#book', 'Book'],
+  ['/#faq', 'FAQ'],
 ];
 const path = Astro.url.pathname.replace(/\/$/, '');
 ---
@@ -13,7 +20,10 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   <div class="header__inner">
     <a href="/" class="brand" aria-label="Casa Del Lago home"><Logo /></a>
     <nav aria-label="Main" id="main-nav">
-      {links.map(([href, label]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+      <a class="nav__top" href="/" aria-current={path === '' ? 'page' : undefined}>Home</a>
+        {sections.map(([href, label]) => <a class="nav__sub" href={href}>{label}</a>)}
+        <a class="nav__top" href="/during-your-stay/" aria-current={path === '/during-your-stay' ? 'page' : undefined}>During Your Stay</a>
+        <a class="nav__top" href="/house-rules/" aria-current={path === '/house-rules' ? 'page' : undefined}>House Rules</a>
   
 </nav>
   
@@ -79,12 +89,20 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     }
   }
   .brand { text-decoration: none; }
-  nav { margin-left: auto; display: flex; gap: clamp(1.1rem, 2vw, 2rem); font-size: 0.92rem; }
+  /* Dropdown panel (all widths): Home + indented homepage sections, then the
+     guest pages at top level. */
+  nav { display: none; position: absolute; top: 100%; right: var(--gutter); width: min(22rem, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 64px); overflow-y: auto; flex-direction: column; gap: 0; margin: 0; padding: 0.5rem 1.1rem 1rem; background: var(--navy); box-shadow: 0 16px 32px rgba(6, 20, 42, 0.35); font-size: 1rem; }
+  .is-open nav { display: flex; }
+  nav a { padding: 0.72rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+  nav a:last-child { border-bottom: 0; }
+  .nav__top { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.02em; }
+  .nav__sub { padding-left: 1.4rem; opacity: 0.85; font-size: 0.95em; }
+  .header__book { margin-left: auto; }
   nav a { text-decoration: none; opacity: 0.92; white-space: nowrap; }
   .header--overlay:not(.is-solid) { text-shadow: 0 1px 8px rgba(6, 20, 42, 0.6); }
   nav a:hover, nav a[aria-current] { opacity: 1; }
   nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  .header__menu { display: none; background: none; border: 0; color: inherit; padding: 0.5rem; margin-right: -0.5rem; cursor: pointer; }
+  .header__menu { display: block; background: none; border: 0; color: inherit; padding: 0.5rem; margin-right: -0.5rem; cursor: pointer; }
   .header__bars { display: grid; gap: 5px; width: 24px; }
   .header__bars span { display: block; height: 2px; background: currentColor; border-radius: 1px; transition: transform 0.2s, opacity 0.2s; }
   .is-open .header__bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -113,7 +131,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     .header__inner { gap: 0.75rem; }
     .header__menu { display: block; }
     .header__book { margin-left: auto; }
-    nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 0.5rem var(--gutter) 1rem; background: var(--navy); box-shadow: 0 12px 24px rgba(6, 20, 42, 0.3); font-size: 1.05rem; }
+    nav { left: 0; right: 0; width: auto; padding: 0.5rem var(--gutter) 1rem; font-size: 1.05rem; }
     .is-open nav { display: flex; }
     .is-open { background: var(--navy); }
     nav a { padding: 0.8rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }

@@ -11,7 +11,7 @@ const formKey = site.forms.web3formsKey;
 ---
 <section class="book" id="book">
   <div class="book__side">
-    <h2 class="display book__title">Book here. <span class="accent">Skip the fees.</span></h2>
+    <h2 class="display book__title" aria-label="Book here. Skip the fees."><span class="accent accent--over accent--over--dark" aria-hidden="true">Skip the fees.</span><span aria-hidden="true">Book here.</span></h2>
     <p  class="book__save">save vs Airbnb/Vrbo</p>
     <p>Same house,  no  platform  markup.</p> <p data-xmas10 style="margin:1rem 0;padding:.85rem 1rem;border:1px solid currentColor;border-radius:.75rem"><strong>Holiday treat:</strong> save 10% with code <strong>XMAS10</strong> when you book direct by December 31, 2026 — stay anytime in 2027.</p> <p><strong>Cancellation policy:</strong> 100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.</p> <script is:inline>if (Date.now() >= Date.parse('2027-01-01T00:00:00-06:00')) document.querySelectorAll('[data-xmas10]').forEach((el) => el.remove());</script>
     <ol class="book__steps">
@@ -177,7 +177,6 @@ const formKey = site.forms.web3formsKey;
   .book__side { background: var(--signal); color: var(--white); padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
   .book__side h2 { font-size: clamp(2.3rem, 4.2vw, 3.8rem); margin-bottom: 1.75rem; }
   /* Big white line, then a navy script line tucked up under it so the two overlap. */
-  .book__title .accent { display: block; color: var(--navy); font-size: 1.15em; line-height: 0.9; margin: -0.28em 0 0 0.6em; transform: rotate(-4deg); transform-origin: left center; position: relative; }
   .book__side p { max-width: 26rem; font-size: 1.05rem; }
   .book__steps { list-style: none; counter-reset: s; padding: 0; margin: 2.5rem 0 0; max-width: 26rem; }
   .book__steps li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; padding: 1rem 0; border-top: 1px solid rgba(255,255,255,.35); }
