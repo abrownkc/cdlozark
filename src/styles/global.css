@@ -123,3 +123,7 @@ html[data-type='editorial'] h2.display:not(.loud) { font-stretch: 100%; font-wei
   font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch, 100%);
   color: transparent; -webkit-text-stroke: 1.5px currentColor; line-height: 0.8; letter-spacing: -0.02em;
 }
+
+/* Andy QA: orange script UNDER headline, slight overlap like hero, globally (not above). */
+:is(h1,h2,h3):has(> .accent--over) { display: flex; flex-direction: column; }
+:is(h1,h2,h3) > .accent--over { order: 2; align-self: flex-start; margin: -0.32em 0 0 0.12em !important; }
