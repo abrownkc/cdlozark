@@ -112,7 +112,7 @@ const jsonLd = {
     <meta name="twitter:image" content={shareUrl} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
      <link  rel="preconnect"  href="https://fonts.googleapis.com"  />
-         <link  rel="preconnect"  href="https://fonts.gstatic.com"  crossorigin  /> 
+         <link  rel="preconnect"  href="https://fonts.gstatic.com"  crossorigin /> <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} /> 
              </head><body>
   <Header  overlay={headerOverlay}  />
   <main><slot  /></main>
