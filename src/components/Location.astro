@@ -3,10 +3,10 @@
  * Homepage: selling spots. During Your Stay: practical spots (same component, different props).
  * Hover/tap/focus a card highlights its pin and opens the popup; popup/card directions open Google Maps. */
 import { localSpots, site } from '../data/site';
-import Icon from './Icon.astro';
+import Icon from './Icon.astro';import { practicalSpots } from '../data/guide';
 interface Spot { name: string; category: string; icon: string; address: string; lat: number; lon: number; note?: string; car?: string; water?: string; links?: { website?: string; facebook?: string; instagram?: string } }
 interface Props { spots?: Spot[]; id?: string; kicker?: string; title?: string; lede?: string }
-const { spots = localSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
+const { spots: _passedSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
 const a = site.address;
 const full = a.street + ', ' + a.city + ', ' + a.region + ' ' + a.postalCode;
 const home = { name: site.name, category: 'You are here', icon: '🏠', address: full, lat: site.geo.lat, lon: site.geo.lon };
@@ -14,14 +14,26 @@ const dir = (s: Spot) => 'https://www.google.com/maps/dir/?api=1&origin=' + enco
 const openUrl = 'https://www.google.com/maps/search/?api=1&query=' + site.geo.lat + ',' + site.geo.lon;
 const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
 const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
+// Same locations on both map pages: union of homepage + During Your Stay spots, deduped by name.
+const groupColors: Record<string, string> = { 'Food & drink': '#e4572e', 'Groceries & supplies': '#2e933c', 'Gas, bait & marinas': '#1d7fb8', 'Boat & ramp': '#7b4ba8', 'Help & health': '#c2185b' };
+function groupOf(s: Spot) { const c = (s.category + ' ' + s.name).toLowerCase(); if (/urgent|pharmacy|hospital|clinic/.test(c)) return 'Help & health'; if (/grocery|market|hardware|liquor|walmart|dollar|store/.test(c)) return 'Groceries & supplies'; if (/gas|marina|bait|fuel/.test(c)) return 'Gas, bait & marinas'; if (/boat|ramp|repair|tow/.test(c)) return 'Boat & ramp'; return 'Food & drink'; }
+const merged = new Map<string, Spot>();
+for (const s of [...localSpots, ...practicalSpots] as Spot[]) { const k = s.name.toLowerCase().replace(/[^a-z0-9]/g, ''); const prev = merged.get(k); if (!prev) merged.set(k, { ...s }); else { prev.category = [...new Set([prev.category, s.category])].join(' · '); prev.note = [prev.note, s.note].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '); prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links }; } }
+const spots = [...merged.values()].map((s) => { const group = groupOf(s); return { ...s, group, color: groupColors[group] }; });
+const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group === g));
 ---
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
 <section class="loc" id={id}>
   <div class="wrap">
     <p class="loc__kicker">{kicker}</p>
     <h2 class="display loc__title">{title}</h2>
     <p class="loc__lede">{lede}</p>
-    <div class="loc__grid">
+    <div class="loc__filters" role="group" aria-label="Filter map locations by category">
+        <button type="button" class="loc__chip is-on" data-filter="all" aria-pressed="true">All places</button>
+        {groups.map((g) => (<button type="button" class="loc__chip" data-filter={g} aria-pressed="false"><span class="loc__dot" style={`background:${groupColors[g]}`}></span>{g}</button>))}
+      </div>
+      <div class="loc__grid">
       <div class="loc__map nearby-map" data-home={JSON.stringify(home)} data-spots={JSON.stringify(spots)} aria-label={'Map of ' + site.name + ' and nearby spots'}></div>
       <div class="loc__side">
         <article class="spot spot--home is-active" data-spot="-1" tabindex="0">
@@ -30,7 +42,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
           <p class="spot__links"><a href={openUrl} target="_blank" rel="noopener">Open in Google Maps ↗</a></p></div>
         </article>
         {spots.map((s, i) => (
-          <article class="spot" data-spot={i} tabindex="0">
+          <article class="spot" data-spot={i} data-group={s.group} style={`--pin:${s.color}`} tabindex="0">
             <span class="spot__icon" aria-hidden="true">{s.icon}</span>
             <div>
               <p class="spot__cat">{s.category}</p>
@@ -52,6 +64,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
   </div>
 </section>
 <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script is:inline src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script is:inline>
 (function () {
   if (!window.L) return;
@@ -66,24 +79,28 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
       return '<a class="nearby-popup" href="' + url + '" target="_blank" rel="noopener"><strong>' + s.icon + ' ' + s.name + '</strong><span>' + s.category + '</span><span>' + s.address + '</span><span class="nearby-popup__cta">' + (isHome ? 'Open in Google Maps ↗' : 'Directions in Google Maps ↗') + '</span></a>';
     }
     function marker(s, isHome) {
-      var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
-      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).addTo(map).bindPopup(popup(s, isHome));
+      var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin" style="background:' + (s.color || '#123a5f') + '"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
+      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 280, offset: [0, -20], autoPanPadding: [48, 72], keepInView: true });
     }
-    var markers = [marker(home, true)].concat(spots.map(function (s) { return marker(s, false); }));
+    var cluster = L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true, disableClusteringAtZoom: 15, maxClusterRadius: 56, iconCreateFunction: function (c) { return L.divIcon({ className: 'loc-cluster', html: '<span>' + c.getChildCount() + '</span>', iconSize: [38, 38] }); } }).addTo(map) : null;
+        var markers = [marker(home, true)].concat(spots.map(function (s) { return marker(s, false); }));
+        markers[0].addTo(map);
+        markers.slice(1).forEach(function (m) { if (cluster) cluster.addLayer(m); else m.addTo(map); });
     map.fitBounds(L.latLngBounds(markers.map(function (m) { return m.getLatLng(); })).pad(0.12));
     var cards = Array.prototype.slice.call(section.querySelectorAll('[data-spot]'));
     function activate(i, open) {
       cards.forEach(function (c) { c.classList.toggle('is-active', Number(c.dataset.spot) === i); });
-      markers.forEach(function (m, j) { var e = m.getElement(); if (e) e.classList.toggle('is-active', j === i + 1); });
-      if (open && markers[i + 1]) markers[i + 1].openPopup();
+      markers.forEach(function (m, j) { m.setZIndexOffset(j === i + 1 ? 3000 : j === 0 ? 1000 : 0); var e = m.getElement(); if (e) e.classList.toggle('is-active', j === i + 1); });
+      if (open && markers[i + 1]) { var m = markers[i + 1]; var show = function () { m.setZIndexOffset(3000); m.openPopup(); var e = m.getElement(); if (e) e.classList.add('is-active'); }; if (cluster && i >= 0 && cluster.hasLayer(m)) { cluster.zoomToShowLayer(m, function () { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 }); setTimeout(show, 700); }); } else { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 }); setTimeout(show, 700); } }
     }
     cards.forEach(function (card) {
       var i = Number(card.dataset.spot);
-      card.addEventListener('mouseenter', function () { activate(i, true); });
+      card.addEventListener('mouseenter', function () { activate(i, false); });
       card.addEventListener('focus', function () { activate(i, true); });
       card.addEventListener('click', function (e) { if (!e.target.closest('a')) activate(i, true); });
     });
-    markers.forEach(function (m, j) { m.on('click', function () { activate(j - 1, false); }); });
+    markers.forEach(function (m, j) { m.on('click', function () { activate(j - 1, false); m.setZIndexOffset(3000); }); });
+        section.querySelectorAll('[data-filter]').forEach(function (btn) { btn.addEventListener('click', function () { var f = btn.getAttribute('data-filter'); section.querySelectorAll('[data-filter]').forEach(function (b) { var on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); cards.forEach(function (card) { card.style.display = f === 'all' || card.getAttribute('data-group') === f ? '' : 'none'; }); if (cluster) { cluster.clearLayers(); spots.forEach(function (s, i) { if (f === 'all' || s.group === f) cluster.addLayer(markers[i + 1]); }); } else { spots.forEach(function (s, i) { if (f === 'all' || s.group === f) markers[i + 1].addTo(map); else map.removeLayer(markers[i + 1]); }); } map.closePopup(); }); });
   });
 })();
 </script>
@@ -91,7 +108,15 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
   .loc { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--paper); }
   .loc__kicker { text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .8rem; color: var(--signal); margin: 0 0 .5rem; }
   .loc__title { margin: 0 0 .75rem; }
-  .loc__lede { max-width: 62ch; color: var(--muted); margin: 0 0 2rem; }
+  .loc__lede { max-width: 62ch; color: var(--muted); margin: 0 0 1rem; }
+  .loc__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+  .loc__chip { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 44px; }
+  .loc__chip.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .loc__dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .loc-cluster { background: transparent; border: 0; }
+  .loc-cluster span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(11,31,58,.35); }
+  .spot__icon { background: var(--pin, transparent); border-radius: 50%; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; flex: none; }
+  .leaflet-marker-icon.is-active .nearby-pin { transform: scale(1.25); box-shadow: 0 0 0 4px rgba(228,87,46,.45), 0 6px 18px rgba(11,31,58,.4); }
   .loc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  .loc__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 2rem; align-items: start; }
   .loc__map { position: sticky; top: 92px; height: min(74vh, 680px); min-height: 520px; border-radius: 20px; overflow: hidden; border: 1px solid var(--rule); z-index: 0; background: var(--paper-dark); }
   .loc__side { display: grid; gap: 1rem; }
