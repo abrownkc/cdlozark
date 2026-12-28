@@ -1,38 +1,73 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
-const rules = [
-  ['Guests', `Maximum ${site.stats.maxGuests} overnight guests. Everyone staying must be listed on the reservation. Primary guest must be 21+.`],
-  ['Quiet hours', '10:00pm – 8:00am. Sound carries over the water, so please keep music on the decks and dock low after 10.'],
-  ['Events', 'No outside events, parties with non-registered guests, or extra visitors without written approval.'],
-  ['The lake & dock', 'Swim at your own risk. No lifeguard. Children must be supervised at all times on the dock and in the water. Life jackets strongly recommended. No diving off the dock.'],
-  ['Boats', 'Boats must fit the 12′ × 32′ slip. Boat owners are responsible for their own watercraft, insurance and safe operation.'],
-  ['Smoking', 'No smoking or vaping indoors. Outdoors only, away from doors and windows.'],
-  ['Pets', 'Welcome with approval, up to 2. $245 pet fee per stay. Let us know when you book.'],
-  ['Check-in / out', 'Check-in 4:00pm · Check-out 10:00am.'],
-  ['Minimum stay', '3 nights from Memorial Day weekend through mid-September. 2 nights the rest of the year.'],
-  ['Damage', 'Please report any damage right away. Guests are responsible for damage beyond normal wear and tear.'], ['Cancellation', 'Direct bookings: 100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.'],
+// Rules matched to the OwnerRez direct terms and the Airbnb/Vrbo listings (Dec 2026).
+const phases = [
+  { id: 'before', icon: '🧳', title: 'Before you arrive', cards: [
+    ['👥', 'Guests', `Maximum ${site.stats.maxGuests} overnight guests. Everyone staying must be listed on the reservation. Primary guest must be 21+.`],
+    ['🕓', 'Check-in / out', 'Check-in 4:00pm · Check-out 10:00am.'],
+    ['📅', 'Minimum stay', '3 nights from Memorial Day weekend through mid-September. 2 nights the rest of the year.'],
+    ['🐾', 'Pets', 'Welcome with approval, up to 2. $245 pet fee per stay. Let us know when you book.'],
+    ['↩️', 'Cancellation', 'Direct bookings: 100% refund more than 45 days before check-in, 50% refund 15–45 days before check-in, no refund within 15 days of check-in.'],
+  ]},
+  { id: 'during', icon: '🏡', title: 'During your stay', cards: [
+    ['🌙', 'Quiet hours', '10:00pm – 8:00am. Sound carries over the water, so please keep music on the decks and dock low after 10.'],
+    ['🎉', 'Events', 'No outside events, parties with non-registered guests, or extra visitors without written approval.'],
+    ['🏊', 'The lake & dock', 'Swim at your own risk. No lifeguard. Children must be supervised at all times on the dock and in the water. Life jackets strongly recommended. No diving off the dock.'],
+    ['🚤', 'Boats', 'Boats must fit the 12′ × 32′ slip. Boat owners are responsible for their own watercraft, insurance and safe operation.'],
+    ['🚭', 'Smoking', 'No smoking or vaping indoors. Outdoors only, away from doors and windows.'],
+    ['📸', 'Photography', 'Commercial photography and filming are allowed.'],
+    ['🛠️', 'Damage', 'Please report any damage right away. Guests are responsible for damage beyond normal wear and tear.'],
+  ]},
+  { id: 'home', icon: '🏠', title: 'Before you head home', cards: [
+    ['🍽️', 'Dishes', 'Please load and start the dishwasher before you leave.'],
+    ['🧺', 'Towels', 'Please throw dirty towels in the laundry room.'],
+    ['🗑️', 'Trash', 'Gather all trash and recyclables and put them in the cans on the side of the house.'],
+    ['🔒', 'Lock up', 'Please lock up on your way out.'],
+    ['🕙', 'Check-out', 'Check-out is 10:00am.'],
+  ]},
 ];
 ---
 <Base headerOverlay={false} title="House Rules & Policies" description="House rules, safety and booking policies for Casa Del Lago at Lake of the Ozarks.">
   <section class="rules">
     <div class="wrap narrow">
-      <h1 class="display">House rules</h1>      <p class="lead">A few simple rules keep the house great for every group and keep us on good terms with the neighbors. The full rental agreement is signed online at booking.</p>
-      <dl>
-        {rules.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
-      </dl>
+      <h1 class="display">House rules</h1>
+      <p class="lead">A few simple rules keep the house great for every group and keep us on good terms with the neighbors. The full rental agreement is signed online before arrival.</p>
+      <ol class="timeline">
+        {phases.map((p, i) => (
+          <li class="phase" id={p.id}>
+            <div class="phase__rail" aria-hidden="true"><span class="phase__dot">{p.icon}</span>{i < phases.length - 1 && <span class="phase__line"></span>}</div>
+            <div class="phase__body">
+              <h2><span class="phase__step">Step {i + 1}</span>{p.title}</h2>
+              <div class="cards">
+                {p.cards.map(([icon, k, v]) => (
+                  <article class="card"><span class="card__icon" aria-hidden="true">{icon}</span><div><h3>{k}</h3><p>{v}</p></div><span class="card__check" aria-hidden="true">✓</span></article>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 </Base>
-
 <style>
   .rules { padding: clamp(4rem, 8vw, 6rem) 0; }
-  .narrow { max-width: 900px; }
+  .narrow { max-width: 960px; }
   h1 { font-size: clamp(2.8rem, 7vw, 5.5rem); margin-bottom: 1.5rem; }
-  .lead { color: var(--muted); font-size: 1.15rem; max-width: 36rem; }
-  dl { display: grid; grid-template-columns: 200px 1fr; margin-top: 3rem; border-top: 2px solid var(--navy); }
-  dt, dd { padding: 1.1rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
-  dt { font-weight: 700; }
-  dd { color: var(--muted); }
-  @media (max-width: 600px) { dl { grid-template-columns: 1fr; } dt { border-bottom: 0; padding-bottom: 0; } }
+  .lead { color: var(--muted); font-size: 1.15rem; max-width: 42rem; }
+  .timeline { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 2.75rem; }
+  .phase { display: grid; grid-template-columns: 56px 1fr; gap: 1.25rem; }
+  .phase__rail { display: flex; flex-direction: column; align-items: center; }
+  .phase__dot { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; font-size: 1.5rem; flex: none; box-shadow: 0 8px 20px rgba(11,31,58,.25); }
+  .phase__line { width: 3px; flex: 1; margin-top: .5rem; border-radius: 3px; background: linear-gradient(var(--navy), var(--rule)); }
+  .phase h2 { margin: .35rem 0 1.1rem; font-size: clamp(1.6rem, 3.5vw, 2.2rem); display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
+  .phase__step { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--signal, #e4572e); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; }
+  .card { position: relative; display: flex; gap: .9rem; background: var(--white, #fff); border: 1.5px solid var(--rule); border-radius: 18px; padding: 1.1rem 2.2rem 1.1rem 1.1rem; }
+  .card__icon { width: 2.6rem; height: 2.6rem; flex: none; display: grid; place-items: center; font-size: 1.3rem; background: var(--paper, #faf7f2); border-radius: 50%; }
+  .card h3 { margin: .15rem 0 .35rem; font-size: 1.02rem; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.55; font-size: .95rem; }
+  .card__check { position: absolute; top: .8rem; right: .9rem; width: 1.35rem; height: 1.35rem; display: grid; place-items: center; border-radius: 50%; background: #e7f6ec; color: #2e933c; font-weight: 900; font-size: .8rem; }
+  @media (max-width: 600px) { .phase { grid-template-columns: 42px 1fr; gap: .85rem; } .phase__dot { width: 42px; height: 42px; font-size: 1.15rem; } .cards { grid-template-columns: 1fr; } }
 </style>
