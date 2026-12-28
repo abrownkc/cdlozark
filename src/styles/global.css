@@ -126,4 +126,4 @@ html[data-type='editorial'] h2.display:not(.loud) { font-stretch: 100%; font-wei
 
 /* Andy QA: orange script UNDER headline, slight overlap like hero, globally (not above). */
 :is(h1,h2,h3):has(> .accent--over) { display: flex; flex-direction: column; }
-:is(h1,h2,h3) > .accent--over { order: 2; align-self: flex-start; margin: -0.32em 0 0 0.12em !important; }
+:is(h1,h2,h3) > .accent--over { order: 2; align-self: flex-start; margin: -0.18em 0 0 0.12em !important; }
