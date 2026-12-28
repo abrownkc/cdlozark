@@ -156,7 +156,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   .header .header__menu { margin-right: 0; padding: 0.5rem 0 0.5rem 0.5rem; }
   .brand { white-space: nowrap; }
   .brand :global(.logo) { white-space: nowrap; }
-  :global(html:has(.subnav)) { scroll-padding-top: 112px; }
+  :global(html) { scroll-padding-top: 76px; } :global(html:has(.subnav)) { scroll-padding-top: 112px; }
   :global(.header nav a.is-active) { color: #fff; box-shadow: inset 0 -2px 0 var(--signal); }
   :global(.subnav) {
     max-height: 0; opacity: 0; overflow: hidden; pointer-events: none;
@@ -185,11 +185,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   (() => {
     const header = document.querySelector('.header');
     if (!header || header.querySelector('.subnav')) return;
-    const items = [
-      ['photos', 'Photos'], ['dock', 'Dock'], ['house', 'House'],
-      ['reviews', 'Reviews'], ['nearby', 'Nearby'], ['about', 'About'],
-      ['book', 'Book'], ['faq', 'FAQ'],
-    ].filter(([id]) => document.getElementById(id));
+    const pagePath = location.pathname.replace(/\/$/, '') || '/'; const sets = { '/': [['photos','Photos'],['dock','Dock'],['house','House'],['reviews','Reviews'],['nearby','Nearby'],['about','About'],['book','Book'],['faq','FAQ']], '/during-your-stay': [['getting-around','Getting around'],['house-notes','House notes'],['dock-lake','Dock & lake'],['food-supplies','Food & supplies'],['nearby','Nearby map'],['emergency','In an emergency']] }; const items = (sets[pagePath] || []).filter(([id]) => document.getElementById(id));
     if (items.length < 3) return;
     const nav = document.createElement('nav');
     nav.className = 'subnav';
@@ -202,7 +198,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
       a.href = '#' + id;
       a.textContent = label;
       a.dataset.section = id;
-      inner.append(a);
+      a.addEventListener('click', () => setActive(id)); inner.append(a);
       return a;
     });
     header.append(nav);
@@ -227,7 +223,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
       });
     };
     const update = () => {
-      const y = window.scrollY + 140;
+      const y = window.scrollY + 120;
       let id = '';
       for (const [sid] of items) {
         const el = document.getElementById(sid);
