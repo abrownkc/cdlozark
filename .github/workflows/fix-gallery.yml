@@ -17,7 +17,7 @@ jobs:
           site = pathlib.Path('src/data/site.ts')
           s = site.read_text()
           new_keys = ['kitchenSink','primaryBedroom2','laundryRoom','queenBedroom2','kingBedroom2','basementBar','dockNoodles','towels','lakeBurger','millCreekCove','millCreekCoveView','millCreekCove2']
-          if 'kitchenSink,' not in s:
+          if chr(10) + '  kitchenSink,' not in s:
               entries = ''.join('  ' + k + ',\n' for k in new_keys)
               s, n = re.subn(r'(export const photos[^=]*=[ ]*[{])', lambda m: m.group(1) + '\n' + entries, s, count=1)
               assert n == 1, 'photos object not found'
