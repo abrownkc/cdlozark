@@ -9,7 +9,7 @@ const FACTS =
 export const extraFaqs = [
  {
     q: 'How old does the primary guest need to be?',
-    a: 'The primary guest must be 21 or older. Quiet hours are 10pm to 8am, so evenings on the decks and dock stay relaxed for everyone on the cove.',
+    a: 'The primary guest must be 21 or  older.',
   },
 ] as const;
 
