@@ -14,11 +14,11 @@ const dir = (s: Spot) => 'https://www.google.com/maps/dir/?api=1&origin=' + enco
 const openUrl = 'https://www.google.com/maps/search/?api=1&query=' + site.geo.lat + ',' + site.geo.lon;
 const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
 const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
-// Same locations on both map pages: union of homepage + During Your Stay spots, deduped by name.
+// Homepage Nearby: only the original few localSpots. During Your Stay (spots passed in): ALL locations — local + practical + passed, deduped by name.
 const groupColors: Record<string, string> = { 'Food & drink': '#d4462a', 'Groceries & supplies': '#2e933c', 'Gas, bait & marinas': '#1d7fb8', 'Boat & ramp': '#7b4ba8', 'Help & health': '#c2185b' };
 function groupOf(s: Spot) { const c = (s.category + ' ' + s.name).toLowerCase(); if (/restaurant|bar & grill|beach bar/.test(c)) return 'Food & drink'; if (/urgent|pharmacy|hospital|clinic/.test(c)) return 'Help & health'; if (/grocery|market|hardware|liquor|walmart|dollar|store/.test(c)) return 'Groceries & supplies'; if (/gas|marina|bait|fuel/.test(c)) return 'Gas, bait & marinas'; if (/boat|ramp|repair|tow/.test(c)) return 'Boat & ramp'; return 'Food & drink'; }
 const merged = new Map<string, Spot>();
-for (const s of [...localSpots, ...practicalSpots] as Spot[]) { const k = s.name.toLowerCase().replace(/[^a-z0-9]/g, ''); const prev = merged.get(k); if (!prev) merged.set(k, { ...s }); else { prev.category = [...new Set([prev.category, s.category])].join(' · '); prev.note = [prev.note, s.note].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '); prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links }; } }
+for (const s of (_passedSpots ? [...localSpots, ...practicalSpots, ..._passedSpots] : [...localSpots]) as Spot[]) { const k = s.name.toLowerCase().replace(/[^a-z0-9]/g, ''); const prev = merged.get(k); if (!prev) merged.set(k, { ...s }); else { prev.category = [...new Set([prev.category, s.category])].join(' · '); prev.note = [prev.note, s.note].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '); prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links }; } }
 const spots = [...merged.values()].map((s) => { const group = groupOf(s); return { ...s, group, color: groupColors[group] }; });
 const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group === g));
 ---
@@ -88,7 +88,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
         markers.slice(1).forEach(function (m) { if (cluster) cluster.addLayer(m); else m.addTo(map); });
     map.fitBounds(L.latLngBounds(markers.map(function (m) { return m.getLatLng(); })).pad(0.12));
     var cards = Array.prototype.slice.call(section.querySelectorAll('[data-spot]'));
-    function activate(i, open) {
+    function fitCasa(point) { map.stop(); var b = L.latLngBounds([[home.lat, home.lon]]); if (point) b.extend(point); map.flyToBounds(b, { padding: [56, 56], maxZoom: 14, duration: .8 }); } function activate(i, open) {
       cards.forEach(function (c) { c.classList.toggle('is-active', Number(c.dataset.spot) === i); });
       markers.forEach(function (m, j) { m.setZIndexOffset(j === i + 1 ? 3000 : j === 0 ? 1000 : 0); var e = m.getElement(); if (e) e.classList.toggle('is-active', j === i + 1); });
       if (open && markers[i + 1]) { var m = markers[i + 1]; var show = function () { m.setZIndexOffset(3000); m.openPopup(); var e = m.getElement(); if (e) e.classList.add('is-active'); }; if (cluster && i >= 0 && cluster.hasLayer(m)) { cluster.zoomToShowLayer(m, function () { var z = Math.max(map.getZoom(), 15); var pt = map.project(m.getLatLng(), z); pt.y -= 120; map.flyTo(map.unproject(pt, z), z, { duration: 0.6 }); setTimeout(show, 700); }); } else { var z = Math.max(map.getZoom(), 15); var pt = map.project(m.getLatLng(), z); pt.y -= 120; map.flyTo(map.unproject(pt, z), z, { duration: 0.6 }); setTimeout(show, 700); } }
