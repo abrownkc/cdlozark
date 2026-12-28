@@ -67,7 +67,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
     }
     function marker(s, isHome) {
       var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
-      return L.marker([s.lat, s.lon], { icon: icon, title: s.name }).addTo(map).bindPopup(popup(s, isHome));
+      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).addTo(map).bindPopup(popup(s, isHome));
     }
     var markers = [marker(home, true)].concat(spots.map(function (s) { return marker(s, false); }));
     map.fitBounds(L.latLngBounds(markers.map(function (m) { return m.getLatLng(); })).pad(0.12));
@@ -92,7 +92,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
   .loc__kicker { text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .8rem; color: var(--signal); margin: 0 0 .5rem; }
   .loc__title { margin: 0 0 .75rem; }
   .loc__lede { max-width: 62ch; color: var(--muted); margin: 0 0 2rem; }
-  .loc__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 2rem; align-items: start; }
+  .loc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  .loc__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 2rem; align-items: start; }
   .loc__map { position: sticky; top: 92px; height: min(74vh, 680px); min-height: 520px; border-radius: 20px; overflow: hidden; border: 1px solid var(--rule); z-index: 0; background: var(--paper-dark); }
   .loc__side { display: grid; gap: 1rem; }
   .spot { display: flex; gap: 1rem; padding: 1.1rem 1.2rem; background: var(--white); border: 1px solid var(--rule); border-radius: 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
