@@ -21,10 +21,10 @@ const phases = [
   ]},
   { id: 'home', icon: '🏠', title: 'Before you head home', cards: [
     ['🍽️', 'Dishes', 'Please load and start the dishwasher before you leave.'],
-    ['🧺', 'Towels', 'Please throw dirty towels in the laundry room.'],
+
     ['🗑️', 'Trash', 'Gather all trash and recyclables and put them in the cans on the side of the house.'],
-    ['🔒', 'Lock up', 'Please lock up on your way out.'],
-    ['🕙', 'Check-out', 'Check-out is 10:00am.'],
+    ['🔒', 'Lock up', 'Lock the front door deadbolt only when you leave. Your check-in email has the code and the lockup instructions.'],
+    ['🕙', 'Check-out', 'Check-out is 10:00am. Want to stay later? Email us about late check-out. Need early or late? Ask. If the calendar allows, we say yes, even last minute.'],
   ]},
 ];
 ---
@@ -36,7 +36,7 @@ const phases = [
       <ol class="timeline">
         {phases.map((p, i) => (
           <li class="phase" id={p.id}>
-            <div class="phase__rail" aria-hidden="true"><span class="phase__dot">{p.icon}</span>{i < phases.length - 1 && <span class="phase__line"></span>}</div>
+            <div class="phase__rail" aria-hidden="true"><span class="phase__dot">{p.icon}</span><span class="phase__line"></span></div>
             <div class="phase__body">
               <h2><span class="phase__step">Step {i + 1}</span>{p.title}</h2>
               <div class="cards">
@@ -60,7 +60,7 @@ const phases = [
   .phase { display: grid; grid-template-columns: 56px 1fr; gap: 1.25rem; }
   .phase__rail { display: flex; flex-direction: column; align-items: center; }
   .phase__dot { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; font-size: 1.5rem; flex: none; box-shadow: 0 8px 20px rgba(11,31,58,.25); }
-  .phase__line { width: 3px; flex: 1; margin-top: .5rem; border-radius: 3px; background: linear-gradient(var(--navy), var(--rule)); }
+  .phase__line { width: 3px; flex: 1; margin-top: .5rem; border-radius: 3px; background: linear-gradient(var(--navy), var(--rule)); } .phase:not(:last-child) .phase__line { margin-bottom: -2.75rem; } .phase:last-child .phase__line { background: linear-gradient(var(--navy), transparent); }
   .phase h2 { margin: .35rem 0 1.1rem; font-size: clamp(1.6rem, 3.5vw, 2.2rem); display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
   .phase__step { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--signal, #e4572e); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; }
