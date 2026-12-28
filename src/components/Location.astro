@@ -7,7 +7,7 @@ const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagra
 const a = site.address;
 const full = `${a.street}, ${a.city}, ${a.region} ${a.postalCode}`;
 const q = encodeURIComponent(`${site.geo.lat},${site.geo.lon}`); /* Google-verified pin; consistent with schema */
-const mapSrc = site.map.myMapsEmbedUrl || `https://www.google.com/maps?q=${q}&z=15&output=embed`;
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.name + ', ' + full)}&t=&z=16&ie=UTF8&iwloc=B&output=embed`;
 const openUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
 const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
 ---
@@ -113,4 +113,10 @@ const dirUrl=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
     .spots__links { grid-column: 1 / -1; grid-row: 2; margin: 0.45rem 0 0 -4px; }
     .spots__note { grid-column: 1 / -1; grid-row: 3; margin-top: 0.4rem; }
   }
+</style>
+
+<style>
+  /* Andy QA: Casa pin/label always visible, even while Google iframe loads. */
+  .loc__map { position: relative; }
+  .loc__map::before { content: '📍 Casa Del Lago · 29461 Mill Creek Marina Rd'; position: absolute; z-index: 2; top: 0.75rem; left: 0.75rem; max-width: calc(100% - 1.5rem); padding: 0.55rem 0.8rem; background: var(--navy, #0a2e4e); color: #fff; font: 700 0.85rem/1.25 var(--font-body, sans-serif); border-left: 4px solid var(--signal, #e4572e); pointer-events: none; }
 </style>
