@@ -26,7 +26,7 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
     <h1 class:list={['display', { 'hero__title--script': headlineAccent }]}>{headline}{headlineAccent && <> <span class="accent">{headlineAccent}</span></>}</h1>
     <div class="hero__row">
       <div class="hero__text">
-        <p class="hero__sub">{subhead}</p>
+        <p class="hero__sub">{subhead}</p> <p data-xmas10 style="display:inline-block;margin-top:.75rem;padding:.45rem .8rem;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(6,20,42,.45);font-size:.95rem">🎄 Book direct by Dec 31: <strong>10% off</strong> any 2027 stay with code <strong>XMAS10</strong></p> <script is:inline>if (Date.now() >= Date.parse('2027-01-01T00:00:00-06:00')) document.querySelectorAll('[data-xmas10]').forEach((el) => el.remove());</script>
         <a class="wx" data-wx hidden href={`https://weather.com/weather/tenday/l/${site.geo.lat},${site.geo.lon}`} target="_blank" rel="noopener noreferrer" data-track="weather_forecast">
           <span class="wx__label">Today’s weather:</span>
           <span class="wx__now"><span class="wx__icon" data-wx-icon></span><strong data-wx-temp></strong> <span data-wx-text></span></span>
