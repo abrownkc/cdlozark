@@ -111,7 +111,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   <section class="g-boats" id="boats" aria-labelledby="boats-h">
     <Image src={photos.exteriorLakeside} alt="" class="g-boats__img" widths={[750, 1200, 1800]} sizes="100vw" />
     <div class="wrap g-boats__body">
-      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals <span class="accent">Get out on the water.</span></h2>
+      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals <span class="accent accent--over">Get out on the water.</span></h2>
       
       {(() => { const r = guide.boats.ramp; return (
         <article class="g-ramp">
@@ -178,7 +178,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   {[['supplies', 'Groceries & supplies', 'Forgot the ice?', guide.supplies, null], ['food', 'Food & drinks', 'Hungry yet?', restaurants, featured]].map(([id, title, script, places, feat]) => (
     <section class="g-sec" id={id as string} aria-labelledby={`${id}-h`}>
       <div class="wrap">
-        <h2 id={`${id}-h`} class="display g-title">{title as string} <span class="accent">{script as string}</span></h2>
+        <h2 id={`${id}-h`} class="display g-title">{title as string} <span class="accent accent--over">{script as string}</span></h2>
 
         {feat && (() => { const f = feat as Place; return (
           <article class="g-feature">
@@ -271,7 +271,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-head { position: relative; isolation: isolate; color: #fff; padding: clamp(4rem, 9vw, 7rem) 0 clamp(2.5rem, 5vw, 3.5rem); overflow: hidden; }
   .g-head__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6, 20, 42, 0.94) 0%, rgba(6, 20, 42, 0.8) 45%, rgba(6, 20, 42, 0.45) 100%); }
-  .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ffd27a; margin: 0 0 0.75rem; }
+  .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--signal); margin: 0 0 0.75rem; }
   h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); text-transform: none; line-height: 0.95; margin: 0 0 1.75rem; }
   .g-head .accent--over { font-size: 0.72em; }
   #outside .accent--over { transform: translate(2.75rem, 0.6em) rotate(-3deg); }
@@ -279,7 +279,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-lead { max-width: 38rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.88); margin: 0 0 2rem; }
   .g-jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; max-width: 46rem; }
   .g-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.9rem 0.4rem 0.75rem; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.82rem; text-align: center; backdrop-filter: blur(3px); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
-  .g-jump a :global(.icon) { color: #ffd27a; }
+  .g-jump a :global(.icon) { color: var(--signal); }
   .g-jump a:hover, .g-jump a:focus-visible { background: var(--signal); border-color: var(--signal); transform: translateY(-2px); }
   .g-jump a:hover :global(.icon) { color: #fff; }
 
@@ -304,7 +304,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-ramp__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
   .g-ramp__logo :global(img) { width: 100%; max-width: 140px; height: auto; }
   .g-ramp__body { padding: 1.25rem 1.5rem; }
-  .g-ramp__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #ffd27a; margin: 0 0 0.3rem; }
+  .g-ramp__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.3rem; }
   .g-ramp h3 { font-size: 1.25rem; margin: 0 0 0.35rem; }
   .g-ramp p { color: rgba(255, 255, 255, 0.85); margin: 0 0 0.45rem; }
   /* Name + tags on one line, drive time + address on the next, to keep the card short. */
@@ -312,16 +312,16 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-ramp__head h3, .g-ramp__head .g-tags { margin: 0; }
   .g-ramp__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-bottom: 0.45rem; }
   .g-ramp__meta p { margin: 0; }
-  .g-travel--light { color: #ffd27a !important; margin-bottom: 0.6rem !important; }
+  .g-travel--light { color: var(--signal) !important; margin-bottom: 0.6rem !important; }
   .g-tags--dark li { background: rgba(255, 255, 255, 0.12); color: #fff; }
   .g-links.g-links--light a { color: #fff; border-color: rgba(255, 255, 255, 0.45); }
-  .g-links.g-links--light a:hover, .g-links.g-links--light a:focus-visible { color: #ffd27a; border-color: #ffd27a; }
+  .g-links.g-links--light a:hover, .g-links.g-links--light a:focus-visible { color: var(--signal); border-color: var(--signal); }
 
   /* Sections */
   .g-sec { padding: clamp(3.5rem, 7vw, 5rem) 0 0; scroll-margin-top: 140px; }
   .g-title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0 0 2rem; }
   .g-title--light { color: #fff; }
-  .g-title--light .accent { color: #ff7448; }
+  .g-title--light .accent { color: var(--signal); }
 
   /* Cards */
   .g-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; }
@@ -330,7 +330,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-card__media > :global(img), .g-card__media picture :global(img) { position: absolute; inset: 0; }
   .g-card__media picture { display: contents; }
   .g-card__media :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .g-card__art { position: absolute; inset: 0; display: grid; place-items: center; color: #ffd27a; background: radial-gradient(circle at 50% 60%, #17345e 0%, var(--navy) 70%); }
+  .g-card__art { position: absolute; inset: 0; display: grid; place-items: center; color: var(--signal); background: radial-gradient(circle at 50% 60%, #17345e 0%, var(--navy) 70%); }
   .g-ico { position: absolute; left: 1.25rem; bottom: -19px; display: grid; place-items: center; width: 40px; height: 40px; background: var(--signal); color: #fff; box-shadow: 0 4px 12px rgba(6, 20, 42, 0.25); }
   .g-card__body { padding: 1.75rem 1.5rem 1.25rem; }
   /* Wi-Fi card: a phone's Wi-Fi settings screen with our network connected. Decorative; the text below says the same. */
@@ -369,7 +369,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-boats { position: relative; isolation: isolate; color: #fff; margin-top: clamp(3.5rem, 7vw, 5rem); padding: clamp(3.5rem, 7vw, 5rem) 0; scroll-margin-top: 140px; overflow: hidden; }
   .g-boats__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .g-boats::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(6, 20, 42, 0.86); }
-  .g-sub { display: flex; align-items: center; gap: 0.4rem; margin: -1rem 0 2rem; color: #ffd27a; font-weight: 600; }
+  .g-sub { display: flex; align-items: center; gap: 0.4rem; margin: -1rem 0 2rem; color: var(--signal); font-weight: 600; }
   .g-boats__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
   /* Both panels share rows (heading, chips, intro, logo cards, tip) so the logo cards line up side by side. */
   .g-boats__grid > .g-panel { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; align-content: start; }
@@ -378,12 +378,12 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-boats__grid .g-renters { align-self: stretch; }
   .g-panel { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); padding: 1.5rem; backdrop-filter: blur(4px); }
   .g-panel h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; margin: 0 0 0.9rem; }
-  .g-ico--gold { position: static; background: #ffd27a; color: var(--navy); box-shadow: none; }
+  .g-ico--gold { position: static; background: var(--signal); color: var(--navy); box-shadow: none; }
   .g-panel p { color: rgba(255, 255, 255, 0.85); }
   .g-tip--dark { color: #fff !important; }
 
   .g-types { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .g-types li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border: 1px solid rgba(255, 210, 122, 0.45); color: #ffd27a; font-weight: 700; font-size: 0.85rem; }
+  .g-types li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border: 1px solid rgba(212, 70, 42, 0.45); color: var(--signal); font-weight: 700; font-size: 0.85rem; }
   .g-renters { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
   .g-renters a { display: flex; flex-direction: column; height: 100%; background: #fff; color: var(--navy); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
   .g-renters a:hover, .g-renters a:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
@@ -429,7 +429,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-logo--none { height: 60px; }
   .g-logo--photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
   /* Category badge sits on the logo's bottom edge, so the name gets the card's full width. */
-  .g-badge { position: absolute; left: 1.3rem; bottom: -19px; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #ffd27a; box-shadow: 0 0 0 3px #fff; }
+  .g-badge { position: absolute; left: 1.3rem; bottom: -19px; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--signal); box-shadow: 0 0 0 3px #fff; }
   .g-place h3 { font-size: 1.02rem; margin: 0 0 0.3rem; line-height: 1.25; text-wrap: balance; }
   .g-place > * { align-self: start; }
   .g-place > .g-travel { margin-bottom: 0.75rem; }
