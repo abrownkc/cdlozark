@@ -311,7 +311,7 @@ export const localSpots: {
   links: { website?: string; facebook?: string; instagram?: string };
 }[] = [
   {
-    name: 'Lake Burger', category: 'Restaurant', icon: '🍔', address: '29475 Mill Creek Marina Rd, Gravois Mills, MO 65037', lat: 38.2555081, lon: -92.7680635, car: '60-sec walk', water: 'Next door',
+    name: 'Lake Burger', category: 'Restaurant & gas (water)', icon: '🍔', address: '29475 Mill Creek Marina Rd, Gravois Mills, MO 65037', lat: 38.2555081, lon: -92.7680635, car: '60-sec walk', water: 'Next door',
     note: 'Milkshakes, live music, even a water park. Far enough that you won’t hear the band from the dock.',
     links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
