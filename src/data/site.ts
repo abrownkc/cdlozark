@@ -396,7 +396,7 @@ export const reviews: Review[] = [
   { quote: 'Within walking to a burger joint. The house itself was perfect for friends and myself. Can’t wait to come back!', name: 'Trevor M.', source: 'VRBO', date: 'Mar 2023', tags: ['group'] },
 ];
 
-export const faqs = [
+export const faqs = [  {    q: 'What is the cancellation policy for direct bookings?',    a: '100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.',  },
   { q: 'How many people fit?', a: 'Nine sleep comfortably: two kings, a queen, a full fold-out and the deep couch. Up to 12 if the extras bring air mattresses. Each guest over 9 is $50 per night.' },
   { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
   { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. Rather float? There are 6 big noodle floats that hold up adults just fine. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
@@ -460,7 +460,7 @@ export const landingPages = [
   },
 ] as const;
 
-export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [
+export const gallery: { key: PhotoKey; alt: string; caption: string }[] = [ { key: 'aerialDock', alt: 'Private dock and boat slip on Lake of the Ozarks at Casa Del Lago', caption: 'Your private dock' },
   // The first 5 show on the page; the rest open with "View all photos".
   { key: 'exteriorLakeside', alt: 'Lakeside view of the stone house with two covered decks and walkway to the dock', caption: 'From the water' },
   { key: 'coveredDeck', alt: 'Covered upper deck with ceiling fans and a wide view of the lake', caption: 'Upper deck' },
