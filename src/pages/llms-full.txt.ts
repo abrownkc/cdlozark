@@ -19,7 +19,7 @@ export const GET: APIRoute = () => {
     '',
     '## Key facts',
     '',
-    `- Location: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country}, on a quiet cove at Lake of the Ozarks`,
+    `- Location: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country}, on a quiet cove at Lake of the Ozarks`, `- Coordinates: ${site.geo.lat}, ${site.geo.lon}`,
     '- Sleeps 9-12 (maximum 12) in 3 bedrooms (two king beds, one queen bed) and 3 bathrooms, with two living rooms',
     '- Private dock with 12 x 32 ft boat slip, swim platform and ladder',
     '- Pet-friendly: up to 2 pets, flat $245 pet fee per stay, fenced yard',
