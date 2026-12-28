@@ -15,7 +15,7 @@ const openUrl = 'https://www.google.com/maps/search/?api=1&query=' + site.geo.la
 const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
 const linkIcons = { website: 'globe', facebook: 'facebook', instagram: 'instagram' } as const;
 // Same locations on both map pages: union of homepage + During Your Stay spots, deduped by name.
-const groupColors: Record<string, string> = { 'Food & drink': '#e4572e', 'Groceries & supplies': '#2e933c', 'Gas, bait & marinas': '#1d7fb8', 'Boat & ramp': '#7b4ba8', 'Help & health': '#c2185b' };
+const groupColors: Record<string, string> = { 'Food & drink': '#d4462a', 'Groceries & supplies': '#2e933c', 'Gas, bait & marinas': '#1d7fb8', 'Boat & ramp': '#7b4ba8', 'Help & health': '#c2185b' };
 function groupOf(s: Spot) { const c = (s.category + ' ' + s.name).toLowerCase(); if (/restaurant|bar & grill|beach bar/.test(c)) return 'Food & drink'; if (/urgent|pharmacy|hospital|clinic/.test(c)) return 'Help & health'; if (/grocery|market|hardware|liquor|walmart|dollar|store/.test(c)) return 'Groceries & supplies'; if (/gas|marina|bait|fuel/.test(c)) return 'Gas, bait & marinas'; if (/boat|ramp|repair|tow/.test(c)) return 'Boat & ramp'; return 'Food & drink'; }
 const merged = new Map<string, Spot>();
 for (const s of [...localSpots, ...practicalSpots] as Spot[]) { const k = s.name.toLowerCase().replace(/[^a-z0-9]/g, ''); const prev = merged.get(k); if (!prev) merged.set(k, { ...s }); else { prev.category = [...new Set([prev.category, s.category])].join(' · '); prev.note = [prev.note, s.note].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '); prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links }; } }
@@ -80,7 +80,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     }
     function marker(s, isHome) {
       var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin" style="background:' + (s.color || '#123a5f') + '"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
-      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 280, offset: [0, -20], autoPanPaddingTopLeft: [24, 200], autoPanPaddingBottomRight: [24, 24], keepInView: true });
+      return L.marker([s.lat, s.lon], { icon: icon, title: s.name, zIndexOffset: isHome ? 1000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 280, offset: [0, -20], autoPan: false, autoPanPaddingTopLeft: [24, 200], autoPanPaddingBottomRight: [24, 24], keepInView: true });
     }
     var cluster = L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true, disableClusteringAtZoom: 15, maxClusterRadius: 56, iconCreateFunction: function (c) { return L.divIcon({ className: 'loc-cluster', html: '<span>' + c.getChildCount() + '</span>', iconSize: [38, 38] }); } }).addTo(map) : null;
         var markers = [marker(home, true)].concat(spots.map(function (s) { return marker(s, false); }));
@@ -91,7 +91,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     function activate(i, open) {
       cards.forEach(function (c) { c.classList.toggle('is-active', Number(c.dataset.spot) === i); });
       markers.forEach(function (m, j) { m.setZIndexOffset(j === i + 1 ? 3000 : j === 0 ? 1000 : 0); var e = m.getElement(); if (e) e.classList.toggle('is-active', j === i + 1); });
-      if (open && markers[i + 1]) { var m = markers[i + 1]; var show = function () { m.setZIndexOffset(3000); m.openPopup(); var e = m.getElement(); if (e) e.classList.add('is-active'); }; if (cluster && i >= 0 && cluster.hasLayer(m)) { cluster.zoomToShowLayer(m, function () { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 }); setTimeout(show, 700); }); } else { map.flyTo(m.getLatLng(), Math.max(map.getZoom(), 15), { duration: 0.6 }); setTimeout(show, 700); } }
+      if (open && markers[i + 1]) { var m = markers[i + 1]; var show = function () { m.setZIndexOffset(3000); m.openPopup(); var e = m.getElement(); if (e) e.classList.add('is-active'); }; if (cluster && i >= 0 && cluster.hasLayer(m)) { cluster.zoomToShowLayer(m, function () { var z = Math.max(map.getZoom(), 15); var pt = map.project(m.getLatLng(), z); pt.y -= 120; map.flyTo(map.unproject(pt, z), z, { duration: 0.6 }); setTimeout(show, 700); }); } else { var z = Math.max(map.getZoom(), 15); var pt = map.project(m.getLatLng(), z); pt.y -= 120; map.flyTo(map.unproject(pt, z), z, { duration: 0.6 }); setTimeout(show, 700); } }
     }
     cards.forEach(function (card) {
       var i = Number(card.dataset.spot);
@@ -99,7 +99,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
       card.addEventListener('focus', function () { activate(i, true); });
       card.addEventListener('click', function (e) { if (!e.target.closest('a')) activate(i, true); });
     });
-    markers.forEach(function (m, j) { m.on('click', function () { activate(j - 1, false); m.setZIndexOffset(3000); }); });
+    markers.forEach(function (m, j) { m.on('click', function () { activate(j - 1, true); m.setZIndexOffset(3000); }); });
         section.querySelectorAll('[data-filter]').forEach(function (btn) { btn.addEventListener('click', function () { var f = btn.getAttribute('data-filter'); section.querySelectorAll('[data-filter]').forEach(function (b) { var on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); cards.forEach(function (card) { card.style.display = f === 'all' || card.getAttribute('data-group') === f ? '' : 'none'; }); if (cluster) { cluster.clearLayers(); spots.forEach(function (s, i) { if (f === 'all' || s.group === f) cluster.addLayer(markers[i + 1]); }); } else { spots.forEach(function (s, i) { if (f === 'all' || s.group === f) markers[i + 1].addTo(map); else map.removeLayer(markers[i + 1]); }); } map.closePopup(); }); });
   });
 })();
@@ -132,11 +132,11 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   .spot__times { display: flex; gap: 1rem; margin: .55rem 0 0; font-weight: 600; font-size: .9rem; }
   .spot__links { display: flex; align-items: center; gap: .9rem; margin: .65rem 0 0; }
   .spot__links a { font-weight: 700; color: var(--signal); text-decoration: none; }
-  .spot--home .spot__links a { color: var(--signal-bright); }
+  .spot--home .spot__links a { color: var(--signal); }
   :global(.nearby-pin-wrap) { background: none; border: 0; }
   :global(.nearby-pin) { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); background: var(--white); border: 2px solid var(--navy); box-shadow: 0 4px 14px rgba(11,31,58,.35); font-size: 18px; }
   :global(.nearby-pin i) { font-style: normal; transform: rotate(45deg); }  :global(.nearby-pin-wrap.is-home .nearby-pin) { background: var(--signal); border-color: var(--white); }
-  :global(.nearby-pin-wrap.is-active .nearby-pin) { background: var(--signal-bright); border-color: var(--signal); scale: 1.22; }
+  :global(.nearby-pin-wrap.is-active .nearby-pin) { background: var(--signal); border-color: var(--signal); scale: 1.22; }
   :global(.nearby-popup) { display: grid; gap: .2rem; color: var(--ink); text-decoration: none; min-width: 190px; }
   :global(.nearby-popup__cta) { color: var(--signal); font-weight: 700; margin-top: .3rem; }
   @media (max-width: 900px) {
