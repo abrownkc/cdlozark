@@ -273,7 +273,9 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6, 20, 42, 0.94) 0%, rgba(6, 20, 42, 0.8) 45%, rgba(6, 20, 42, 0.45) 100%); }
   .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ffd27a; margin: 0 0 0.75rem; }
   h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); text-transform: none; line-height: 0.95; margin: 0 0 1.75rem; }
-  .g-head .accent--over { font-size: 0.72em; } /* long phrase: keep it on one line */
+  .g-head .accent--over { font-size: 0.72em; }
+  #outside .accent--over { transform: translate(2.75rem, 0.6em) rotate(-3deg); }
+  .accent--below { display: block; white-space: nowrap; margin-top: 0.35em; font-size: 0.62em; line-height: 1.1; } /* long phrase: keep it on one line */
   .g-lead { max-width: 38rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.88); margin: 0 0 2rem; }
   .g-jump { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; max-width: 46rem; }
   .g-jump a { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.9rem 0.4rem 0.75rem; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.25); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.82rem; text-align: center; backdrop-filter: blur(3px); transition: background 0.15s, border-color 0.15s, transform 0.15s; }
@@ -289,7 +291,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-facts li > span:last-child { font-size: 0.85rem; color: var(--muted); }
 
   /* Floating section menu */
-  .g-subnav { position: sticky; top: 76px; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); margin-top: 2rem; }
+  .g-subnav { position: sticky; top: 57px; margin-top: -1px; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); margin-top: 2rem; }
   .g-subnav__inner { display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
   .g-subnav__inner::-webkit-scrollbar { display: none; }
   .g-subnav a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.85rem 0.9rem; font-weight: 700; font-size: 0.9rem; color: var(--navy); text-decoration: none; white-space: nowrap; border-bottom: 3px solid transparent; transition: color 0.15s, border-color 0.15s; }
