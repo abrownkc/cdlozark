@@ -3,14 +3,14 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { site, photos, type PhotoKey } from '../data/site';
-import { guide, type GuideItem, type Place } from '../data/guide';
+import { guide, practicalSpots, type GuideItem, type Place } from '../data/guide';import Location from '../components/Location.astro';
 
 const jump = [
   ['inside', 'Inside', 'tv'],
   ['outside', 'Decks & dock', 'speaker'],
   ['boats', 'Boats & ramp', 'pontoon'],
   ['supplies', 'Groceries', 'shopping-cart'],
-  ['food', 'Food & drinks', 'utensils'],
+  ['food', 'Food & drinks', 'utensils'], ['practical', 'Practical map', 'map-pin'],
 ];
 const facts = [
   ['footprints', '60 sec', 'walk to Lake Burger'],
