@@ -1,0 +1,121 @@
+name: Import OwnerRez photos and soften savings claim
+on:
+  push:
+    paths: ['.github/workflows/import-ownerrez-photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import photos, update gallery and claim wording
+        run: |
+          python3 - <<'PY'
+          import os, re, json, urllib.request, pathlib
+          photos = {
+           'src/assets/photos/kitchen-sink-dishwasher.jpg':'0104cc2437ba4203ab1ad7bfde1a43bf',
+           'src/assets/photos/rooms/primary-bedroom-2.jpg':'321ead6d5e2e48498264d03c196e7570',
+           'src/assets/photos/laundry-room.jpg':'c925b3aaa3af443982224a6342e3fde4',
+           'src/assets/photos/rooms/queen-bedroom-2.jpg':'c40b8ec9cd6644b6858b41e2821bbfb0',
+           'src/assets/photos/rooms/king-bedroom-2.jpg':'8a2a3a779d454e3b9757ab60fb509028',
+           'src/assets/photos/basement-bar.jpg':'3b4e4307c814480bad1ea648cdae4ede',
+           'src/assets/photos/dock-noodles.jpg':'d5c107b530d34f2ca4d53a9573dba867',
+           'src/assets/photos/towels.jpg':'354d1ca7ace34e90ba8339c987eb1217',
+           'src/assets/photos/lake-burger.jpg':'77669b56668d4358bee27878b04c4cad',
+           'src/assets/photos/mill-creek-cove.jpg':'283f6b8d0b054e07b845bebcddb948e3',
+           'src/assets/photos/mill-creek-cove-view.jpg':'e9778c442d73448b9c6bb319bb7777bf',
+           'src/assets/photos/mill-creek-cove-2.jpg':'7c735b375779469e8340c9ec52ffbdf9',
+          }
+          for path, h in photos.items():
+              req = urllib.request.Request('https://uc.orez.io/f/' + h, headers={'User-Agent':'Mozilla/5.0'})
+              data = urllib.request.urlopen(req, timeout=60).read()
+              assert len(data) > 10000 and data[:2] == b'\xff\xd8', (path, len(data), data[:8])
+              p = pathlib.Path(path); p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
+              print(path, len(data))
+          site = pathlib.Path('src/data/site.ts')
+          s = site.read_text()
+          imports = """import kitchenSink from '../assets/photos/kitchen-sink-dishwasher.jpg';
+          import primaryBedroom2 from '../assets/photos/rooms/primary-bedroom-2.jpg';
+          import laundryRoom from '../assets/photos/laundry-room.jpg';
+          import queenBedroom2 from '../assets/photos/rooms/queen-bedroom-2.jpg';
+          import kingBedroom2 from '../assets/photos/rooms/king-bedroom-2.jpg';
+          import basementBar from '../assets/photos/basement-bar.jpg';
+          import dockNoodles from '../assets/photos/dock-noodles.jpg';
+          import towels from '../assets/photos/towels.jpg';
+          import lakeBurger from '../assets/photos/lake-burger.jpg';
+          import millCreekCove from '../assets/photos/mill-creek-cove.jpg';
+          import millCreekCoveView from '../assets/photos/mill-creek-cove-view.jpg';
+          import millCreekCove2 from '../assets/photos/mill-creek-cove-2.jpg';
+          """
+          if 'kitchenSink' not in s:
+              lines = s.splitlines(True)
+              idx = max(i for i,l in enumerate(lines) if l.startswith('import ') and 'assets/photos' in l)
+              lines.insert(idx+1, imports)
+              s = ''.join(lines)
+          gallery = [
+           ('images.aerialDock','Private covered dock with boat slip and swim platform'),
+           ('images.exteriorLakeside','Lakeside exterior with two covered decks'),
+           ('images.upstairsCouch','Upstairs living room with fireplace'),
+           ('images.diningView','Dining area with lake views'),
+           ('images.openKitchen','Open kitchen and dining area'),
+           ('images.primaryBedroom','Primary king bedroom'),
+           ('images.bathEnsuite','Primary ensuite bathroom'),
+           ('images.basementLiving','Basement living area'),
+           ('images.kitchenIsland','Fully stocked kitchen with island'),
+           ('images.coveredDeck','Covered upper deck'),
+           ('images.livingRoom','Living room with fireplace and lake views'),
+           ('kitchenSink','Kitchen sink, dishwasher and stove'),
+           ('images.kitchen','Kitchen with stainless appliances'),
+           ('images.upperDeckView','Upper deck seating with lake views'),
+           ('primaryBedroom2','Primary king bedroom, another angle'),
+           ('laundryRoom','Laundry room'),
+           ('images.queenBedroom','Queen bedroom'),
+           ('queenBedroom2','Queen bedroom, another angle'),
+           ('images.bathTub','Bathroom with tub'),
+           ('kingBedroom2','Basement king bedroom'),
+           ('images.kingBedroom','Basement king bedroom, another angle'),
+           ('images.bathWalkin','Bathroom with walk-in shower'),
+           ('images.basementFoldout','Basement foldout sleeping area'),
+           ('basementBar','Basement bar'),
+           ('images.sideDeck','Lower covered deck'),
+           ('images.garage','Garage and parking'),
+           ('dockNoodles','Pool noodles at the private dock'),
+           ('towels','Towels provided'),
+           ('images.privateDock','Private dock with lounge chairs'),
+           ('lakeBurger','Lake Burger nearby on Mill Creek Cove'),
+           ('millCreekCove','Mill Creek Cove aerial view'),
+           ('millCreekCoveView','View from Mill Creek Cove toward the Gravois Arm'),
+           ('millCreekCove2','Mill Creek Cove at golden hour'),
+           ('images.flathead','45-lb flathead catfish caught at the dock'),
+           ('images.catfish','32-lb catfish caught at the dock'),
+          ]
+          assert len(gallery) == 35
+          new_gallery = 'export const gallery = [\n' + ''.join(f"  {{ img: {img}, caption: {json.dumps(cap)} }},\n" for img,cap in gallery) + '];'
+          s2, n = re.subn(r'export const gallery[^=]*=\s*\[.*?\n\];', lambda m: new_gallery, s, count=1, flags=re.S)
+          assert n == 1, 'gallery array not found'
+          site.write_text(s2)
+          total = 0
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in {'.git','.github','node_modules'}]
+              for f in files:
+                  if not f.endswith(('.ts','.astro','.md','.txt','.json','.html','.mjs')) or f == 'package-lock.json':
+                      continue
+                  p = pathlib.Path(root)/f
+                  t = p.read_text(errors='ignore')
+                  t2, a = re.subn(r'([Ss]ave)\s*(?:[~\u2248]|about|approx\.?)?\s*12%(\s+vs\.?\s+Airbnb/Vrbo)?', r'\1 vs Airbnb/Vrbo', t)
+                  t2, b = re.subn(r'[~\u2248]\s*12%\s+less', 'less', t2)
+                  t2, c = re.subn(r'[~\u2248]?\s*12%\s+savings', 'savings', t2)
+                  if a+b+c:
+                      print('claim softened', p, a+b+c); total += a+b+c; p.write_text(t2)
+          print('total claim replacements', total)
+          pathlib.Path('.github/workflows/import-ownerrez-photos.yml').unlink()
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Sync direct gallery to 35 OwnerRez-order photos; soften save claim to Save vs Airbnb/Vrbo'
+          git push
