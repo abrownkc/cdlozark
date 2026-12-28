@@ -1,7 +1,7 @@
 name: Import OwnerRez photos and soften savings claim
 on:
   push:
-    paths: ['.github/workflows/import-ownerrez-photos.yml']
+    paths: ['.github/workflows/import-photos.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -110,7 +110,7 @@ jobs:
                   if a+b+c:
                       print('claim softened', p, a+b+c); total += a+b+c; p.write_text(t2)
           print('total claim replacements', total)
-          pathlib.Path('.github/workflows/import-ownerrez-photos.yml').unlink()
+          pathlib.Path('.github/workflows/import-photos.yml').unlink()
           PY
       - name: Commit and push
         run: |
