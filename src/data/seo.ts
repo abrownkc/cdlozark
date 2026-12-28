@@ -1,10 +1,10 @@
 // Public, indexable guide pages for search and LLM discovery.
 // Facts must match the live site: check-in 4pm, checkout 10am, primary guest 21+,
-// quiet hours 10pm-8am, direct booking about 12% less in fees, up to 2 pets / $245.
+// quiet hours 10pm-8am, direct booking less in fees, up to 2 pets / $245.
 // image is a key of `photos` in site.ts. Do not add amenities the house does not have.
 
 const FACTS =
-  'Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets are welcome for a flat $245 pet fee. The primary guest must be 21 or older and quiet hours are 10pm to 8am. Check-in is 4pm and checkout is 10am. Minimum stay is 3 nights from Memorial Day to mid-September and 2 nights the rest of the year. Booking direct at cdlozark.com typically costs about 12% less in fees than third-party platforms.';
+  'Sleeps 9-12 (maximum 12) in 3 bedrooms and 3 bathrooms, with two living rooms, a private dock with a 12 x 32 ft boat slip, and a gas fireplace. Up to 2 pets are welcome for a flat $245 pet fee. The primary guest must be 21 or older and quiet hours are 10pm to 8am. Check-in is 4pm and checkout is 10am. Minimum stay is 3 nights from Memorial Day to mid-September and 2 nights the rest of the year. Booking direct at cdlozark.com typically costs less in fees than third-party platforms.';
 
 export const extraFaqs = [
  {
@@ -168,7 +168,7 @@ export const guidePages: GuidePage[] = [
       },
       {
         q: 'Why book direct instead of a platform?',
-        a: 'Booking direct typically costs about 12% less in fees and you deal directly with the owner, Andy.',
+        a: 'Booking direct typically costs less in fees and you deal directly with the owner, Andy.',
       },
     ]
   ),

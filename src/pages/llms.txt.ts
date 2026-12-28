@@ -1,7 +1,7 @@
 /**
  * /llms.txt: plain-text summary for AI assistants and answer engines.
  * Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
- * direct booking about 12% less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
+ * direct booking less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
  * Generated from site.ts and seo.ts. Full detail: /llms-full.txt
  */
 import type { APIRoute } from 'astro';
@@ -18,7 +18,7 @@ export const GET: APIRoute = () => {
     '',
     `> ${site.description}`,
     '',
-    'Casa Del Lago is a pet-friendly, lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. It sleeps 9-12 (maximum 12), has a private dock with a 12 x 32 ft boat slip, and is booked direct at cdlozark.com, typically about 12% less in fees than third-party platforms.',
+    'Casa Del Lago is a pet-friendly, lakefront vacation rental in Gravois Mills, Missouri, on Lake of the Ozarks. It sleeps 9-12 (maximum 12), has a private dock with a 12 x 32 ft boat slip, and is booked direct at cdlozark.com, typically less in fees than third-party platforms.',
     '',
     '## Key facts',
     '',
@@ -30,7 +30,7 @@ export const GET: APIRoute = () => {
     '- Quiet hours: 10pm to 8am',
     '- Minimum stay: 3 nights from Memorial Day to mid-September, 2 nights the rest of the year',
     '- Check-in 4pm, checkout 10am',
-    '- Book direct: about 12% less in fees than third-party platforms, no platform service fee',
+    '- Book direct: less in fees than third-party platforms, no platform service fee',
     `- Phone: ${site.contact.phoneDisplay}`,
     `- Email: ${site.contact.email}`,
     `- Book direct: ${site.url}/#book`,

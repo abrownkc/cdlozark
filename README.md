@@ -6,7 +6,7 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 - **Photos** live in `src/assets/photos/`. Drop in new files and reference them in `site.ts`. They're resized and compressed automatically.
 - **Availability, pricing, booking, payments and the rental agreement** come from OwnerRez embeds, so you never update the calendar by hand. OwnerRez / platforms are the source of truth for rates and availability.
 
-**Live facts (keep code, comments, schema, llms.txt and guides in sync):** check-in 4pm, checkout 10am; primary guest 21+; quiet hours 10pm-8am; sleeps 9-12 (maximum 12), 3 bedrooms, 3 bathrooms; private dock with 12 x 32 ft slip; up to 2 pets, $245 pet fee; minimum stay 3 nights Memorial Day to mid-September, 2 nights otherwise; booking direct is about 12% less in fees than third-party platforms. Do not advertise amenities the house does not have.
+**Live facts (keep code, comments, schema, llms.txt and guides in sync):** check-in 4pm, checkout 10am; primary guest 21+; quiet hours 10pm-8am; sleeps 9-12 (maximum 12), 3 bedrooms, 3 bathrooms; private dock with 12 x 32 ft slip; up to 2 pets, $245 pet fee; minimum stay 3 nights Memorial Day to mid-September, 2 nights otherwise; booking direct is less in fees than third-party platforms. Do not advertise amenities the house does not have.
 
 ## Pages
 
