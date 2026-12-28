@@ -5,7 +5,7 @@
   --paper: #f3ede2;
   --paper-dark: #e7dfd0;
   --signal: #d4462a;
-  --signal-bright: #ff7448; /* signal on navy/photo */
+
   --ink: #0b1f3a;
   --muted: #55607a;
   --rule: rgba(11, 31, 58, 0.18);
@@ -72,7 +72,7 @@ p { margin: 0 0 1em; }
 /* Script phrase above its headline: one angle, size ratio, overlap and color
    for every section. Use --light on navy/photo, --dark on signal. */
 .accent--over { display: block; position: relative; z-index: 1; width: max-content; max-width: 100%; margin: 0 0 -0.34em 0.1em; color: var(--signal); font-size: 1.08em; line-height: 1; white-space: nowrap; transform: rotate(-4deg); transform-origin: left bottom; }
-.accent--over--light { color: var(--signal-bright); }
+.accent--over--light { color: var(--signal); }
 .accent--over--dark { color: var(--navy); }
 @media (max-width: 760px) { .accent--over { font-size: 0.94em; } }
 
