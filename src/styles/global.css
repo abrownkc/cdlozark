@@ -127,3 +127,8 @@ html[data-type='editorial'] h2.display:not(.loud) { font-stretch: 100%; font-wei
 /* Andy QA: orange script UNDER headline, slight overlap like hero, globally (not above). */
 :is(h1,h2,h3):has(> .accent--over) { display: flex; flex-direction: column; }
 :is(h1,h2,h3) > .accent--over { order: 2; align-self: flex-start; margin: -0.18em 0 0 0.12em !important; }
+
+/* Orange subhead audit: every accent--over at the same 1.08em ratio to its heading
+   (boat section was .52em — too small), same overlap, no clipping, legible wrap. */
+:is(h1,h2,h3) > .accent--over { font-size: 1.08em !important; line-height: .95; white-space: normal; padding-bottom: .08em; }
+@media (max-width: 760px) { :is(h1,h2,h3) > .accent--over { font-size: .94em !important; } }
