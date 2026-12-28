@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
     </div>
     <ul>
       <li><a href="/#book">Check dates</a></li>
-      <li><a href="/house-rules">House rules</a></li>
+      <li><a href="/during-your-stay/">During Your Stay</a></li>      <li><a href="/house-rules">House Rules</a></li>
     </ul>
     <ul class="footer__icons">
       <li><a href={site.booking.airbnbUrl} target="_blank" rel="noopener" aria-label="Airbnb (opens in a new tab)" title="Airbnb"><Image src={airbnbMark} alt="" height={22} densities={[1, 2]} format="webp" /></a></li>
@@ -40,7 +40,7 @@ const year = new Date().getFullYear();
   .footer__brand:hover { text-decoration: none; }
   .footer__brand :global(.logo) { --F: 46px; }
   @media (max-width: 520px) { .footer__brand :global(.logo) { --F: 33px; } }
-  .footer__line { font-size: clamp(1.6rem, 3vw, 2.4rem); color: #ffd27a; margin: 0; }
+  .footer__line { font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--signal-bright); margin: 0; }
   .footer__cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; padding-top: 1.75rem; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; align-content: start; }
   a { text-decoration: none; }
