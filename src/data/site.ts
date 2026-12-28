@@ -417,7 +417,7 @@ export const reviews: Review[] = [
   { quote: 'Within walking to a burger joint. The house itself was perfect for friends and myself. Can’t wait to come back!', name: 'Trevor M.', source: 'VRBO', date: 'Mar 2023', tags: ['group'] },
 ];
 
-export const faqs = [  {    q: 'What is the cancellation policy for direct bookings?',    a: '100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.',  },
+export const faqs: { q: string; a: string; bullets?: string[] }[] = [  {    q: 'What is the cancellation policy for direct bookings?',    a: '100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.',  },
   { q: 'How many people fit?', a: 'Nine sleep comfortably: two kings, a queen, a full fold-out and the deep couch. Up to 12 if the extras bring air mattresses. Each guest over 9 is $50 per night.' },
   { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
   { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. Rather float? There are 6 big noodle floats that hold up adults just fine. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
@@ -427,7 +427,16 @@ export const faqs = [  {    q: 'What is the cancellation policy for direct booki
   { q: 'Check-in and check-out?', a: 'In at 4pm, out at 10am. Need early or late? Ask. If the calendar allows, we say yes, even last minute.' },
   { q: 'Is there a minimum stay?', a: '3 nights from Memorial Day weekend through mid-September, 2 nights the rest of the year. The calendar applies it for you.' },
   { q: 'Can the dog come?', a: 'Yes, with approval. There’s a $245 pet fee that covers up to two furry friends for the whole stay. It pays for shampooing the couches and carpets afterward, so the next guests (and their allergies) never know you were here. Tell us when you book.' },
-  { q: 'What fees are there besides the nightly rate?', a: 'Every stay has a $250 cleaning fee. Two more only apply if they apply to you: a $245 pet fee per stay (covers up to 2 pets) and $50 per guest, per night for each guest over 9. No booking-platform fees when you book direct.' },
+  {
+    q: 'What fees are there besides the nightly rate?',
+    a: 'Just these — and only the cleaning fee applies to every stay:',
+    bullets: [
+      'Cleaning: $250 per stay (every stay).',
+      'Pets: $245 per stay, covers up to 2 pets — only if you bring them, with approval.',
+      'Extra guests: $50 per guest, per night, for each guest over 9 (up to 12 total).',
+      'Platform fees: $0 when you book direct here. Airbnb and Vrbo add their own fees on top.',
+    ],
+  },
 ];
 
 /**
