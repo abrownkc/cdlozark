@@ -307,7 +307,7 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
  * Links open in a new tab; leave any blank to hide that icon.
  */
 export const localSpots: {
-  name: string; category: string; icon: string; address: string; lat: number; lon: number; note: string; car: string; water: string; water: string;
+  name: string; category: string; icon: string; address: string; lat: number; lon: number; note: string; car: string; water: string;
   links: { website?: string; facebook?: string; instagram?: string };
 }[] = [
   {
@@ -316,7 +316,7 @@ export const localSpots: {
     links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
   {
-    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38. car: '~5 min', water: '~10 min',
+    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38.2647628, lon: -92.8188781, note: 'Cocktails, live music, and a swim-up vibe.', car: '~5 min', water: '~10 min',
     note: 'Our local pick for food and drinks.',
     links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
   },
