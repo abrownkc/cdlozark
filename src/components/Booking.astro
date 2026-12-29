@@ -166,9 +166,9 @@ const formKey = site.forms.web3formsKey;
 </script>
 
 <style>
-  .book { display: grid; grid-template-columns: 5fr 7fr; }
-  .book__side { background: var(--signal); color: var(--white); padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
-  .book__side h2 { font-size: clamp(2.3rem, 4.2vw, 3.8rem); margin-bottom: 1.75rem; }
+  .book { display: grid; grid-template-columns: minmax(270px, 2.8fr) 7.2fr; }
+  .book__side { background: var(--signal); color: var(--white); padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.75rem) clamp(3rem, 6vw, 5rem) var(--gutter); }
+  .book__side h2 { font-size: clamp(2.1rem, 3.3vw, 3.1rem); margin-bottom: 1.5rem; }
   /* Big white line, then a navy script line tucked up under it so the two overlap. */
   .book__side p { max-width: 26rem; font-size: 1.05rem; }
   .book__steps { list-style: none; counter-reset: s; padding: 0; margin: 2.5rem 0 0; max-width: 26rem; }
@@ -177,6 +177,7 @@ const formKey = site.forms.web3formsKey;
   .book__steps strong { display: block; }
   .book__alt { margin-top: 2.5rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .book__alt span { opacity: 0.9; margin-right: 0.25rem; }
+  @media (min-width: 901px) { .book__alt span { flex-basis: 100%; } .book__side p.book__save { white-space: nowrap; } }
   .book__app { display: inline-grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid rgba(255, 255, 255, 0.7); border-radius: 2px; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
   .book__app :global(img) { height: 26px; width: auto; }
   .book__app:hover, .book__app:focus-visible { background: rgba(255, 255, 255, 0.16); border-color: #fff; transform: translateY(-2px); }
@@ -212,6 +213,7 @@ const formKey = site.forms.web3formsKey;
   .book__side p.book__policy { font-size: 0.92rem; opacity: 0.92; margin-top: 1rem; }
   /* Desktop: the side panel's content stays in view while the calendar and form scroll past. */
   @media (min-width: 901px) { .book__stick { position: sticky; top: 130px; } }
+  @media (min-width: 901px) { .book__side p.book__save { font-size: clamp(1.45rem, 2.05vw, 2.1rem) !important; } }
   @media (max-width: 560px) { .book__side p.book__save { font-size: 2rem !important; } }
   @media (max-width: 900px) { .book { grid-template-columns: 1fr; } .book__side { padding-block: 2.5rem 2rem; } .book__side h2 { margin-bottom: 1.25rem; } }
   @media (max-width: 560px) { .row, .row--2, .row--3 { grid-template-columns: 1fr; } }

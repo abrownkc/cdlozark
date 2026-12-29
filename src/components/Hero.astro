@@ -86,6 +86,8 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
   .wx:hover .wx__more { text-decoration: underline; }
   .wx__label, .wx__now { white-space: nowrap; }
   @media (max-width: 480px) { .wx { gap: 0.5rem; padding-right: 0.7rem; } .wx__more-txt { display: none; } .wx__more { padding-left: 0.5rem; font-size: 0.9rem; } }
+  /* Phones: long conditions ("Slight chance rain showers") wrap inside the chip instead of pushing the page wider than the screen. */
+  @media (max-width: 600px) { .wx { max-width: 100%; flex-wrap: wrap; row-gap: 0.25rem; } .wx__now { white-space: normal; min-width: 0; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .wx__label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); }
   .wx__now { display: inline-flex; align-items: center; gap: 0.4rem; }
