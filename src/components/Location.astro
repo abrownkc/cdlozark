@@ -4,7 +4,7 @@
  * Hover/tap/focus a card highlights its pin and opens the popup; popup/card directions open Google Maps. */
 import { localSpots, site } from '../data/site';
 import Icon from './Icon.astro';import { practicalSpots } from '../data/guide';
-interface Spot { name: string; category: string; icon: string; address: string; lat: number; lon: number; note?: string; car?: string; water?: string; links?: { website?: string; facebook?: string; instagram?: string } }
+interface Spot { name: string; category: string; icon: string; address: string; lat: number; lon: number; note?: string; car?: string; driveRoute?: [number, number][]; boatRoute?: [number, number][]; water?: string; links?: { website?: string; facebook?: string; instagram?: string } }
 interface Props { spots?: Spot[]; id?: string; kicker?: string; title?: string; lede?: string }
 const { spots: _passedSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
 const a = site.address;
@@ -25,7 +25,7 @@ for (const s of source) {
   if (!prev) { merged.set(k, { ...s, _cats: [s.category], _notes: s.note ? [s.note] : [] }); continue; }
   if (!prev._cats.includes(s.category)) prev._cats.push(s.category);
   if (s.note && !prev._notes.includes(s.note)) prev._notes.push(s.note);
-  prev.car = prev.car || s.car; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links };
+  prev.car = prev.car || s.car; prev.driveRoute = prev.driveRoute || s.driveRoute; prev.boatRoute = prev.boatRoute || s.boatRoute; prev.water = prev.water || s.water; prev.links = { ...s.links, ...prev.links };
 }
 for (const m of merged.values()) { m.category = m._cats.join(' · '); m.note = m._notes.join(' ') || undefined; }
 // Straight-line miles from the house; cards are listed nearest first.
@@ -41,12 +41,13 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     <p class="loc__kicker">{kicker}</p>
     <h2 class="display loc__title">{title}</h2>
     <p class="loc__lede">{lede}</p>
-    <div class="loc__filters" role="group" aria-label="Filter map locations by category">
+    {groups.length > 1 && <div class="loc__filters" role="group" aria-label="Filter map locations by category">
         <button type="button" class="loc__chip is-on" data-filter="all" aria-pressed="true">All places <span class="loc__count">{spots.length}</span></button>
         {groups.map((g) => (<button type="button" class="loc__chip" data-filter={g} aria-pressed="false"><span class="loc__dot" style={`background:${groupColors[g]}`}></span>{g} <span class="loc__count">{spots.filter((s) => s.group === g).length}</span></button>))}
-      </div>
+      </div>}
       <div class="loc__grid">
       <div class="loc__map nearby-map" data-home={JSON.stringify(home)} data-spots={JSON.stringify(spots)} aria-label={'Map of ' + site.name + ' and nearby spots'}></div>
+      <p class="loc__hint" aria-hidden="true">Swipe the cards ← → or tap a pin</p>
       <div class="loc__side">
         <article class="spot spot--home is-active" data-spot="-1" tabindex="0">
           <span class="spot__icon" aria-hidden="true">🏠</span>
@@ -106,8 +107,21 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     var cluster = L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true, disableClusteringAtZoom: 15, maxClusterRadius: 48, iconCreateFunction: function (c) { return L.divIcon({ className: 'loc-cluster', html: '<span>' + c.getChildCount() + '</span>', iconSize: [38, 38] }); } }).addTo(map) : L.layerGroup().addTo(map);
     var filter = 'all', current = -1, spotlit = -1;
     // Dashed line Casa → selected place, so guests see the distance at a glance.
-    var line = L.polyline([homeLL, homeLL], { color: '#e4572e', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false });
-    function showLine(ll) { if (ll) { line.setLatLngs([homeLL, ll]); if (!map.hasLayer(line)) line.addTo(map); } else if (map.hasLayer(line)) map.removeLayer(line); }
+    // Route lines. A place with saved routes (driveRoute / boatRoute: [[lat, lon], ...] in the data) shows the
+    // real path: navy dotted = drive, orange dashed = boat. Otherwise a straight dashed line from Casa.
+    var routes = L.layerGroup().addTo(map);
+    var routeStyle = { drive: { color: '#123a5f', weight: 4, opacity: 0.9, dashArray: '1 9', lineCap: 'round', interactive: false }, boat: { color: '#e4572e', weight: 4, opacity: 0.95, dashArray: '12 9', lineCap: 'round', interactive: false }, straight: { color: '#e4572e', weight: 3, opacity: 0.9, dashArray: '2 8', lineCap: 'round', interactive: false } };
+    function showLine(i) {
+      routes.clearLayers(); if (i == null || i < 0) return;
+      var s = spots[i], ll = markers[i].getLatLng();
+      if (s.driveRoute || s.boatRoute) { if (s.driveRoute) L.polyline(s.driveRoute, routeStyle.drive).addTo(routes); if (s.boatRoute) L.polyline(s.boatRoute, routeStyle.boat).addTo(routes); }
+      else L.polyline([homeLL, ll], routeStyle.straight).addTo(routes);
+    }
+    function routeBounds(i) { var b = L.latLngBounds([homeLL, markers[i].getLatLng()]); (spots[i].driveRoute || []).concat(spots[i].boatRoute || []).forEach(function (p) { b.extend(p); }); return b; }
+    if (spots.some(function (s) { return s.driveRoute || s.boatRoute; })) {
+      var Key = L.Control.extend({ options: { position: 'bottomright' }, onAdd: function () { var d = L.DomUtil.create('div', 'loc-key'); d.innerHTML = '<span><i class="loc-key__drive"></i>Drive</span><span><i class="loc-key__boat"></i>Boat</span>'; return d; } });
+      map.addControl(new Key());
+    }
     function inFilter(i) { return filter === 'all' || spots[i].group === filter; }
 
     // Room for the popup above the pin; scaled down on small maps so the fit still works on phones.
@@ -135,20 +149,30 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     }
     function highlightCards(i) { cards.forEach(function (c) { c.classList.toggle('is-active', Number(c.dataset.spot) === i); }); }
 
+    // Phones/tablets: cards are a swipe strip under the map; the card shows the details, so no popup.
+    var stripMQ = window.matchMedia('(max-width: 900px)');
+    var side = section.querySelector('.loc__side'), lockScroll = 0;
+    function centerCard(i) {
+      var card = section.querySelector('[data-spot="' + i + '"]'); if (!card || !side) return;
+      lockScroll = Date.now();
+      if (stripMQ.matches) side.scrollTo({ left: card.offsetLeft - (side.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' });
+      else if (side.scrollHeight > side.clientHeight) side.scrollTo({ top: card.offsetTop - 8, behavior: 'smooth' });
+    }
+
     function select(i) {
-      current = i; highlightCards(i); map.closePopup(); map.stop(); showLine(i >= 0 ? markers[i].getLatLng() : null);
+      current = i; highlightCards(i); map.closePopup(); map.stop(); showLine(i);
       if (i < 0) {
         spotlight(-1);
         map.flyTo(homeLL, Math.max(map.getZoom(), 13), { duration: 0.6 });
-        map.once('moveend', function () { if (current === -1) homeMarker.openPopup(); });
+        map.once('moveend', function () { if (current === -1 && !stripMQ.matches) homeMarker.openPopup(); });
         return;
       }
       spotlight(i);
       var m = markers[i];
-      var b = L.latLngBounds([homeLL, m.getLatLng()]);
+      var b = routeBounds(i);
       var below = homeLL.lat > m.getLatLng().lat;
-      map.flyToBounds(b, Object.assign({ maxZoom: 17, duration: 0.8 }, pad(below))); // 17: next-door spots (Lake Burger) separate from Casa's pin
-      map.once('moveend', function () { if (current === i) openPopup(m, below); });
+      map.flyToBounds(b, Object.assign({ maxZoom: 17, duration: 0.8 }, stripMQ.matches ? { padding: [44, 44] } : pad(below))); // 17: next-door spots (Lake Burger) separate from Casa's pin
+      map.once('moveend', function () { if (current === i && !stripMQ.matches) openPopup(m, below); });
     }
 
     var cards = Array.prototype.slice.call(section.querySelectorAll('[data-spot]'));
@@ -156,17 +180,25 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
       var i = Number(card.dataset.spot);
       card.setAttribute('role', 'button');
       card.setAttribute('aria-label', 'Show ' + (card.querySelector('h3') || card).textContent.trim() + ' on the map');
-      card.addEventListener('click', function (e) { if (!e.target.closest('a')) select(i); });
+      card.addEventListener('click', function (e) { if (!e.target.closest('a')) { select(i); if (stripMQ.matches) centerCard(i); } });
       card.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); select(i); } });
       card.addEventListener('mouseenter', function () { var m = markers[i], e = m && m.getElement && m.getElement(); if (e) e.classList.add('is-hover'); });
       card.addEventListener('mouseleave', function () { var m = markers[i], e = m && m.getElement && m.getElement(); if (e) e.classList.remove('is-hover'); });
     });
-    homeMarker.on('click', function () { select(-1); });
+    homeMarker.on('click', function () { select(-1); centerCard(-1); });
     markers.forEach(function (m, i) { m.on('click', function () {
-      select(i);
-      var card = section.querySelector('[data-spot="' + i + '"]'), side = section.querySelector('.loc__side');
-      if (card && side && side.scrollHeight > side.clientHeight) side.scrollTo({ top: card.offsetTop - side.offsetTop - 8, behavior: 'smooth' });
+      select(i); centerCard(i);
     }); });
+    // Swiping the strip selects the card that lands in the middle.
+    if (side) { var st; side.addEventListener('scroll', function () {
+      if (!stripMQ.matches) return; clearTimeout(st);
+      st = setTimeout(function () {
+        if (Date.now() - lockScroll < 700) return;
+        var mid = side.scrollLeft + side.clientWidth / 2, best = null, bd = Infinity;
+        cards.forEach(function (c) { if (c.style.display === 'none') return; var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = c; } });
+        if (best) { var i = Number(best.dataset.spot); if (i !== current) select(i); }
+      }, 160);
+    }, { passive: true }); }
 
     // "Show all" control: back to Casa + every visible place.
     var All = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () { var b = L.DomUtil.create('button', 'loc-reset'); b.type = 'button'; b.textContent = 'Show all'; b.setAttribute('aria-label', 'Zoom out to show Casa Del Lago and all places'); L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', function () { current = -2; map.closePopup(); spotlight(-1); highlightCards(-1); showLine(null); fitAll(true); }); return b; } });
@@ -194,10 +226,9 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   .loc__title { margin: 0 0 .75rem; }
   .loc__lede { max-width: 62ch; color: var(--muted); margin: 0 0 1rem; }
   .loc__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
-  .loc__chip { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 44px; }
+  .loc__chip { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 2px; border: 1.5px solid var(--rule); background: var(--white); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 44px; }
   .loc__chip.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .loc__count { font-size: .75rem; font-weight: 800; padding: .05rem .45rem; border-radius: 999px; background: rgba(11,31,58,.08); }
-  .loc__chip.is-on .loc__count { background: rgba(255,255,255,.2); }
+  .loc__count { font-weight: 500; opacity: .65; }
   .spot__mi { color: var(--navy); }
   .spot--home .spot__mi { color: inherit; }
   .loc__dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
@@ -212,7 +243,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   .spot { display: flex; gap: 1rem; padding: 1.1rem 1.2rem; background: var(--white); border: 1px solid var(--rule); border-radius: 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
   .spot:hover, .spot:focus-visible, .spot.is-active { border-color: var(--signal); box-shadow: 0 10px 28px rgba(11,31,58,.14); outline: none; }
   .spot--home { background: var(--navy); color: var(--white); }
-  .spot--home address, .spot--home .spot__cat { color: rgba(255,255,255,.82); }
+  .spot.spot--home address, .spot.spot--home .spot__cat { color: rgba(255,255,255,.85); }
   .spot__icon { font-size: 1.6rem; line-height: 1; }
   .spot__cat { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 700; color: var(--signal); }
   .spot h3 { margin: .2rem 0 .35rem; font-size: 1.15rem; }
@@ -231,16 +262,26 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   :global(.leaflet-popup.is-below .leaflet-popup-tip-container) { top: -20px; transform: rotate(180deg); }
   :global(.nearby-popup) { display: grid; gap: .2rem; color: var(--ink); text-decoration: none; min-width: 190px; }
   :global(.nearby-popup__dist) { font-weight: 700; color: var(--navy); }
-  :global(.loc-reset) { font: inherit; font-weight: 700; font-size: .85rem; padding: .45rem .8rem; border-radius: 999px; border: 2px solid var(--navy); background: var(--white); color: var(--navy); cursor: pointer; box-shadow: 0 2px 8px rgba(11,31,58,.2); }
+  :global(.loc-reset) { font: inherit; font-weight: 700; font-size: .85rem; padding: .45rem .8rem; border-radius: 2px; border: 1.5px solid var(--navy); background: var(--white); color: var(--navy); cursor: pointer; box-shadow: 0 2px 8px rgba(11,31,58,.2); }
+  :global(.loc-key) { display: flex; gap: .8rem; background: rgba(255,255,255,.92); padding: .35rem .6rem; font-size: .78rem; font-weight: 700; color: var(--navy); border: 1px solid var(--rule); }
+  :global(.loc-key span) { display: inline-flex; align-items: center; gap: .35rem; }
+  :global(.loc-key i) { display: inline-block; width: 22px; border-top: 4px dotted #123a5f; }
+  :global(.loc-key i.loc-key__boat) { border-top: 4px dashed #e4572e; }
   :global(.loc-reset:hover) { background: var(--navy); color: var(--white); }
   :global(.nearby-popup__cta) { color: var(--signal); font-weight: 700; margin-top: .3rem; }
   @media (max-width: 900px) {
     .loc__grid { grid-template-columns: 1fr; }
-    .loc__map { top: 64px; height: 42vh; min-height: 340px; z-index: 5; }
-    /* Pages with a sticky sub-menu under the header: park the map below it, not behind it. */
-    :global(html:has(.subnav)) .loc__map { top: 108px; }
-    :global(html:has(.g-subnav)) .loc__map { top: 112px; }
+    /* Map on top, swipeable card strip right under it, so map + selected card stay on screen together. */
+    .loc__grid { gap: .6rem; }
+    .loc__map { position: relative; top: auto; height: 48vh; min-height: 300px; max-height: 440px; z-index: 0; }
+    .loc__filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .loc__filters::-webkit-scrollbar, .loc__side::-webkit-scrollbar { display: none; }
+    .loc__chip { white-space: nowrap; flex: none; }
+    .loc .loc__hint { display: block; margin: 0; font-size: .8rem; font-weight: 700; color: var(--muted); text-align: center; }
+    .loc__side { position: relative; display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(var(--gutter) * -1); padding: .25rem var(--gutter) 1rem; align-items: stretch; }
+    .loc__side > .spot { flex: 0 0 min(86%, 380px); scroll-snap-align: center; }
   }
+  .loc__hint { display: none; }
 </style>
 
 <style>

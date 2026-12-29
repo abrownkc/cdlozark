@@ -33,7 +33,10 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
           <span class="wx__more"><span class="wx__more-txt" aria-hidden="true">10-day </span><span aria-hidden="true">↗</span><span class="sr-only"> 10-day forecast on weather.com (opens in a new tab)</span></span>
         </a>
       </div>
-      <a href="#book" class="btn" data-track="click_book_hero">Check dates <span class="arrow">→</span></a>
+      <div class="hero__cta">
+        <a href="#book" class="btn" data-track="click_book_hero">Check dates <span class="arrow">→</span></a>
+        <a href="#book" class="hero__save" data-track="click_book_hero_savings"><strong>Book direct</strong> · skip Airbnb/Vrbo service fees</a>
+      </div>
     </div>
   </div>
   <div class="hero__facts">
@@ -89,6 +92,10 @@ const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats; /* Poster =
     display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
+  .hero__cta { display: grid; justify-items: center; gap: .55rem; }
+  .hero__save { color: var(--white); font-size: .92rem; text-decoration: underline; text-decoration-color: rgba(255,255,255,.45); text-underline-offset: 4px; text-shadow: 0 1px 3px rgba(6,20,42,.9); }
+  .hero__save strong { font-weight: 800; }
+  .hero__save:hover { text-decoration-color: var(--signal); }
   .hero__sub { max-width: 34rem; font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin: 0; color: rgba(255, 255, 255, 0.97); text-shadow: 0 1px 3px rgba(6, 20, 42, 0.85), 0 2px 18px rgba(6, 20, 42, 0.65); }
   .hero__facts { border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.9rem; }
   .hero__facts .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 2.25rem; padding-block: 1.1rem; }

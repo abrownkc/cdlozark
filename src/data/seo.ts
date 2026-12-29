@@ -11,6 +11,12 @@ export const extraFaqs = [
     q: 'How old does the primary guest need to be?',
     a: 'The primary guest must be 21 or  older.',
   },
+  // Specific, answerable questions people ask search and AI assistants. Keep facts in sync with guide.ts.
+  { q: 'How far is Casa Del Lago from Kansas City?', a: 'About 2½ to 3 hours by car (roughly 165 miles), most of it on US-50 and MO-5. The house is in Gravois Mills on the Gravois Arm of Lake of the Ozarks.' },
+  { q: 'How far is it from St. Louis?', a: 'About 3 to 3½ hours by car (roughly 190–200 miles).' },
+  { q: 'Where is the nearest public boat ramp?', a: 'Gravois Mills Public Access (Missouri Department of Conservation), 25705 MO-5: a free ramp with parking, about 8–10 minutes by car. Launch there, then keep your boat in the 12 x 32 ft slip at the house.' },
+  { q: 'Where can I get gas for the boat?', a: 'Lake Burger, next door, has a gas dock for boats and jet skis (87 and 91 octane). It’s about a 60-second walk or a few seconds by boat.' },
+  { q: 'Is there Wi-Fi?', a: 'Yes. Fast Wi-Fi, up to 100 Mbps, plenty for streaming and video calls. The password is in your welcome email.' },
 ] as const;
 
 type GuidePage = {
@@ -55,7 +61,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'pet-friendly-gravois-mills',
     'Pet-Friendly Lake House in Gravois Mills',
-    'Pet-friendly lakefront rental in Gravois Mills on Lake of the Ozarks. Up to 2 pets, $245 pet fee, private dock, sleeps 9-12. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
+    'Pet-friendly lake house in Gravois Mills, Lake of the Ozarks: up to 2 pets ($245 per stay), private dock, sleeps 9-12. Book direct and skip platform fees.',
     'Pet-friendly - Gravois Mills',
     'A pet-friendly lake house in Gravois Mills',
     'Casa Del Lago welcomes up to 2 pets for a flat $245 pet fee per stay, so the whole family can come to Lake of the Ozarks. The house sits on a quiet cove in Gravois Mills with big decks and a private dock.',
@@ -63,7 +69,7 @@ export const guidePages: GuidePage[] = [
     [
       {
         h: 'Room for people and pets',
-        p: 'The house sleeps 9-12 in 3 bedrooms and 3 bathrooms, with two living rooms so nobody is squeezed in. Pet bowls are provided; people get decks made for slow mornings and long evenings.',
+        p: 'The house sleeps 9-12 in 3 bedrooms and 3 bathrooms, with two living rooms so nobody is squeezed in. Bring your pet’s bowls and bed; the decks are made for slow mornings and long evenings.',
       },
       {
         h: 'Lake days, easy evenings',
@@ -72,7 +78,7 @@ export const guidePages: GuidePage[] = [
     ],
     [
       { q: 'How many pets are allowed at Casa Del Lago?', a: 'Up to 2 pets are welcome for a flat $245 pet fee per stay.' },
-      { q: 'Is the yard fenced?', a: 'No, the yard is not fenced, so please keep dogs leashed or supervised outside. Pet bowls are provided.' },
+      { q: 'Is the yard fenced?', a: 'No, the yard is not fenced, so please keep dogs leashed or supervised outside. Please bring your pet’s bowls and bed.' },
       {
         q: 'Where is Casa Del Lago?',
         a: 'Casa Del Lago is a lakefront rental on a quiet cove in Gravois Mills, Missouri, on Lake of the Ozarks, with a private dock and 12 x 32 ft boat slip.',
@@ -82,7 +88,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'boat-slip-lake-of-the-ozarks',
     'Lake House With Private Dock and 12x32 Boat Slip',
-    'Lakefront rental in Gravois Mills with a private dock and 12 x 32 ft boat slip, swim platform, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
+    'Lake of the Ozarks rental with a private dock and 12 x 32 ft boat slip. Swim ladder, sleeps 9-12, pet-friendly. Book direct and skip Airbnb/Vrbo fees.',
     'Private dock - 12 x 32 ft slip',
     'Bring the boat: a private dock and 12 x 32 ft slip',
     'Casa Del Lago has its own private dock on a quiet cove in Gravois Mills, with a 12 x 32 ft boat slip, swim platform, and ladder. Tie up at the house instead of trailering back and forth.',
@@ -112,7 +118,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'winter-fireplace-lake-house',
     'Winter Lake House With a Fireplace',
-    'Cozy winter lake house in Gravois Mills with a gas fireplace, lake views, Starlink Wi-Fi, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
+    'Winter lake house in Gravois Mills with a gas fireplace, lake views and fast Wi-Fi. Sleeps 9-12, pet-friendly, 2-night minimum. Book direct, no platform fees.',
     'Winter - Fireplace',
     'A winter lake house with a fireplace',
     'When the lake quiets down, Casa Del Lago turns into a fireplace house: a gas fireplace, big windows over the cove, two living rooms, and room for 9-12 to settle in.',
@@ -120,7 +126,7 @@ export const guidePages: GuidePage[] = [
     [
       {
         h: 'Fireside, with the lake outside',
-        p: 'Curl up by the gas fireplace, cook a slow dinner, and watch winter light on the water from the decks. Fast Starlink Wi-Fi and a dedicated workspace make it easy to stretch a weekend into a work-from-the-lake week.',
+        p: 'Curl up by the gas fireplace, cook a slow dinner, and watch winter light on the water from the decks. Fast Wi-Fi (up to 100 Mbps) and a dedicated workspace make it easy to stretch a weekend into a work-from-the-lake week.',
       },
       {
         h: 'Easy off-season stays',
@@ -135,14 +141,14 @@ export const guidePages: GuidePage[] = [
       },
       {
         q: 'Is Casa Del Lago good for remote work?',
-        a: 'Yes, it has fast Starlink Wi-Fi and a dedicated workspace, plus a printer.',
+        a: 'Yes, it has fast Wi-Fi (up to 100 Mbps, plenty for video calls) and a dedicated workspace, plus a printer.',
       },
     ]
   ),
   guide(
     'kansas-city-weekend-lake-getaway',
     'Kansas City Weekend Getaway at Lake of the Ozarks',
-    'Weekend lake getaway for Kansas City travelers: lakefront house in Gravois Mills, private dock with 12x32 slip, sleeps 9-12, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save vs Airbnb/Vrbo in fees.',
+    'Kansas City weekend getaway at Lake of the Ozarks: lakefront house with a private dock and 12x32 slip, sleeps 9-12, about 3 hours away. Book direct.',
     'Kansas City - Weekend getaway',
     'A Kansas City weekend getaway on the lake',
     'Casa Del Lago is owned by Andy, a Kansas City native who knows the drive down to Lake of the Ozarks well. It is an easy weekend escape: a lakefront house in Gravois Mills that sleeps 9-12, with a private dock and room to breathe.',
@@ -175,7 +181,7 @@ export const guidePages: GuidePage[] = [
   guide(
     'family-reunion-lake-house-sleeps-12',
     'Family Reunion Lake House That Sleeps 12',
-    'Family reunion rental at Lake of the Ozarks that sleeps 9-12: 3 bedrooms, 3 bathrooms, two living rooms, private dock with 12x32 slip, pet-friendly. Check-in 4pm, checkout 10am. Book direct, save vs Airbnb/Vrbo in fees.',
+    'Family reunion lake house that sleeps 12: 3 bedrooms, 3 baths, two living rooms and a private dock at Lake of the Ozarks. Book direct, no platform fees.',
     'Family reunion - Sleeps 12',
     'A family reunion lake house that sleeps 12',
     'Casa Del Lago sleeps 9-12 (maximum 12) in Gravois Mills, with 3 bedrooms, 3 bathrooms, and two living rooms, so a reunion does not mean one crowded room or a line for the shower.',

@@ -164,6 +164,7 @@ const petMax = site.fees.petMax;
       setCmp('[data-cmp-vrbo-save]', save(vrbo));
       setCmp('[data-cmp-save]', `Book direct and keep about ${money(cheaper - total)} in your pocket vs. the lowest platform estimate.`);
       cmp.hidden = false;
+      try { sessionStorage.setItem('cdl_quote', JSON.stringify({ total: money(total).replace(/\.\d\d$/, ''), save: money(cheaper - total).replace(/\.\d\d$/, '') })); dispatchEvent(new Event('cdl:quote')); } catch {}
       gtag('event', 'view_price_compare', { value: Math.round(cheaper - total), currency: 'USD' });
     }
 

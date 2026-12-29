@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, photos, amenityGroups } from '../data/site';
+import { site, photos, amenityGroups, ratings, reviews } from '../data/site';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import  Footer  from'../components/Footer.astro';
@@ -33,6 +33,10 @@ const EXCLUDED_AMENITIES = /kayak|fire ?pit|hot ?tub|ev charger|crib|paddle\s?bo
 // VacationRental schema: what Google and AI answer engines read for the listing.
 // Live facts: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am,
 // direct booking less in fees, up to 2 pets / $245 pet fee, sleeps 9-12.
+// Combined guest rating across Airbnb, Vrbo and Google (Vrbo's 10-point score scaled to 5). Update via `ratings` in site.ts.
+const rated = [ratings.airbnb, ratings.vrbo, ratings.google].map((r) => ({ v: (Number(r.score) / r.outOf) * 5, n: r.count }));
+const ratingCount = rated.reduce((n, r) => n + r.n, 0);
+const ratingValue = (rated.reduce((t, r) => t + r.v * r.n, 0) / ratingCount).toFixed(2);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VacationRental', identifier: 'casa-del-lago-cdlozark', additionalType: 'EntirePlace', containsPlace: { '@type': 'Accommodation', additionalType: 'EntirePlace', occupancy: { '@type': 'QuantitativeValue', value: 12, maxValue: 12 }, numberOfBedrooms: 3, numberOfBathroomsTotal: 3, bed: [{ '@type': 'BedDetails', typeOfBed: 'King', numberOfBeds: 2 }, { '@type': 'BedDetails', typeOfBed: 'Queen', numberOfBeds: 1 }] },
@@ -80,7 +84,16 @@ const jsonLd = {
     { '@type': 'PropertyValue', name: 'Minimum stay', value: '3 nights Memorial Day to mid-September, 2 nights otherwise' },
     { '@type': 'PropertyValue', name: 'Direct booking', value: 'Less in fees than third-party platforms' },
   ],
-  sameAs: [site.booking.airbnbUrl, site.booking.vrboUrl],
+  sameAs: [site.booking.airbnbUrl, site.booking.vrboUrl, ratings.google.url, site.social.instagram, site.social.facebook],
+  aggregateRating: { '@type': 'AggregateRating', ratingValue, bestRating: 5, worstRating: 1, ratingCount, reviewCount: ratingCount },
+  // Real guest reviews from site.ts (word for word). Only Google reviews carry a star value (all are 5 stars).
+  review: reviews.slice(0, 6).map((r) => ({
+    '@type': 'Review',
+    author: { '@type': 'Person', name: r.name.split(',')[0] },
+    reviewBody: r.quote,
+    ...(r.source === 'Google' ? { reviewRating: { '@type': 'Rating', ratingValue: 5, bestRating: 5 } } : {}),
+    publisher: { '@type': 'Organization', name: r.source === 'VRBO' ? 'Vrbo' : r.source },
+  })),
 };
 ---
 

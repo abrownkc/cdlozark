@@ -87,7 +87,7 @@ export type PhotoKey = keyof typeof photos;
 export const site = {
   name: 'Casa Del Lago',
   description:
-    'Lakefront house in Gravois Mills, Lake of the Ozarks. 3 bedrooms, 3 baths, sleeps 9–12, private dock with a 12×32 slip and swim ladder. Lake Burger is a 60-second walk. Book direct.',
+    'Lakefront house in Gravois Mills, Lake of the Ozarks: 3 bedrooms, 3 baths, sleeps 9–12, private dock with a 12×32 slip. Lake Burger next door. Book direct.',
   url: 'https://www.cdlozark.com',
 
   publicLocation: 'Gravois Mills, Lake of the Ozarks',
@@ -419,7 +419,7 @@ export const reviews: Review[] = [
 
 export const faqs: { q: string; a: string; bullets?: string[] }[] = [  {    q: 'What is the cancellation policy for direct bookings?',    a: '100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.',  },
   { q: 'How many people fit?', a: 'Nine sleep comfortably: two kings, a queen, a full fold-out and the deep couch. Up to 12 if the extras bring air mattresses. Each guest over 9 is $50 per night.' },
-  { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it four hours.' },
+  { q: 'Can I bring my boat?', a: 'Yes. The slip is 12′ × 32′. Check your boat’s length and beam before you tow it down.' },
   { q: 'Can we swim off the dock?', a: 'That’s what the ladder’s for. Rather float? There are 6 big noodle floats that hold up adults just fine. No lifeguard, so keep an eye on the kids, and life jackets are a good idea.' },
   { q: 'Bachelor, bachelorette, birthday, guys’ trip?', a: 'Yep. We’ve hosted plenty of bachelor and bachelorette parties, plus family and friend-group trips. Everyone staying has to be on the reservation, quiet hours are 10pm–8am, and no outside party guests. The neighbors are close and we’d like to keep saying yes to groups.' },
   { q: 'What about the Fourth of July?', a: 'Best seat on the lake. Between the big professional shows and everybody’s backyard ones, you’ll catch at least two from the dock without going anywhere.' },
@@ -459,7 +459,7 @@ export const landingPages = [
     slug: 'bachelorette-weekend',
     audience: 'Bachelorette & bachelor',
     title: 'Bachelorette & Bachelor Party Lake House, Lake of the Ozarks',
-    metaDescription: 'Bachelorette or bachelor weekend at the lake. Private dock, sun deck, boat slip, sleeps up to 12. Coconuts, Jolly Rogers and Maggie’s are minutes by boat. Book direct.',
+    metaDescription: 'Bachelorette or bachelor weekend at the lake: private dock, sun deck, boat slip, sleeps 12. Coconuts and Jolly Rogers are minutes by boat. Book direct.',
     headline: 'The group chat finally picked a weekend.',
     subhead: 'Tie the party barge up at the house, boat over to Coconuts or Jolly Rogers, and be back on the dock by sunset.',
     heroImage: 'upperDeckView',
@@ -485,7 +485,7 @@ export const landingPages = [
     headline: 'Same view. No boat traffic.',
     subhead: 'The lake gets quiet after Labor Day. Fireplace on, coffee on the deck, and you’ll have the water mostly to yourself.',
     heroImage: 'livingRoom',
-    points: ['Gas fireplace in the living room', 'Covered decks for cold-morning coffee', 'Good Wi-Fi for a work-from-the-lake week', 'Ask about weekly rates'],
+    points: ['Gas fireplace in the living room', 'Covered decks for cold-morning coffee', 'Fast Wi-Fi (up to 100 Mbps) for a work-from-the-lake week', 'Ask about weekly rates'],
     noindex: true,
   },
 ] as const;
