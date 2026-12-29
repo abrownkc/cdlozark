@@ -1,0 +1,67 @@
+---
+/** The house in full: every room and bed, all bath photos, the complete amenity list, then booking.
+ *  The homepage shows a short version of this (House compact) and links here. */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import Icon from '../components/Icon.astro';
+import Gallery from '../components/Gallery.astro';
+import House from '../components/House.astro';
+import Dock from '../components/Dock.astro';
+import Booking from '../components/Booking.astro';
+import { site, photos } from '../data/site';
+
+const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
+const facts = [
+  ['bed-double', String(bedrooms), 'bedrooms (2 kings, 1 queen)'],
+  ['bath', String(bathrooms), 'full bathrooms'],
+  ['users', `${sleepsInBeds}–${maxGuests}`, 'guests (12 with air mattresses)'],
+  ['anchor', '12′ × 32′', 'boat slip + covered dock'],
+];
+---
+<Base
+  headerOverlay={false}
+  title="The House: 3 Bedrooms, 3 Baths, Sleeps 9–12"
+  description="Inside Casa Del Lago: 3 bedrooms (2 kings, 1 queen), 3 full baths, a full kitchen, gas fireplace, covered decks and a private dock. Every room and amenity."
+  ogImage={photos.livingRoom}
+  ogImageAlt="Living room at Casa Del Lago with lake views"
+>
+  <header class="g-head">
+    <Image src={photos.livingRoom} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
+    <div class="wrap g-head__body">
+      <h1 class="display">The house</h1>
+      <p class="g-lead">Two levels on Mill Creek Cove: a bright main floor with the kitchen, living room and covered upper deck, and a walk-out lower level with the bar, second living area and the path down to the dock.</p>
+      <nav class="g-jump" aria-label="On this page">
+        <a href="#house"><Icon name="bed-double" size={22} /><span>Rooms</span></a>
+        <a href="#amenities"><Icon name="list" size={22} /><span>Amenities</span></a>
+        <a href="#dock"><Icon name="anchor" size={22} /><span>Dock</span></a>
+        <a href="#photos"><Icon name="image" size={22} /><span>Photos</span></a>
+        <a href="#book"><Icon name="calendar" size={22} /><span>Book</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <ul class="wrap g-facts" aria-label="At a glance">
+    {facts.map(([icon, big, small]) => (
+      <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
+    ))}
+  </ul>
+
+  <House />
+  <Dock />
+  <Gallery />
+  <Booking />
+  <section class="th-more">
+    <div class="wrap th-more__inner">
+      <a href="/faq/">Questions? Read the FAQ <span aria-hidden="true">→</span></a>
+      <a href="/house-rules/">House rules <span aria-hidden="true">→</span></a>
+      <a href="/lake-guide/">What’s nearby: the lake guide <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .th-more { padding-block: 2.5rem; border-top: 1px solid var(--rule); }
+  .th-more__inner { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+  .th-more a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--signal); }
+</style>

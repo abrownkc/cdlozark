@@ -190,7 +190,7 @@ export const home = {
   hero: {
     headline: 'The dock’s open.',
     headlineAccent: 'Bring the cooler.',
-    subhead: 'Your private getaway on Mill Creek Cove at Lake of the Ozarks (Gravois Mills, MO). Your own dock with a boat slip and sun deck, and Lake Burger a 60-second walk up the road.',
+    subhead: 'Your own dock, boat slip and sun deck on Mill Creek Cove, Lake of the Ozarks (Gravois Mills, MO). Lake Burger is a 60-second walk up the road.',
   },
   dayIntro: {
     title: 'Today’s agenda',
@@ -316,12 +316,12 @@ export const localSpots: {
     links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
   {
-    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38.2647628, lon: -92.8188781, note: 'Cocktails, live music, and a swim-up vibe.', car: '~5 min',
+    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38.2647628, lon: -92.8188781, note: 'Cocktails, live music, and a swim-up vibe.', car: '~8 min',
     note: 'Our local pick for food and drinks.',
     links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
   },
   {
-    name: 'Coconuts', category: 'Beach bar', icon: '🌴', address: '15208 Red Hollow Rd, Gravois Mills, MO 65037', lat: 38.2909131, lon: -92.7988358, car: '13 min', water: '13 min',
+    name: 'Coconuts', category: 'Beach bar', icon: '🌴', address: '15208 Red Hollow Rd, Gravois Mills, MO 65037', lat: 38.2909131, lon: -92.7988358, car: '18 min', water: '13 min',
     note: 'Beach bar on the Gravois Arm. Pull the boat up and stay a while.',
     links: { website: 'https://www.coconutsatthelake.com/', facebook: 'https://www.facebook.com/coconutsatthelake', instagram: 'https://www.instagram.com/coconutsloz/' },
   },
@@ -331,7 +331,7 @@ export const localSpots: {
     links: { website: 'https://www.jollyrogersgrubandgrog.com/', facebook: 'https://www.facebook.com/jollyrogersgrubngrog', instagram: 'https://www.instagram.com/jollyrogersgrub/' },
   },
   {
-    name: 'Maggie’s on the Lake', category: 'Bar & grill', icon: '🍹', address: '15251 Fleener Dr, Gravois Mills, MO 65037', lat: 38.303978, lon: -92.7966947, car: '~10 min', water: '~10 min',
+    name: 'Maggie’s on the Lake', category: 'Bar & grill', icon: '🍹', address: '15251 Fleener Dr, Gravois Mills, MO 65037', lat: 38.303978, lon: -92.7966947, car: '~18 min', water: '~10 min',
     note: 'Waterfront bar and grill with a view.',
     links: { facebook: 'https://www.facebook.com/people/Maggies-on-the-lake/100063252129346/' },
   },

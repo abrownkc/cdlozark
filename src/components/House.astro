@@ -2,6 +2,11 @@
 import { getImage } from 'astro:assets';
 import { site, sleeping, baths, airMattress, amenityGroups, photos } from '../data/site';
 import Icon from './Icon.astro';
+/** compact: homepage version. Fewer photo tiles, a short amenity highlight list and a link to /the-house/ (full version). */
+const { compact = false } = Astro.props as { compact?: boolean };
+const HIGHLIGHTS = ['High-speed Wi-Fi', 'Washer & dryer', 'Pets welcome', 'Private covered dock', 'boat slip', 'PWC lift', 'Sun deck', 'Weber gas grill', 'Full kitchen', 'Coffee station', 'Indoor gas fireplace', 'Games'];
+const allAmenities = amenityGroups.flatMap((g) => g.items);
+const highlights = HIGHLIGHTS.map((h) => allAmenities.find((a) => a.label.includes(h))).filter((a): a is { label: string; icon: string } => !!a);
 
 // Number every sleeping spot (1, 2, 3…) and every bath (B1, B2, B3) in the order shown.
 const bathNo = Object.fromEntries(baths.map((b, i) => [b.id, i + 1]));
@@ -99,7 +104,7 @@ const bathLabel = (id: string, shared: boolean) => {
     </div>
 
     <ul class="rooms" aria-label="Room photos">
-      {tiles.map((t, i) => (
+      {(compact ? tiles.slice(0, 6) : tiles).map((t, i) => (
         <li class:list={{ 'is-bath': t.bath }}>
           <button type="button" class="rooms__tile" data-open={i} aria-label={`View larger: ${t.badge}, ${t.title}`}>
             <img src={t.thumb} alt="" width="640" height="427" loading="lazy" decoding="async" />
@@ -124,6 +129,15 @@ const bathLabel = (id: string, shared: boolean) => {
   <script type="application/json" data-room-photos set:html={JSON.stringify(tiles.map((t) => ({ src: t.large, alt: t.alt, badge: t.badge, title: t.sub ? `${t.title} · ${t.sub}` : t.title })))} />
 
   <div class="wrap">
+    {compact ? (
+    <div class="amen amen--short" id="amenities">
+      <h3 class="amen__title">Highlights</h3>
+      <ul class="amen__list amen__list--short">
+        {highlights.map((a) => (<li><Icon name={a.icon} size={22} /> <span>{a.label}</span></li>))}
+      </ul>
+      <p class="house__more"><a href="/the-house/" data-track="click_house_more">See every room and all {allAmenities.length} amenities <span aria-hidden="true">→</span></a></p>
+    </div>
+    ) : (
     <div class="amen" id="amenities">
       <h3 class="amen__title">What’s here</h3>
       <div class="amen__groups">
@@ -137,6 +151,7 @@ const bathLabel = (id: string, shared: boolean) => {
         ))}
       </div>
     </div>
+    )}
   </div>
 </section>
 
@@ -254,6 +269,10 @@ const bathLabel = (id: string, shared: boolean) => {
   .roombox__nav.next { right: 1rem; }
 
   #amenities { scroll-margin-top: 100px; }
+  .amen__list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem 2rem; }
+  .house__more { margin: 1.25rem 0 0; }
+  .house__more a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--signal); }
+  @media (max-width: 900px) { .amen__list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1rem; } .amen__list--short li { font-size: 0.9rem; } }
   .amen { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 2px solid var(--navy); }
   .amen__title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; margin: 0 0 1.25rem; }
   .amen__groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem 2rem; }

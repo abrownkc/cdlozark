@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { photos } from '../data/site';
+import { guide, type Place } from '../data/guide';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const linkIcon: Record<string, string> = { Website: 'globe', Directions: 'navigation', Facebook: 'facebook', Instagram: 'instagram' };
+const linkName = (label: string, name: string) => (label === 'Directions' ? `Directions to ${name}` : label === 'Website' ? `${name} website` : `${name} on ${label}`);
+/** Places list (groceries or restaurants) with an optional featured place. Used on During Your Stay and the Lake Guide. */
+interface Props { id: string; title: string; places: Place[]; feat?: Place | null; intro?: string }
+const { id, title, places, feat, intro } = Astro.props;
+---
+    <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
+      <div class="wrap">
+        <h2 id={`${id}-h`} class="display g-title">{title}</h2>
+        {intro && <p class="g-intro">{intro}</p>}
+
+        {feat && (() => { const f = feat; return (
+          <article class="g-feature">
+            <div class="g-feature__stat">
+              <Icon name="footprints" size={34} />
+              <strong>{f.travel.walk}</strong>
+              <span>walk ({f.travel.note})</span>
+            </div>
+            {f.logo && <div class="g-feature__logo"><Image src={f.logo} alt={`${f.name} logo`} width={220} densities={[1, 2]} /></div>}
+            <div class="g-feature__body">
+              <p class="g-feature__kicker">Right up the road</p>
+              <div class="g-feature__head">
+                <h3>{f.name}</h3>
+                {f.tags && <ul class="g-tags">{f.tags.map((t) => <li>{t}</li>)}</ul>}
+              </div>
+              {f.notes.map((n) => <p>{n}</p>)}
+              {f.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {f.address}</p>}
+              {f.links && <p class="g-links">{f.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, f.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}</p>}
+            </div>
+          </article>
+        ); })()}
+
+        <ul class:list={['g-places', `g-places--${id}`]}>
+          {places.map((p) => (
+            <li class="g-place">
+              {/* Seven rows shared across each row of cards (CSS subgrid), so every part lines up card to card. */}
+              <div class:list={['g-logo', { 'g-logo--photo': p.logoType === 'photo', 'g-logo--none': !p.logo }]}>
+                {p.logo && <Image src={p.logo} alt={p.logoType === 'photo' ? `${p.name} storefront` : `${p.name} logo`} width={p.logoType === 'photo' ? 520 : 260} densities={[1, 2]} loading="lazy" />}
+                <span class="g-badge"><Icon name={p.icon} size={20} /></span>
+              </div>
+              <h3>{p.name}</h3>
+              <p class="g-travel">
+                {p.travel.walk && <span><Icon name="footprints" size={15} /> {p.travel.walk}<span class="sr-only"> walk</span></span>}
+                {p.travel.boat && <span><Icon name="pontoon" size={15} /> {p.travel.boat}<span class="sr-only"> by boat</span></span>}
+                {p.travel.car && <span><Icon name="car" size={15} /> {p.travel.car}<span class="sr-only"> by car</span></span>}
+                {p.travel.note && <em>{p.travel.note}</em>}
+              </p>
+              {p.tags ? <ul class="g-tags">{p.tags.map((t) => <li>{t}</li>)}</ul> : <span />}
+              {p.address ? (() => { const i = p.address.indexOf(', '); return (
+                <p class="g-addr"><Icon name="map-pin" size={16} /><span>{i > 0 ? <>{p.address.slice(0, i)}<br />{p.address.slice(i + 2)}</> : p.address}</span></p>
+              ); })() : <span />}
+              <div class="g-place__notes">{p.notes.map((n) => <p>{n}</p>)}</div>
+              {p.links ? (
+                <p class="g-links">
+                  {p.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, p.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}
+                </p>
+              ) : <span />}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>

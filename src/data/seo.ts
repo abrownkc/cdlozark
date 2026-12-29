@@ -14,7 +14,7 @@ export const extraFaqs = [
   // Specific, answerable questions people ask search and AI assistants. Keep facts in sync with guide.ts.
   { q: 'How far is Casa Del Lago from Kansas City?', a: 'About 2½ to 3 hours by car (roughly 165 miles), most of it on US-50 and MO-5. The house is in Gravois Mills on the Gravois Arm of Lake of the Ozarks.' },
   { q: 'How far is it from St. Louis?', a: 'About 3 to 3½ hours by car (roughly 190–200 miles).' },
-  { q: 'Where is the nearest public boat ramp?', a: 'Gravois Mills Public Access (Missouri Department of Conservation), 25705 MO-5: a free ramp with parking, about 8–10 minutes by car. Launch there, then keep your boat in the 12 x 32 ft slip at the house.' },
+  { q: 'Where is the nearest public boat ramp?', a: 'Gravois Mills Public Access (Missouri Department of Conservation), 25705 MO-5: a free ramp with parking, about 15 minutes by car. Launch there, then keep your boat in the 12 x 32 ft slip at the house.' },
   { q: 'Where can I get gas for the boat?', a: 'Lake Burger, next door, has a gas dock for boats and jet skis (87 and 91 octane). It’s about a 60-second walk or a few seconds by boat.' },
   { q: 'Is there Wi-Fi?', a: 'Yes. Fast Wi-Fi, up to 100 Mbps, plenty for streaming and video calls. The password is in your welcome email.' },
 ] as const;
@@ -126,7 +126,7 @@ export const guidePages: GuidePage[] = [
     [
       {
         h: 'Fireside, with the lake outside',
-        p: 'Curl up by the gas fireplace, cook a slow dinner, and watch winter light on the water from the decks. Fast Wi-Fi (up to 100 Mbps) and a dedicated workspace make it easy to stretch a weekend into a work-from-the-lake week.',
+        p: 'Curl up by the gas fireplace, cook a slow dinner, and watch winter light on the water from the decks. Fast Wi-Fi (up to 100 Mbps), a big kitchen island upstairs and a long bar downstairs make it easy to stretch a weekend into a work-from-the-lake week.',
       },
       {
         h: 'Easy off-season stays',
@@ -141,7 +141,7 @@ export const guidePages: GuidePage[] = [
       },
       {
         q: 'Is Casa Del Lago good for remote work?',
-        a: 'Yes, it has fast Wi-Fi (up to 100 Mbps, plenty for video calls) and a dedicated workspace, plus a printer.',
+        a: 'Yes, it has fast Wi-Fi (up to 100 Mbps, plenty for video calls) Set up your laptop at the large kitchen island on the main level or the big bar in the basement. There’s no printer, so print anything you need before you come.',
       },
     ]
   ),

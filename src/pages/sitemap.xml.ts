@@ -8,6 +8,9 @@ import { guidePages } from '../data/seo';
 
 const pages = [
   '/',
+  '/the-house/',
+  '/lake-guide/',
+  '/faq/',
   '/during-your-stay/',
   '/house-rules/',
   ...guidePages.map((p) => `/stay/${p.slug}/`),

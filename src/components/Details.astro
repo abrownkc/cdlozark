@@ -3,28 +3,33 @@
 import{site}from'../data/site';
 import{allFaqs}from'../data/seo';
 // schema={false} on pages that output their own FAQPage (guide pages): one FAQPage per page.
-const { schema = true } = Astro.props as { schema?: boolean };
+// only: show just these questions (homepage short list) and link to /faq/ for the rest.
+// heading: 'h1' on the /faq/ page, where this section is the page.
+const { schema = true, only, heading = 'h2', title = 'Before you ask' } = Astro.props as { schema?: boolean; only?: string[]; heading?: 'h1' | 'h2'; title?: string };
+const list = only ? only.map((q) => allFaqs.find((f) => f.q === q)).filter((f): f is (typeof allFaqs)[number] => !!f) : allFaqs;
+const H = heading;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: allFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: [f.a, ...('bullets' in f && f.bullets ? f.bullets : [])].join(' ') } })),
+  mainEntity: list.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: [f.a, ...('bullets' in f && f.bullets ? f.bullets : [])].join(' ') } })),
 };
 ---
 
 <section class="details" id="faq">
   <div class="wrap details__grid">
     <div>
-      <h2 class="display">Before you ask</h2>
+      <H class="display">{title}</H>
       <p class="details__more">Anything else, just <a href={`sms:${site.contact.phone}`}>text {site.contact.phoneDisplay}</a>. Andy answers, not a call center.</p>
 </div><div>
       {
-        allFaqs.map((f) => (
+        list.map((f) => (
           <details>
             <summary>{f.q}</summary>
             <p>{f.a}</p>{'bullets' in f && f.bullets && (<ul class="details__fees">{f.bullets.map((b) => (<li>{b}</li>))}</ul>)}
           </details>
         ))
       }
+      {only && <p class="details__all"><a href="/faq/" data-track="click_faq_more">See all {allFaqs.length} questions <span aria-hidden="true">→</span></a></p>}
     </div>
   </div>
   {schema && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -45,6 +50,8 @@ const jsonLd = {
     margin-top: 1.1rem;
     max-width: 22rem;
   }
+  .details__all { margin-top: 1.25rem; }
+  .details__all a { font-weight: 700; color: var(--c-lake-deep); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--c-coral, #e4572e); }
   .details__more a {
     color: var(--c-lake-deep);
     font-weight: 600;

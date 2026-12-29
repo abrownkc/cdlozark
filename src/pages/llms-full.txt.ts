@@ -29,6 +29,7 @@ export const GET: APIRoute = () => {
     '- Book direct at cdlozark.com for less in fees than third-party platforms',
     `- Contact: ${site.contact.phoneDisplay}, ${site.contact.email}`,
     `- Book: ${site.url}/#book`,
+    `- Pages: ${site.url}/the-house/ (rooms and amenities), ${site.url}/lake-guide/ (restaurants by boat, boat ramp, rentals, groceries), ${site.url}/faq/ (all questions)`,
     '',
     '## Amenities',
     '',

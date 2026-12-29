@@ -2,17 +2,21 @@
 import Logo from './Logo.astro';
 interface Props { overlay?: boolean }
 const { overlay = true } = Astro.props;
-/* Dropdown: homepage sections are indented under Home; the two guest pages
+/* Dropdown: homepage sections are indented under Home; the other pages
    sit at top level, unindented. */
 const sections = [
   ['/#photos', 'Photos'],
   ['/#dock', 'Dock'],
-  ['/#house', 'House'],
   ['/#reviews', 'Reviews'],
-  ['/#nearby', 'Nearby'],
-  ['/#about', 'About'],
   ['/#book', 'Book'],
-  ['/#faq', 'FAQ'],
+];
+// Top-level pages (the site was split from one long page, Dec 2026).
+const pages = [
+  ['/the-house/', 'The House'],
+  ['/lake-guide/', 'Lake Guide'],
+  ['/faq/', 'FAQ'],
+  ['/during-your-stay/', 'During Your Stay'],
+  ['/house-rules/', 'House Rules'],
 ];
 const path = Astro.url.pathname.replace(/\/$/, '');
 ---
@@ -22,8 +26,7 @@ const path = Astro.url.pathname.replace(/\/$/, '');
     <nav aria-label="Main" id="main-nav">
       <a class="nav__top" href="/" aria-current={path === '' ? 'page' : undefined}>Home</a>
         {sections.map(([href, label]) => <a class="nav__sub" href={href}>{label}</a>)}
-        <a class="nav__top" href="/during-your-stay/" aria-current={path === '/during-your-stay' ? 'page' : undefined}>During Your Stay</a>
-        <a class="nav__top" href="/house-rules/" aria-current={path === '/house-rules' ? 'page' : undefined}>House Rules</a>
+        {pages.map(([href, label]) => <a class="nav__top" href={href} aria-current={path === href.replace(/\/$/, '') ? 'page' : undefined}>{label}</a>)}
   
 </nav>
   

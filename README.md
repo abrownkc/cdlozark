@@ -12,8 +12,11 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 
 | Page | What it is |
 | --- | --- |
-| `/` | Home: hero + booking card, house, dock, gallery, reviews, location, FAQ |
-| `/during-your-stay` | Guest guide (linked from OwnerRez emails and the in-house QR) |
+| `/` | Home (short, built to book): hero, photos, dock (compact), house (compact), reviews, booking, nearby map, top 6 FAQs, host, Instagram, last-minute list |
+| `/the-house` | Every room, bed and bath; full amenity list; the dock with the Hall of Fame and the day agenda; photos; booking |
+| `/lake-guide` | Public area guide: full map with drive/boat routes, restaurants-by-boat table, restaurants, boat ramp and rentals, groceries |
+| `/faq` | Every FAQ. The only page with the site-wide FAQPage schema (the homepage short list has none) |
+| `/during-your-stay` | Guest guide (linked from OwnerRez emails and the in-house QR). Shares its boats/restaurants/groceries sections with `/lake-guide` via `GuidePlaces.astro`, `GuideBoats.astro` and `src/styles/guide.css` |
 | `/house-rules` | House rules: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am |
 | `/stay/pet-friendly-gravois-mills` | Public guide: pet-friendly Gravois Mills (indexed, in sitemap) |
 | `/stay/boat-slip-lake-of-the-ozarks` | Public guide: private dock / 12x32 boat slip (indexed, in sitemap) |
@@ -27,6 +30,11 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 | `/llms.txt` | Plain-text summary for AI assistants / answer engines |
 | `/llms-full.txt` | Complete plain-text facts, guides and FAQs for AI assistants |
 | `/sitemap.xml` | Public, indexable pages only |
+
+### Short vs full versions
+- `<House compact />`, `<Dock compact />`, `<Details only={[...]} schema={false} />` and `<Location more={...} />` are the homepage versions. The same components without those props are the full versions on `/the-house` and `/faq`.
+- The homepage FAQ short list is the `homeFaqs` array in `src/pages/index.astro` (question text must match exactly).
+- Old homepage anchors (`/#house`, `/#nearby`, `/#faq`, `/#amenities`) still work, so old links and ads don't break.
 
 ## Editing content
 

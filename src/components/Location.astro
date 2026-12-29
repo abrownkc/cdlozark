@@ -5,8 +5,8 @@
 import { localSpots, site } from '../data/site';
 import Icon from './Icon.astro'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module';import { practicalSpots } from '../data/guide'; import { routes } from '../data/routes';
 interface Spot { name: string; category: string; icon: string; address: string; lat: number; lon: number; note?: string; car?: string; driveRoute?: [number, number][]; boatRoute?: [number, number][]; water?: string; links?: { website?: string; facebook?: string; instagram?: string } }
-interface Props { spots?: Spot[]; id?: string; kicker?: string; title?: string; lede?: string }
-const { spots: _passedSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
+interface Props { spots?: Spot[]; id?: string; kicker?: string; title?: string; lede?: string; more?: { href: string; label: string }; heading?: 'h1' | 'h2' }
+const { more, heading = 'h2', spots: _passedSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
 const a = site.address;
 const full = a.street + ', ' + a.city + ', ' + a.region + ' ' + a.postalCode;
 // Line icons (Lucide, same set as the rest of the site) instead of emoji, for pins and cards.
@@ -42,7 +42,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
 <link rel="stylesheet" href="/vendor/leaflet/MarkerCluster.css" />
 <section class:list={['loc', { 'loc--practical': !!_passedSpots }]} id={id}>
   <div class="wrap">
-    <h2 class="display loc__title">{title}</h2>
+    {heading === 'h1' ? <h1 class="display loc__title">{title}</h1> : <h2 class="display loc__title">{title}</h2>}
     <p class="loc__lede">{lede}</p>
     {groups.length > 1 && <div class="loc__filters" role="group" aria-label="Filter map locations by category">
         <button type="button" class="loc__chip is-on" data-filter="all" aria-pressed="true">All places <span class="loc__count">{spots.length}</span></button>
@@ -77,6 +77,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
         ))}
       </div>
     </div>
+    {more && <p class="loc__more"><a href={more.href} data-track="click_nearby_more">{more.label} <span aria-hidden="true">→</span></a></p>}
   </div>
 </section>
 <script is:inline src="/vendor/leaflet/leaflet.js"></script>
@@ -228,6 +229,8 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   .loc__kicker { text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .8rem; color: var(--signal); margin: 0 0 .5rem; }
   .loc__title { margin: 0 0 .75rem; }
   .loc__lede { max-width: 62ch; color: var(--muted); margin: 0 0 1rem; }
+  .loc__more { margin: 1.25rem 0 0; }
+  .loc__more a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--signal); }
   .loc__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
   .loc__chip { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 2px; border: 1.5px solid var(--rule); background: var(--white); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 44px; }
   .loc__chip.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }

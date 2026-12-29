@@ -13,18 +13,20 @@ import About from '../components/About.astro';
 import Socials from '../components/Socials.astro';
 import LastMinute from '../components/LastMinute.astro';
 import { home } from '../data/site';
+// Short FAQ list for the homepage; the full list (and the FAQPage schema) is on /faq/.
+const homeFaqs = ['Why book here instead of Airbnb?', 'What fees are there besides the nightly rate?', 'What is the cancellation policy for direct bookings?', 'Check-in and check-out?', 'Can the dog come?', 'Can I bring my boat?'];
 import heroFrame from '../assets/photos/hero-dock-frame.jpg';
 ---
 <Base title="Lake of the Ozarks Rental with Private Dock" ogImage={heroFrame} ogImageAlt="Private covered dock with sun loungers on the Lake of the Ozarks">
   <Hero image={heroFrame} alt="Private covered dock with sun loungers on the Lake of the Ozarks" headline={home.hero.headline} headlineAccent={home.hero.headlineAccent} subhead={home.hero.subhead} video={{ desktop: '/video/hero-dock-1600.mp4', mobile: '/video/hero-dock-phone.mp4' }} />
   <Gallery />
-  <Dock />
-  <House />
+  <Dock compact />
+  <House compact />
   <Reviews />
-  <Location />
-  <About />
   <Booking />
-  <Details />
+  <Location more={{ href: '/lake-guide/', label: 'Full lake guide: restaurants by boat, ramps, rentals and groceries' }} />
+  <Details schema={false} only={homeFaqs} />
+  <About />
   <Socials />
   <LastMinute />
 </Base>

@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { photos } from '../data/site';
+import { guide, } from '../data/guide';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const linkIcon: Record<string, string> = { Website: 'globe', Directions: 'navigation', Facebook: 'facebook', Instagram: 'instagram' };
+const linkName = (label: string, name: string) => (label === 'Directions' ? `Directions to ${name}` : label === 'Website' ? `${name} website` : `${name} on ${label}`);
+/** Boat ramp + rentals block. Used on During Your Stay and the Lake Guide. Styles: src/styles/guide.css. */
+---
+  <section class="g-boats" id="boats" aria-labelledby="boats-h">
+    <Image src={photos.exteriorLakeside} alt="" class="g-boats__img" widths={[750, 1200, 1800]} sizes="100vw" />
+    <div class="wrap g-boats__body">
+      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals</h2>
+      
+      {(() => { const r = guide.boats.ramp; return (
+        <article class="g-ramp">
+          {r.logo && <div class="g-ramp__logo"><Image src={r.logo} alt="Missouri Department of Conservation logo" width={140} densities={[1, 2]} loading="lazy" /></div>}
+          <div class="g-ramp__body">
+            <p class="g-ramp__kicker">Bringing your own boat?</p>
+            <div class="g-ramp__head">
+              <h3>{r.name}</h3>
+              {r.tags && <ul class="g-tags g-tags--dark">{r.tags.map((t) => <li>{t}</li>)}</ul>}
+            </div>
+            <div class="g-ramp__meta">
+              <p class="g-travel g-travel--light"><span><Icon name="car" size={15} /> {r.travel.car}<span class="sr-only"> by car</span></span></p>
+              {r.address && <p class="g-addr"><Icon name="map-pin" size={16} /> {r.address}</p>}
+            </div>
+            {r.notes.map((n) => <p>{n}</p>)}
+            {r.links && <p class="g-links g-links--light">{r.links.map((l) => <a href={l.href} {...ext} title={l.label} aria-label={`${linkName(l.label, r.name)} (opens in a new tab)`}><Icon name={linkIcon[l.label] || 'external-link'} size={18} /></a>)}</p>}
+          </div>
+        </article>
+      ); })()}
+      <div class="g-boats__grid">
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="pontoon" size={22} /></span> Drive your own</h3>
+          <ul class="g-types">
+            {guide.boats.rent.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
+          </ul>
+          <p class="g-panel__intro">{guide.boats.rent.text}</p>
+          <ul class="g-renters">
+            {guide.boats.rent.list.map((l) => (
+              <li>
+                <a href={l.href} {...ext}>
+                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon || 'pontoon'} size={40} />}</span>
+                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
+                  {l.note && <span class="g-renters__note">{l.note}</span>}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="g-tip g-tip--dark"><Icon name="anchor" size={16} /> {guide.boats.rent.tip}</p>
+        </div>
+        <div class="g-panel">
+          <h3><span class="g-ico g-ico--gold"><Icon name="ship" size={22} /></span> Have someone drive you</h3>
+          <ul class="g-types">
+            {guide.boats.ride.types.map((t) => <li><Icon name={t.icon} size={20} /> {t.label}</li>)}
+          </ul>
+          <p class="g-panel__intro">{guide.boats.ride.text}</p>
+          <ul class="g-renters">
+            {guide.boats.ride.list.map((l) => (
+              <li>
+                <a href={l.href} {...ext}>
+                  <span class="g-renters__logo">{l.logo ? <Image src={l.logo} alt="" width={160} densities={[1, 2]} loading="lazy" /> : <Icon name={l.icon} size={40} />}</span>
+                  <span class="g-renters__name">{l.label} <span aria-hidden="true">↗</span></span>
+                  <span class="g-renters__note">{l.note}</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,124 @@
+---
+/**
+ * Public Lake of the Ozarks area guide (Gravois Arm): full map with drive and boat routes, a by-boat table,
+ * restaurants, boat ramp and rentals, groceries. Shares sections and styles with During Your Stay
+ * (GuidePlaces, GuideBoats, src/styles/guide.css). During Your Stay stays the guest how-to page.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import Icon from '../components/Icon.astro';
+import Location from '../components/Location.astro';
+import GuideBoats from '../components/GuideBoats.astro';
+import GuidePlaces from '../components/GuidePlaces.astro';
+import { site, photos } from '../data/site';
+import { guide, practicalSpots } from '../data/guide';
+
+const [featured, ...restaurants] = guide.food;
+const byBoat = guide.food.filter((p) => p.travel.boat || p.travel.walk);
+const landOnly = guide.food.filter((p) => !p.travel.boat && !p.travel.walk);
+const jump = [
+  ['map', 'Map', 'map-pin'],
+  ['by-boat', 'By boat', 'pontoon'],
+  ['food', 'Restaurants', 'utensils'],
+  ['boats', 'Boats & ramp', 'anchor'],
+  ['supplies', 'Groceries', 'shopping-cart'],
+];
+const facts = [
+  ['map-pin', '4 MM', 'Gravois Arm (mile marker)'],
+  ['footprints', '60 sec', 'walk to Lake Burger'],
+  ['car', '2½–3 hr', 'from Kansas City'],
+  ['car', '3–3½ hr', 'from St. Louis'],
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Restaurants near Casa Del Lago, Gravois Mills (Lake of the Ozarks)',
+  itemListElement: guide.food.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: { '@type': 'Restaurant', name: p.name, ...(p.address ? { address: p.address } : {}) },
+  })),
+};
+---
+<Base
+  headerOverlay={false}
+  title="Lake of the Ozarks Guide: Gravois Arm"
+  description="Gravois Arm guide to Lake of the Ozarks: restaurants you can reach by boat, the nearest boat ramp, rentals, gas and groceries, with drive and boat times."
+  ogImage={photos.aerialDock}
+  ogImageAlt="Aerial view of the Gravois Arm of the Lake of the Ozarks"
+>
+  <header class="g-head">
+    <Image src={photos.aerialDock} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
+    <div class="wrap g-head__body">
+      <h1 class="display">Lake guide: the Gravois Arm</h1>
+      <p class="g-lead">Where we eat, launch, fuel up and stock the fridge around Gravois Mills, with real drive and boat times from the house. Lake Burger is next door; most of the lake’s best stops are a short boat ride away.</p>
+      <nav class="g-jump" aria-label="On this page">
+        {jump.map(([id, label, icon]) => <a href={`#${id}`}><Icon name={icon} size={22} /><span>{label}</span></a>)}
+      </nav>
+    </div>
+  </header>
+
+  <ul class="wrap g-facts" aria-label="Good to know">
+    {facts.map(([icon, big, small]) => (
+      <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
+    ))}
+  </ul>
+
+  <Location spots={practicalSpots} id="map" title="Everything nearby, by road and by water" lede="Tap a card or a pin to see the route from the house: navy dots for the road, orange dashes for the water. Directions open in Google Maps." />
+
+  <section class="g-sec lg-boat" id="by-boat" aria-labelledby="by-boat-h">
+    <div class="wrap">
+      <h2 id="by-boat-h" class="display g-title">Restaurants you can reach by boat</h2>
+      <p class="g-intro">Tie up and walk in. Times are from our dock at an easy cruising speed; drive times are for when the boat stays home.</p>
+      <table class="lg-table">
+        <thead><tr><th scope="col">Place</th><th scope="col">By boat</th><th scope="col">By car</th></tr></thead>
+        <tbody>
+          {byBoat.map((p) => (
+            <tr>
+              <th scope="row">{p.name}</th>
+              <td>{p.travel.walk ? `${p.travel.walk} walk` : p.travel.boat}</td>
+              <td>{p.travel.car ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {landOnly.length > 0 && <p class="lg-note"><Icon name="car" size={16} /> Land only: {landOnly.map((p) => p.name).join(', ')}.</p>}
+    </div>
+  </section>
+
+  <GuidePlaces id="food" title="Where we eat" places={restaurants} feat={featured} />
+  <GuideBoats />
+  <GuidePlaces id="supplies" title="Groceries & supplies" places={guide.supplies} />
+
+  <section class="lg-cta">
+    <div class="wrap lg-cta__inner">
+      <div>
+        <h2 class="display">Stay right on the water</h2>
+        <p>{site.name} has its own covered dock and a 12′ × 32′ boat slip on Mill Creek Cove, three bedrooms and room for up to {site.stats.maxGuests}.</p>
+      </div>
+      <div class="lg-cta__btns">
+        <a class="btn" href="/#book" data-track="click_book_lakeguide">Check dates <span class="arrow">→</span></a>
+        <a class="lg-cta__link" href="/during-your-stay/">Already booked? During your stay</a>
+      </div>
+    </div>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</Base>
+
+<style>
+  .lg-boat { background: #fff; }
+  .lg-table { width: 100%; max-width: 46rem; border-collapse: collapse; margin-top: 0.5rem; font-size: 1rem; }
+  .lg-table th, .lg-table td { text-align: left; padding: 0.7rem 0.75rem 0.7rem 0; border-bottom: 1px solid var(--rule); }
+  .lg-table thead th { font-size: 0.8rem; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--navy); }
+  .lg-table tbody th { font-weight: 700; color: var(--navy); }
+  .lg-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lg-note { display: flex; gap: 0.5rem; align-items: center; color: var(--muted); margin-top: 1rem; font-size: 0.95rem; }
+  .lg-cta { background: var(--navy); color: #fff; padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .lg-cta__inner { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+  .lg-cta h2 { color: #fff; margin: 0 0 0.5rem; }
+  .lg-cta p { color: rgba(255, 255, 255, 0.85); max-width: 36rem; margin: 0; }
+  .lg-cta__btns { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  .lg-cta__link { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 560px) { .lg-table { font-size: 0.92rem; } .lg-table td { white-space: normal; } }
+</style>
