@@ -141,7 +141,7 @@ export const guidePages: GuidePage[] = [
       },
       {
         q: 'Is Casa Del Lago good for remote work?',
-        a: 'Yes, it has fast Wi-Fi (up to 100 Mbps, plenty for video calls) Set up your laptop at the large kitchen island on the main level or the big bar in the basement. There’s no printer, so print anything you need before you come.',
+        a: 'Yes, it has fast Wi-Fi (up to 100 Mbps, plenty for video calls). Set up your laptop at the large kitchen island on the main level or the big bar in the basement.',
       },
     ]
   ),

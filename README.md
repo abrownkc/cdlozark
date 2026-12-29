@@ -31,6 +31,11 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 | `/llms-full.txt` | Complete plain-text facts, guides and FAQs for AI assistants |
 | `/sitemap.xml` | Public, indexable pages only |
 
+### Maps on touch screens
+- One finger always scrolls the page over a map on every touch screen (phones, iPads, touch laptops); two fingers pinch/move the map; a mouse drags it. See the `pointerdown` handler and the `touch-action` rule in `Location.astro`.
+- On desktop the "Casa Del Lago" card stays pinned at the top of the list while the other places scroll under it.
+- Section menus: the header builds the sticky section bar for `/`, `/the-house` and `/lake-guide` (the `sets` list in `Header.astro`). During Your Stay has its own (`g-subnav`); its menu order must match the page order.
+
 ### Short vs full versions
 - `<House compact />`, `<Dock compact />`, `<Details only={[...]} schema={false} />` and `<Location more={...} />` are the homepage versions. The same components without those props are the full versions on `/the-house` and `/faq`.
 - The homepage FAQ short list is the `homeFaqs` array in `src/pages/index.astro` (question text must match exactly).

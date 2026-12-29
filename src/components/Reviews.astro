@@ -2,15 +2,16 @@
 import { reviews as allReviews, reviewsEmbedHtml, ratings, type Review } from '../data/site';
 import PlatformLogo from './PlatformLogo.astro';
 import Icon from './Icon.astro';
-interface Props { tag?: 'family' | 'group' }
-const { tag } = Astro.props;
+interface Props { tag?: 'family' | 'group'; oneRow?: boolean }
+// oneRow: homepage version, one scrolling row of reviews instead of two.
+const { tag, oneRow = false } = Astro.props;
 // On landing pages, lead with reviews from the same kind of trip.
 const reviews: Review[] = tag
   ? [...allReviews.filter((r) => r.tags?.includes(tag)), ...allReviews.filter((r) => !r.tags?.includes(tag))]
   : allReviews;
 const [lead, ...rest] = reviews;
 // Everything after the lead scrolls past in two rows (alternating so each row mixes platforms).
-const rows = [rest.filter((_, i) => i % 2 === 0), rest.filter((_, i) => i % 2 === 1)];
+const rows = oneRow ? [rest] : [rest.filter((_, i) => i % 2 === 0), rest.filter((_, i) => i % 2 === 1)];
 const platformOf = (r: Review) =>
   r.source === 'Airbnb' ? 'airbnb' : r.source === 'VRBO' ? 'vrbo' : r.source === 'Google' ? 'google' : null;
 const total = ratings.airbnb.count + ratings.vrbo.count + ratings.google.count;

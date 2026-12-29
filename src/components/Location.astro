@@ -40,7 +40,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
 ---
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 <link rel="stylesheet" href="/vendor/leaflet/MarkerCluster.css" />
-<section class:list={['loc', { 'loc--practical': !!_passedSpots }]} id={id}>
+<section class:list={['loc', { 'loc--practical': !!_passedSpots, 'loc--short': !_passedSpots }]} id={id}>
   <div class="wrap">
     {heading === 'h1' ? <h1 class="display loc__title">{title}</h1> : <h2 class="display loc__title">{title}</h2>}
     <p class="loc__lede">{lede}</p>
@@ -90,6 +90,13 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     var home = JSON.parse(el.dataset.home), spots = JSON.parse(el.dataset.spots);
     var section = el.closest('section');
     var map = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, touchZoom: true }); // phones: one finger scrolls the page, pinch zooms
+    // Touch screens that report as desktops (iPads, touch laptops): a finger never drags the map, so one finger scrolls
+    // the page; a mouse still drags it. Listen on the parent in the capture phase so this runs before Leaflet's handler.
+    el.parentNode.addEventListener('pointerdown', function (e) {
+      if (!el.contains(e.target)) return;
+      if (e.pointerType === 'mouse') { if (!map.dragging.enabled() && !L.Browser.mobile) map.dragging.enable(); }
+      else if (map.dragging.enabled()) map.dragging.disable();
+    }, true);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
     var homeLL = L.latLng(home.lat, home.lon);
 
@@ -296,6 +303,29 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     .loc__side > .spot--home { border-color: var(--navy); }
   }
   .loc__hint { display: none; }
+  /* One finger always scrolls the page over the map, on every touch screen (phones, iPads that report as Macs,
+     touch laptops). Two fingers pinch/move the map; a mouse still drags it. Leaflet would otherwise set touch-action: none. */
+  :global(.loc__map.leaflet-container) { touch-action: pan-x pan-y !important; }
+  @media (min-width: 901px) {
+    /* Casa Del Lago stays pinned at the top of the list; the other places scroll up underneath it. */
+    .loc__side > .spot--home { position: sticky; top: 92px; z-index: 3; box-shadow: 0 6px 14px -8px rgba(6, 20, 42, .45); }
+    .loc--practical .loc__side > .spot--home { top: 132px; }
+    /* Pages with the header's section bar (homepage, lake guide): header + bar is ~103px tall. */
+    .loc--short .loc__map, .loc--short .loc__side > .spot--home { top: 112px; }
+    :global(body:has(.header .subnav)) .loc--practical .loc__map, :global(body:has(.header .subnav)) .loc--practical .loc__side > .spot--home { top: 112px; }
+    /* Homepage (short) map: shorter map, compact rows without address/links (the popup has directions). */
+    .loc--short { padding-block: clamp(2.5rem, 5vw, 3.5rem); }
+    .loc--short .loc__grid { align-items: start; }
+    .loc--short .loc__map { height: min(calc(100vh - 140px), 540px); min-height: 420px; }
+    .loc--short .spot { gap: .7rem; padding: .75rem .5rem .75rem .8rem; }
+    .loc--short .spot__icon { width: 2rem; height: 2rem; }
+    .loc--short .spot h3 { font-size: 1.02rem; margin: .1rem 0 .2rem; }
+    .loc--short .spot__note { font-size: .9rem; line-height: 1.4; margin-bottom: .2rem; }
+    .loc--short .spot:not(.spot--home) address, .loc--short .spot:not(.spot--home) .spot__links { display: none; }
+    .loc--short .spot--home address { font-size: .85rem; }
+    .loc--short .spot--home .spot__links { margin-top: .35rem; font-size: .85rem; }
+    .loc--short .spot__times { margin-top: .3rem; font-size: .85rem; }
+  }
 </style>
 
 <style>

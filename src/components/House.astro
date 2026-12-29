@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 const { compact = false } = Astro.props as { compact?: boolean };
 const HIGHLIGHTS = ['High-speed Wi-Fi', 'Washer & dryer', 'Pets welcome', 'Private covered dock', 'boat slip', 'PWC lift', 'Sun deck', 'Weber gas grill', 'Full kitchen', 'Coffee station', 'Indoor gas fireplace', 'Games'];
 const allAmenities = amenityGroups.flatMap((g) => g.items);
+const bedSummary = `${site.stats.bedrooms} bedrooms (2 kings, 1 queen), a full-size fold-out in the basement, a deep couch upstairs and ${baths.length} full baths. Sleeps ${site.stats.sleepsInBeds} in beds, up to ${site.stats.maxGuests} with air mattresses.`;
 const highlights = HIGHLIGHTS.map((h) => allAmenities.find((a) => a.label.includes(h))).filter((a): a is { label: string; icon: string } => !!a);
 
 // Number every sleeping spot (1, 2, 3…) and every bath (B1, B2, B3) in the order shown.
@@ -44,8 +45,17 @@ const bathLabel = (id: string, shared: boolean) => {
   <div class="wrap house__grid">
     <div class="house__copy">
       <h2 class="display house__title">3 bedrooms &amp; 3 bathrooms.</h2>
-      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home. Tap a number or photo to see each room up close.</p>
+      <p class="house__lede">Guests bring up the beds in review after review. One family liked the pillows so much they ordered them for home. {compact ? 'Tap a photo to see each room up close.' : 'Tap a number or photo to see each room up close.'}</p>
 
+      {compact ? (
+      <>
+      <p class="house__sum">{bedSummary}</p>
+      <ul class="amen__list amen__list--short" id="amenities" aria-label="Highlights">
+        {highlights.map((a) => (<li><Icon name={a.icon} size={22} /> <span>{a.label}</span></li>))}
+      </ul>
+      <p class="house__more"><a href="/the-house/" data-track="click_house_more">See every room, bed and all {allAmenities.length} amenities <span aria-hidden="true">→</span></a></p>
+      </>
+      ) : (<>
       <table class="beds">
         <caption class="sr-only">Sleeping arrangements</caption>
         <thead>
@@ -101,6 +111,7 @@ const bathLabel = (id: string, shared: boolean) => {
         </tbody>
       </table>
       <p class="beds__fee"><Icon name="info" size={16} /> Guests {comfortable + 1}–{maxTotal} are ${fee} per guest, per night.</p>
+      </>)}
     </div>
 
     <ul class="rooms" aria-label="Room photos">
@@ -129,15 +140,7 @@ const bathLabel = (id: string, shared: boolean) => {
   <script type="application/json" data-room-photos set:html={JSON.stringify(tiles.map((t) => ({ src: t.large, alt: t.alt, badge: t.badge, title: t.sub ? `${t.title} · ${t.sub}` : t.title })))} />
 
   <div class="wrap">
-    {compact ? (
-    <div class="amen amen--short" id="amenities">
-      <h3 class="amen__title">Highlights</h3>
-      <ul class="amen__list amen__list--short">
-        {highlights.map((a) => (<li><Icon name={a.icon} size={22} /> <span>{a.label}</span></li>))}
-      </ul>
-      <p class="house__more"><a href="/the-house/" data-track="click_house_more">See every room and all {allAmenities.length} amenities <span aria-hidden="true">→</span></a></p>
-    </div>
-    ) : (
+    {!compact && (
     <div class="amen" id="amenities">
       <h3 class="amen__title">What’s here</h3>
       <div class="amen__groups">
@@ -271,6 +274,8 @@ const bathLabel = (id: string, shared: boolean) => {
   #amenities { scroll-margin-top: 100px; }
   .amen__list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem 2rem; }
   .house__more { margin: 1.25rem 0 0; }
+  .house__sum { font-weight: 600; margin: 0 0 1.25rem; max-width: 34rem; }
+  .house__copy .amen__list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1.5rem; }
   .house__more a { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; text-decoration-color: var(--signal); }
   @media (max-width: 900px) { .amen__list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1rem; } .amen__list--short li { font-size: 0.9rem; } }
   .amen { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 2px solid var(--navy); }
