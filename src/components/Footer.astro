@@ -5,7 +5,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import airbnbMark from '../assets/brand/airbnb-mark-white.png';
 import vrboMark from '../assets/brand/vrbo-mark-white.png';
-const year = new Date().getFullYear();
+const year = Math.max(new Date().getFullYear(), 2027); // never earlier than 2027
 ---
 <footer class="footer">
   <div class="wrap footer__top">

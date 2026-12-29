@@ -11,6 +11,7 @@ import Icon from '../components/Icon.astro';
 import Location from '../components/Location.astro';
 import GuideBoats from '../components/GuideBoats.astro';
 import GuidePlaces from '../components/GuidePlaces.astro';
+import GuideSubnav from '../components/GuideSubnav.astro';
 import { site, photos } from '../data/site';
 import { guide, practicalSpots } from '../data/guide';
 
@@ -64,6 +65,8 @@ const jsonLd = {
       <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
     ))}
   </ul>
+
+  <GuideSubnav items={jump} />
 
   <Location spots={practicalSpots} id="map" title="Everything nearby, by road and by water" lede="Tap a card or a pin to see the route from the house: navy dots for the road, orange dashes for the water. Directions open in Google Maps." />
 

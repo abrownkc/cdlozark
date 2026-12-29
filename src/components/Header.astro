@@ -184,11 +184,11 @@ const path = Astro.url.pathname.replace(/\/$/, '');
   :global(.subnav a.is-active) { color: #fff; border-bottom-color: var(--signal); }
 </style>
 <script>
-  // Scrollspy sub-bar under the main nav (homepage, The House, Lake Guide). During Your Stay has its own (g-subnav).
+  // Scrollspy sub-bar under the main nav (homepage). During Your Stay, The House and Lake Guide use GuideSubnav.astro.
   (() => {
     const header = document.querySelector('.header');
     if (!header || header.querySelector('.subnav')) return;
-    const pagePath = location.pathname.replace(/\/$/, '') || '/'; const sets = { '/': [['photos','Photos'],['dock','Dock'],['house','House'],['reviews','Reviews'],['book','Book'],['nearby','Nearby'],['faq','FAQ'],['about','About']], '/the-house': [['house','Rooms'],['amenities','Amenities'],['dock','Dock'],['photos','Photos'],['book','Book']], '/lake-guide': [['map','Map'],['by-boat','By boat'],['food','Restaurants'],['boats','Boats & ramp'],['supplies','Groceries']] }; const items = (sets[pagePath] || []).filter(([id]) => document.getElementById(id));
+    const pagePath = location.pathname.replace(/\/$/, '') || '/'; const sets = { '/': [['photos','Photos'],['dock','Dock'],['house','House'],['reviews','Reviews'],['book','Book'],['nearby','Nearby'],['faq','FAQ'],['about','About']] }; const items = (sets[pagePath] || []).filter(([id]) => document.getElementById(id));
     if (items.length < 3) return;
     const nav = document.createElement('nav');
     nav.className = 'subnav';

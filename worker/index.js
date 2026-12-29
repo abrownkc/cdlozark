@@ -14,7 +14,7 @@ import { calendarResponse, quoteResponse, bookResponse } from '../src/lib/ownerr
 
 // Pages from the old Wix site, so existing links and Google results still land somewhere useful.
 const REDIRECTS = {
-  '/amenities': '/#amenities',
+  '/amenities': '/the-house/#amenities',
   '/photo-gallery': '/#photos',
 };
 
@@ -38,6 +38,39 @@ const REDIRECTS = {
     if (url.pathname === '/api/weather' && request.method === 'GET') {
       return weatherResponse(request, (p) => ctx.waitUntil(p));
     }
+    // Hero videos: answer byte-range requests (206). iPhone Safari won't play a video without them, and the
+    // static-asset server ignores Range, so phones only ever saw the still photo.
+    if (url.pathname.startsWith('/video/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      return withHeaders(await videoResponse(request, env));
+    }
     return withHeaders(await env.ASSETS.fetch(request));
   },
 };
+
+/** Serve a file from dist/ with Range support (single range). Files here are small (≤ ~3 MB), so slicing in memory is fine. */
+export async function videoResponse(request, env) {
+  const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
+  if (!res.ok) return res;
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  const h = new Headers(res.headers);
+  h.set('Accept-Ranges', 'bytes');
+  h.set('Cache-Control', 'public, max-age=86400');
+  h.delete('Content-Encoding');
+  const head = request.method === 'HEAD';
+  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get('Range') || '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) {
+    h.set('Content-Length', String(size));
+    return new Response(head ? null : buf, { status: 200, headers: h });
+  }
+  let start, end;
+  if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; } // last N bytes
+  else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) {
+    h.set('Content-Range', `bytes */${size}`); h.delete('Content-Length');
+    return new Response(null, { status: 416, headers: h });
+  }
+  h.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  h.set('Content-Length', String(end - start + 1));
+  return new Response(head ? null : buf.slice(start, end + 1), { status: 206, headers: h });
+}

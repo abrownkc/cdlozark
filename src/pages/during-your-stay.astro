@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/guide.css';
 import Icon from '../components/Icon.astro';
 import { site, photos, type PhotoKey } from '../data/site';
-import { guide, practicalSpots, type GuideItem, type Place } from '../data/guide';import Location from '../components/Location.astro'; import GuideBoats from '../components/GuideBoats.astro'; import GuidePlaces from '../components/GuidePlaces.astro';
+import { guide, practicalSpots, type GuideItem, type Place } from '../data/guide';import Location from '../components/Location.astro'; import GuideBoats from '../components/GuideBoats.astro'; import GuidePlaces from '../components/GuidePlaces.astro'; import GuideSubnav from '../components/GuideSubnav.astro';
 
 const jump = [
   ['inside', 'Inside', 'tv'],
@@ -49,11 +49,7 @@ const sections: [string, string, string, GuideItem[]][] = [
     ))}
   </ul>
 
-  <nav class="g-subnav" aria-label="Guide sections" data-subnav>
-    <div class="wrap g-subnav__inner">
-      {jump.map(([id, label, icon]) => <a href={`#${id}`} data-sec={id}><Icon name={icon} size={17} /><span>{label}</span></a>)}
-    </div>
-  </nav>
+  <GuideSubnav items={jump} label="Guide sections" />
 
    {sections.map(([id, title, script, items]) => (
     <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
@@ -127,8 +123,3 @@ const sections: [string, string, string, GuideItem[]][] = [
 
 
 
-<script>
-  // Scrollspy: highlight the section in view in the floating menu (sorted by page position).
-  const sub2 = document.querySelector('[data-subnav]');
-  if (sub2) { const links2 = [...sub2.querySelectorAll('a[data-sec]')]; const secs2 = links2.map((a) => document.getElementById(a.dataset.sec)).filter(Boolean).sort((a, b) => a.offsetTop - b.offsetTop); const set2 = (id) => links2.forEach((a) => { const on = a.dataset.sec === id; if (on && !a.classList.contains('is-active') && sub2.scrollWidth > sub2.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); a.classList.toggle('is-active', on); }); links2.forEach((a) => a.addEventListener('click', () => set2(a.dataset.sec))); let t2; const spy2 = () => { const y = window.scrollY + 126; let cur = null; for (const s of secs2) if (s.offsetTop <= y) cur = s.id; set2(cur); }; addEventListener('scroll', () => { clearTimeout(t2); t2 = setTimeout(spy2, 60); }, { passive: true }); spy2(); }
-</script>

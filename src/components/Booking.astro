@@ -11,23 +11,16 @@ const formKey = site.forms.web3formsKey;
 ---
 <section class="book" id="book">
   <div class="book__side">
+   <div class="book__stick">
     <h2 class="display book__title" aria-label="Book here. Skip the fees."><span class="accent accent--over accent--over--dark" aria-hidden="true">Skip the fees.</span><span aria-hidden="true">Book here.</span></h2>
     <p  class="book__save">save vs Airbnb/Vrbo</p>
-    <p>Same house,  no  platform  markup.</p> <p data-xmas10 style="margin:1rem 0;padding:.85rem 1rem;border:1px solid currentColor;border-radius:2px"><strong>Holiday treat:</strong> save 10% with code <strong>XMAS10</strong> when you book direct by December 31, 2026 — stay anytime in 2027.</p> <p><strong>Cancellation policy:</strong> 100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.</p> <script is:inline>if (Date.now() >= Date.parse('2027-01-01T00:00:00-06:00')) document.querySelectorAll('[data-xmas10]').forEach((el) => el.remove());</script>
-    <ol class="book__steps">
-      <li><div><strong>Pick your dates.</strong> Booked nights are crossed out.</div></li>
-      {engine === 'ownerrez'
-        ? <li><div><strong>See your total right away.</strong> Cleaning, any pet or extra-guest fees, and tax included.</div></li>
-        : embedHtml
-        ? <li><div><strong>See your total right away.</strong> Questions first? Hit Send Inquiry.</div></li>
-        : <li><div><strong>We reply with a total.</strong> Usually within a few hours.</div></li>}
-      <li><div><strong>Sign & pay online.</strong> Door code shows up before you do.</div></li>
-    </ol>
+    <p>Same house,  no  platform  markup.</p> <p class="book__policy"><strong>Cancellation policy:</strong> 100% refund more than 45 days before check-in, 50% refund 14–45 days before check-in, and no refund within 14 days of check-in.</p>
     <div class="book__alt">
       <span>Rather use an app?</span>
       <a class="book__app" href={airbnbUrl} target="_blank" rel="noopener" data-track="click_airbnb" aria-label="Book on Airbnb (opens in a new tab)" title="Airbnb"><Image src={airbnbMark} alt="" height={26} densities={[1, 2]} format="webp" /></a>
       <a class="book__app" href={vrboUrl} target="_blank" rel="noopener" data-track="click_vrbo" aria-label="Book on Vrbo (opens in a new tab)" title="Vrbo"><Image src={vrboMark} alt="" height={26} densities={[1, 2]} format="webp" /></a>
     </div>
+   </div>
   </div>
 
   <div class="book__main">
@@ -216,7 +209,11 @@ const formKey = site.forms.web3formsKey;
   .dates__err { color: var(--signal); font-weight: 600; font-size: 0.9rem; margin: 0.75rem 0 0; }
   button { justify-self: start; margin-top: 0.5rem; background: var(--navy); }
   button:hover { background: var(--navy-deep); }
-  @media (max-width: 900px) { .book { grid-template-columns: 1fr; } }
+  .book__side p.book__policy { font-size: 0.92rem; opacity: 0.92; margin-top: 1rem; }
+  /* Desktop: the side panel's content stays in view while the calendar and form scroll past. */
+  @media (min-width: 901px) { .book__stick { position: sticky; top: 130px; } }
+  @media (max-width: 560px) { .book__side p.book__save { font-size: 2rem !important; } }
+  @media (max-width: 900px) { .book { grid-template-columns: 1fr; } .book__side { padding-block: 2.5rem 2rem; } .book__side h2 { margin-bottom: 1.25rem; } }
   @media (max-width: 560px) { .row, .row--2, .row--3 { grid-template-columns: 1fr; } }
 </style>
 

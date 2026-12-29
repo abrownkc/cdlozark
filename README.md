@@ -31,10 +31,17 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 | `/llms-full.txt` | Complete plain-text facts, guides and FAQs for AI assistants |
 | `/sitemap.xml` | Public, indexable pages only |
 
+### Hero video on phones
+- Phones in portrait play `public/video/hero-dock-phone.mp4` (600×900 crop); wider screens play `hero-dock-1600.mp4`. Skipped for reduced-motion and Save-Data, and iOS Low Power Mode blocks autoplay (the still photo shows instead).
+- iPhone Safari only plays video if the server answers byte-range requests, so `worker/index.js` serves `/video/*` itself (`videoResponse`: 206 partial content, `Accept-Ranges: bytes`, 1-day cache). Check after a deploy: `curl -sI -H "Range: bytes=0-1" https://www.cdlozark.com/video/hero-dock-phone.mp4` should say `206` and `content-range: bytes 0-1/…`.
+
+### Booking section
+- Step 3 (your details) and the Book button appear once dates are picked (`has-dates` class on the form in `BookNow.astro`). The orange side panel's content stays in view on desktop.
+
 ### Maps on touch screens
 - One finger always scrolls the page over a map on every touch screen (phones, iPads, touch laptops); two fingers pinch/move the map; a mouse drags it. See the `pointerdown` handler and the `touch-action` rule in `Location.astro`.
 - On desktop the "Casa Del Lago" card stays pinned at the top of the list while the other places scroll under it.
-- Section menus: the header builds the sticky section bar for `/`, `/the-house` and `/lake-guide` (the `sets` list in `Header.astro`). During Your Stay has its own (`g-subnav`); its menu order must match the page order.
+- Section menus: the homepage's sticky section bar is built by `Header.astro` (the `sets` list). During Your Stay, The House and the Lake Guide use `GuideSubnav.astro` (white bar with icons). Menu order must match the page order.
 
 ### Short vs full versions
 - `<House compact />`, `<Dock compact />`, `<Details only={[...]} schema={false} />` and `<Location more={...} />` are the homepage versions. The same components without those props are the full versions on `/the-house` and `/faq`.

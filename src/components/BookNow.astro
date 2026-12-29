@@ -92,7 +92,7 @@ const petMax = site.fees.petMax;
       <label>Email<input type="email" name="email" autocomplete="email" required /></label>
       <label>Phone<input type="tel" name="phone" autocomplete="tel" required /></label>
     </div>
-    <label>Anything else? <span>(optional) Boat size, dog breeds, early check-in…</span><textarea name="comments" rows="3"></textarea></label>
+    <label>Anything else? <span>(optional) Boat size, dog breeds, early check-in…</span><textarea name="comments" rows="2"></textarea></label>
     <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
   </fieldset>
 
@@ -180,6 +180,7 @@ const petMax = site.fees.petMax;
       quoteOk = false; updateButton(); setMini();
       partyErr.hidden = party() <= max;
       showList(box.errs, []);
+      form.classList.toggle('has-dates', !!(ci.value && co.value)); // details + Book button appear once dates are picked
       if (!ci.value || !co.value) {
         box.empty.hidden = false; box.loading.hidden = true; box.body.hidden = true; return;
       }
@@ -319,6 +320,8 @@ if (promo) {
     background: transparent; border: 0; border-bottom: 1.5px solid var(--navy); border-radius: 0; padding: 0.55rem 0;
   }
   .bn textarea { resize: vertical; }
+  /* Step 3 and the Book button stay hidden until dates are picked (keeps the section short). */
+  .bn:not(.has-dates) .bn__you, .bn:not(.has-dates) .bn__go { display: none; }
   .bn input:focus, .bn select:focus, .bn textarea:focus { outline: none; border-bottom-color: var(--signal); }
   .bn [aria-invalid='true'] { border-bottom-color: var(--signal); }
   .bn .hp { position: absolute; left: -9999px; }

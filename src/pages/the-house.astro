@@ -9,7 +9,15 @@ import Gallery from '../components/Gallery.astro';
 import House from '../components/House.astro';
 import Dock from '../components/Dock.astro';
 import Booking from '../components/Booking.astro';
+import GuideSubnav from '../components/GuideSubnav.astro';
 import { site, photos } from '../data/site';
+const sectionsNav = [
+  ['house', 'Rooms', 'bed-double'],
+  ['amenities', 'Amenities', 'list'],
+  ['dock', 'Dock', 'anchor'],
+  ['photos', 'Photos', 'image'],
+  ['book', 'Book', 'calendar'],
+];
 
 const { bedrooms, bathrooms, sleepsInBeds, maxGuests } = site.stats;
 const facts = [
@@ -46,6 +54,8 @@ const facts = [
       <li><span class="g-facts__ico"><Icon name={icon} size={20} /></span><strong>{big}</strong><span>{small}</span></li>
     ))}
   </ul>
+
+  <GuideSubnav items={sectionsNav} />
 
   <House />
   <Dock />
