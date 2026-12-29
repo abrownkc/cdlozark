@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { about, photos, site } from '../data/site';
 import Icon from './Icon.astro';
 const { phone, phoneDisplay, email } = site.contact;
+const { instagram, instagramHandle, facebook } = site.social;
 ---
 <section class="about" id="about">
   <div class="wrap about__grid">
@@ -19,6 +20,13 @@ const { phone, phoneDisplay, email } = site.contact;
         <a class="act" href={`sms:${phone}`} data-track="click_text"><Icon name="message-circle" size={18} /> Text</a>
         <a class="act" href={`mailto:${email}`} data-track="click_email"><Icon name="mail" size={18} /> Email</a>
       </div>
+      {(instagram || facebook) && (
+        <p class="about__follow">
+          <span>Sunsets, big catches and the occasional last-minute opening:</span>
+          {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer" data-track="social_instagram"><Icon name="instagram" size={17} /> {instagramHandle ? `@${instagramHandle}` : 'Instagram'}<span class="sr-only"> on Instagram (opens in a new tab)</span></a>}
+          {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer" data-track="social_facebook"><Icon name="facebook" size={17} /> Facebook<span class="sr-only"> (opens in a new tab)</span></a>}
+        </p>
+      )}
     </div>
   </div>
 </section>
@@ -38,6 +46,11 @@ const { phone, phoneDisplay, email } = site.contact;
   .about__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
   .act { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border: 1.5px solid rgba(255, 255, 255, 0.5); color: #fff; text-decoration: none; font-weight: 700; font-size: 0.92rem; transition: background 0.15s, color 0.15s, border-color 0.15s; }
   .act:hover, .act:focus-visible { background: #fff; color: var(--navy); border-color: #fff; }
+  .about__follow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 1.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.95rem; color: rgba(255, 255, 255, 0.7); }
+  .about__follow span { flex-basis: 100%; }
+  .about__follow a { display: inline-flex; align-items: center; gap: 0.35rem; color: #fff; font-weight: 700; text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 3px; }
+  .about__follow a:hover { color: var(--signal); }
+  .about__follow a .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 760px) {
     .about__grid { grid-template-columns: 1fr; }
     .about__photo { max-width: 300px; }

@@ -28,6 +28,7 @@ const boards = [
       <div class="board">
         {boards.map((b) => (
           <div class="board__card">
+            <div class="board__head">
             <PlatformLogo platform={b.key} />
             <div class="board__score">
               <span class="board__num">{b.score}</span>
@@ -35,6 +36,7 @@ const boards = [
                 {b.stars ? <span class="board__stars" aria-hidden="true">★★★★★</span> : <span>out of {b.outOf}</span>}
                 <span class="sr-only">{b.score} out of {b.outOf}</span>
               </span>
+            </div>
             </div>
             <p class="board__badge">{b.badge}</p>
             <p class="board__blurb">{b.blurb}</p>
@@ -90,9 +92,15 @@ const boards = [
     text-decoration: none; color: inherit; transition: background 0.2s;
   }
   .board__card + .board__card { border-left: 1px solid var(--rule); padding-left: clamp(1.25rem, 3vw, 2.5rem); }
-  .board__card :global(.plogo) { margin-bottom: 0.6rem; }
+  /* Logo and score share one row (saves a line per card). */
+  .board__head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.35rem; }
+  .board__head :global(.plogo--img) { height: 36px; }
+  .board__head :global(.plogo--vrbo) { height: 32px; }
+  .board__head .board__score { padding-left: 1rem; border-left: 1px solid var(--rule); }
+  @media (min-width: 861px) and (max-width: 1240px) { .board__head { flex-wrap: nowrap; } .board__head .board__score { flex-direction: column; align-items: flex-start; gap: 0.2rem; } .board__stars { font-size: 0.85rem; } }
+  @media (min-width: 861px) and (max-width: 1040px) { .board__head { gap: 0.4rem 0.75rem; } .board__head .board__score { padding-left: 0.75rem; } .board__head :global(.plogo--img) { height: 28px; } .board__head :global(.plogo--vrbo) { height: 25px; } }
   .board__score { display: flex; align-items: center; gap: 0.6rem; }
-  .board__num { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2.8rem, 4.5vw, 4rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--navy); }
+  .board__num { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(2.4rem, 3.4vw, 3.2rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--navy); }
   .board__of { display: grid; font-size: 0.85rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
   .board__stars { color: var(--signal); letter-spacing: 0.05em; font-size: 1rem; }
   .board__badge { margin: 0; white-space: nowrap; font-weight: 800; font-size: 1.15rem; }
@@ -117,7 +125,13 @@ const boards = [
   @media (max-width: 860px) {
     .board { grid-template-columns: 1fr; }
     .board__card + .board__card { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
-    .board__num { font-size: 2.6rem; }
+    .board__num { font-size: 2.3rem; }
+    .board__card { padding-top: 1.1rem; padding-bottom: 1.1rem; gap: 0.25rem; }
+    .board__head :global(.plogo--img) { height: 30px; }
+    .board__head :global(.plogo--vrbo) { height: 27px; }
+    .board__badge { font-size: 1.05rem; }
+    .board__blurb { font-size: 0.9rem; }
+    .board__more { padding-top: 0.4rem; }
     .board__stars { font-size: 0.8rem; }
   }
   .reviews__lead { margin: clamp(2rem, 4vw, 3rem) 0; max-width: 52rem; }

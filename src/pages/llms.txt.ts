@@ -47,7 +47,7 @@ export const GET: APIRoute = () => {
     `- [Lake guide](${site.url}/lake-guide/): Gravois Arm restaurants reachable by boat, the nearest boat ramp, boat rentals, gas and groceries, with drive and boat times`,
     `- [FAQ](${site.url}/faq/): every question about booking, fees, pets, boats, Wi-Fi and drive times`,
     `- [House rules](${site.url}/house-rules): check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am, pets, dock and occupancy rules`,
-    `- [During your stay](${site.url}/during-your-stay): guest guide to the house, dock and area`,
+    `- [During your stay](${site.url}/during-your-stay): guest guide to the house and dock (TVs, Wi-Fi, grill, decks)`,
     `- [Full text for AI assistants](${site.url}/llms-full.txt): complete facts, guides and FAQs in plain text`,
     '',
     '## Amenities',

@@ -4,21 +4,26 @@ import Base from '../layouts/Base.astro';
 import '../styles/guide.css';
 import Icon from '../components/Icon.astro';
 import { site, photos, type PhotoKey } from '../data/site';
-import { guide, practicalSpots, type GuideItem, type Place } from '../data/guide';import Location from '../components/Location.astro'; import GuideBoats from '../components/GuideBoats.astro'; import GuidePlaces from '../components/GuidePlaces.astro'; import GuideSubnav from '../components/GuideSubnav.astro';
+import { guide, type GuideItem, type Place } from '../data/guide'; import GuideSubnav from '../components/GuideSubnav.astro';
 
 const jump = [
   ['inside', 'Inside', 'tv'],
   ['outside', 'Decks & dock', 'speaker'],
-  ['boats', 'Boats & ramp', 'pontoon'],
-  ['supplies', 'Groceries', 'shopping-cart'],
-  ['food', 'Food & drinks', 'utensils'], ['practical', 'Practical map', 'map-pin'],
+  ['lake', 'Around the lake', 'map-pin'],
+  ['help', 'Help', 'phone'],
+];
+// Boats, groceries, restaurants and the map live on the Lake Guide (one copy, so they stay in sync).
+const lakeLinks = [
+  ['/lake-guide/#map', 'Map: gas, pharmacy & urgent care', 'map-pin'],
+  ['/lake-guide/#by-boat', 'Restaurants you can reach by boat', 'pontoon'],
+  ['/lake-guide/#food', 'Where we eat', 'utensils'],
+  ['/lake-guide/#boats', 'Boat ramp & rentals', 'anchor'],
+  ['/lake-guide/#supplies', 'Groceries & supplies', 'shopping-cart'],
 ];
 const facts = [ ['map-pin', '4 MM', 'Gravois Arm, for boaters'], ['key-round', '4p', 'check-in'], ['moon', '10p–8a', 'quiet hours, music off, decks & dock'], ['key-round', '10a', 'check-out'], ];
 const { phone, phoneDisplay } = site.contact;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
-const [featured, ...restaurants] = guide.food;
 // Link buttons are icons; the label stays as the tooltip and the screen-reader name.
-const linkIcon: Record<string, string> = { Website: 'globe', Directions: 'navigation', Facebook: 'facebook', Instagram: 'instagram' };
 const linkName = (label: string, name: string) => (label === 'Directions' ? `Directions to ${name}` : label === 'Website' ? `${name} website` : `${name} on ${label}`);
 const sections: [string, string, string, GuideItem[]][] = [
   ['inside', 'Inside the house', 'Cozy nights in', guide.inside],
@@ -28,7 +33,7 @@ const sections: [string, string, string, GuideItem[]][] = [
 <Base
   headerOverlay={false}
   title="During Your Stay: Guest Guide"
-  description="Casa Del Lago guest guide: TVs, fireplace, speakers and grill, boat rentals, groceries, the nearest boat ramp and our favorite Lake of the Ozarks restaurants."
+  description="Casa Del Lago guest guide: TVs, fireplace, Wi-Fi, speakers, grill, decks and dock, plus links to boat rentals, groceries and restaurants in the lake guide."
   ogImage={photos.coveredDeck}
   ogImageAlt="Aerial view of the Casa Del Lago dock on the Lake of the Ozarks"
 >
@@ -99,13 +104,17 @@ const sections: [string, string, string, GuideItem[]][] = [
     </section>
   ))}
 
-  <GuideBoats />
+  <section class="g-sec dl-lake" id="lake" aria-labelledby="lake-h">
+    <div class="wrap">
+      <h2 id="lake-h" class="display g-title">Around the lake</h2>
+      <p class="dl-lake__lede">Boat rentals, the ramp, groceries, gas, restaurants by boat and the nearest pharmacy and urgent care are all in the Lake Guide, with drive and boat times from the house.</p>
+      <ul class="dl-lake__links">
+        {lakeLinks.map(([href, label, icon]) => <li><a href={href}><Icon name={icon} size={20} /><span>{label}</span><span class="dl-lake__go" aria-hidden="true">→</span></a></li>)}
+      </ul>
+    </div>
+  </section>
 
-  <GuidePlaces id="supplies" title="Groceries & supplies" places={guide.supplies} />
-  <GuidePlaces id="food" title="Food & drinks" places={restaurants} feat={featured} />
-  <Location spots={practicalSpots} id="practical" kicker="Practical map" title="Groceries, gas, bait & help" lede="Tap or hover a card to find its pin. Gas is labeled land vs. water — Lake Burger next door fuels boats and jet skis at its gas dock. Directions open in Google Maps." />
-
-  <section class="g-help">
+  <section class="g-help" id="help">
     <div class="wrap g-help__inner">
       <Image src={photos.andyHeadshot} alt="Andy Brown, owner and host" class="g-help__photo" width={160} height={160} densities={[1, 2]} />
       <div>
@@ -121,5 +130,11 @@ const sections: [string, string, string, GuideItem[]][] = [
   </section>
 </Base>
 
-
-
+<style>
+  .dl-lake__lede { max-width: 44rem; margin: 0 0 1.25rem; color: var(--muted); font-size: 1.05rem; }
+  .dl-lake__links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.6rem; }
+  .dl-lake__links a { display: flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.1rem; border: 1px solid var(--rule); background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; transition: border-color 0.15s, color 0.15s; }
+  .dl-lake__links a :global(.icon) { color: var(--signal); flex: none; }
+  .dl-lake__go { margin-left: auto; color: var(--signal); }
+  .dl-lake__links a:hover, .dl-lake__links a:focus-visible { border-color: var(--signal); color: var(--signal); }
+</style>

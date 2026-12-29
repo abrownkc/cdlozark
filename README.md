@@ -12,11 +12,11 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 
 | Page | What it is |
 | --- | --- |
-| `/` | Home (short, built to book): hero, photos, dock (compact), house (compact), reviews, booking, nearby map, top 6 FAQs, host, Instagram, last-minute list |
+| `/` | Home (short, built to book): hero, photos, dock (compact), house (compact), reviews, booking, nearby map, top 6 FAQs, host (with Instagram/Facebook links), last-minute list. The Instagram photo wall (`Socials.astro`) is no longer on the page; the component is kept in case you want it back |
 | `/the-house` | Every room, bed and bath; full amenity list; the dock with the Hall of Fame and the day agenda; photos; booking |
 | `/lake-guide` | Public area guide: full map with drive/boat routes, restaurants-by-boat table, restaurants, boat ramp and rentals, groceries |
 | `/faq` | Every FAQ. The only page with the site-wide FAQPage schema (the homepage short list has none) |
-| `/during-your-stay` | Guest guide (linked from OwnerRez emails and the in-house QR). Shares its boats/restaurants/groceries sections with `/lake-guide` via `GuidePlaces.astro`, `GuideBoats.astro` and `src/styles/guide.css` |
+| `/during-your-stay` | Guest guide (linked from OwnerRez emails and the in-house QR): inside the house, decks & dock, then an "Around the lake" block of links into `/lake-guide` (boats, ramp, groceries, restaurants, map). Boats/restaurants/groceries live only on the Lake Guide so there is one copy. Shares `src/styles/guide.css` |
 | `/house-rules` | House rules: check-in 4pm, checkout 10am, primary guest 21+, quiet hours 10pm-8am |
 | `/stay/pet-friendly-gravois-mills` | Public guide: pet-friendly Gravois Mills (indexed, in sitemap) |
 | `/stay/boat-slip-lake-of-the-ozarks` | Public guide: private dock / 12x32 boat slip (indexed, in sitemap) |
@@ -41,7 +41,7 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 ### Maps on touch screens
 - One finger always scrolls the page over a map on every touch screen (phones, iPads, touch laptops); two fingers pinch/move the map; a mouse drags it. See the `pointerdown` handler and the `touch-action` rule in `Location.astro`.
 - On desktop the "Casa Del Lago" card stays pinned at the top of the list while the other places scroll under it.
-- Section menus: the homepage's sticky section bar is built by `Header.astro` (the `sets` list). During Your Stay, The House and the Lake Guide use `GuideSubnav.astro` (white bar with icons). Menu order must match the page order.
+- Section menus: every page with sections uses the same white bar with orange icons. On the homepage it lives inside the header (`homeSections` in `Header.astro`; it appears once you scroll), and During Your Stay, The House and the Lake Guide use `GuideSubnav.astro`. Both use the same look (the styles mirror `.g-subnav` in `src/styles/guide.css`). Menu order must match the page order.
 
 ### Short vs full versions
 - `<House compact />`, `<Dock compact />`, `<Details only={[...]} schema={false} />` and `<Location more={...} />` are the homepage versions. The same components without those props are the full versions on `/the-house` and `/faq`.
@@ -54,7 +54,7 @@ Open `src/data/site.ts` — nearly everything on the site is in that one file, w
 
 ## Maps and price comparison
 
-- **Maps** (`src/components/Location.astro`): homepage shows `localSpots` (site.ts); During Your Stay shows those plus `practicalSpots` (guide.ts). Click/tap a card or pin: the map fits Casa Del Lago + that place, draws a dashed line between them and opens the popup (below the pin when Casa is north of it, so Casa is never covered). Cards are sorted nearest-first with straight-line miles. Leaflet is self-hosted in `public/vendor/leaflet/` (no CDN).
+- **Maps** (`src/components/Location.astro`): homepage shows `localSpots` (site.ts); the Lake Guide shows those plus `practicalSpots` (guide.ts). Click/tap a card or pin: the map fits Casa Del Lago + that place, draws a dashed line between them and opens the popup (below the pin when Casa is north of it, so Casa is never covered). Cards are sorted nearest-first with straight-line miles. Leaflet is self-hosted in `public/vendor/leaflet/` (no CDN).
 - **Route lines:** `src/data/routes.ts` holds the drive route (real roads, from OSRM / OpenStreetMap) and, for boat-reachable places, the boat route (shortest path over open water, traced from OpenStreetMap's lake outline) for each place, matched by name. Navy dotted = drive, orange dashed = boat; popups show "X mi by road · Y mi by boat". A place with no entry gets a straight dashed line. To add or fix one, edit its `[lat, lon]` points (they start at the house) or delete the entry. **Card times:** a card shows its own `car` / `water` text when the data sets one (Andy's numbers win). Otherwise the car time falls back to the routed drive minutes, and the boat time to an estimate from boat miles (about 3.2 min per mile, marked with "~"). Every place with a drive route therefore always shows a drive time, and every place with a boat route always shows a boat time.
 - **Phones:** the cards become a swipe strip under the map; swiping selects a place and tapping a pin scrolls to its card. One finger scrolls the page (the map doesn't trap it); pinch to zoom.
 - **Price comparison** (`src/components/BookNow.astro`): after a live quote, shows Casa Del Lago (direct) next to estimated Airbnb and Vrbo totals. The estimate = rent + that platform's guest fee (constants `AIRBNB_FEE`, `VRBO_FEE`, `VRBO_FLAT` at the top of the script) + cleaning/pet fees, taxed at the quote's own tax rate. It hides itself if the numbers don't make sense.

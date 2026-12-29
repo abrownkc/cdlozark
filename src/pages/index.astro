@@ -10,7 +10,6 @@ import Booking from '../components/Booking.astro';
 
 import Details from '../components/Details.astro';
 import About from '../components/About.astro';
-import Socials from '../components/Socials.astro';
 import LastMinute from '../components/LastMinute.astro';
 import { home } from '../data/site';
 // Short FAQ list for the homepage; the full list (and the FAQPage schema) is on /faq/.
@@ -27,6 +26,5 @@ import heroFrame from '../assets/photos/hero-dock-frame.jpg';
   <Location more={{ href: '/lake-guide/', label: 'Full lake guide: restaurants by boat, ramps, rentals and groceries' }} />
   <Details schema={false} only={homeFaqs} />
   <About />
-  <Socials />
   <LastMinute />
 </Base>
