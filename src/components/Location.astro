@@ -35,7 +35,7 @@ for (const m of merged.values()) { m.category = m._cats.join(' · '); m.note = m
 // Straight-line miles from the house; cards are listed nearest first.
 const miles = (s: { lat: number; lon: number }) => { const R = 3958.8, r = Math.PI / 180, dLa = (s.lat - home.lat) * r, dLo = (s.lon - home.lon) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(home.lat * r) * Math.cos(s.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const fmtMi = (m: number) => (m < 0.95 ? m.toFixed(1) : m < 10 ? m.toFixed(1) : Math.round(m).toString()) + ' mi';
-const spots = [...merged.values()].map(({ _cats, _notes, ...s }) => { const group = groupOf(s); const r = routes[s.name]; return { ...s, iconSvg: svgFor(s.icon), group, color: groupColors[group], mi: fmtMi(miles(s)), _d: miles(s), ...(r?.drive ? { driveRoute: r.drive.pts, driveMi: r.drive.mi } : {}), ...(r?.boat ? { boatRoute: r.boat.pts, boatMi: r.boat.mi } : {}) }; }).sort((x, y) => x._d - y._d);
+const spots = [...merged.values()].map(({ _cats, _notes, ...s }) => { const group = groupOf(s); const r = routes[s.name]; const car = s.car || (r?.drive ? `${r.drive.min} min` : undefined); const water = s.water || (r?.boat ? `~${Math.max(2, Math.round(r.boat.mi * 3.2))} min` : undefined); return { ...s, car, water, iconSvg: svgFor(s.icon), group, color: groupColors[group], mi: fmtMi(miles(s)), _d: miles(s), ...(r?.drive ? { driveRoute: r.drive.pts, driveMi: r.drive.mi } : {}), ...(r?.boat ? { boatRoute: r.boat.pts, boatMi: r.boat.mi } : {}) }; }).sort((x, y) => x._d - y._d);
 const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group === g));
 ---
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
