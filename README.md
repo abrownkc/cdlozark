@@ -6,7 +6,7 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 - **Photos** live in `src/assets/photos/`. Drop in new files and reference them in `site.ts`. They're resized and compressed automatically.
 - **Availability, pricing, booking, payments and the rental agreement** come from OwnerRez embeds, so you never update the calendar by hand. OwnerRez / platforms are the source of truth for rates and availability.
 
-**Live facts (keep code, comments, schema, llms.txt and guides in sync):** check-in 4pm, checkout 10am; primary guest 21+; quiet hours 10pm-8am; sleeps 9-12 (maximum 12), 3 bedrooms, 3 bathrooms; private dock with 12 x 32 ft slip; up to 2 pets, $245 pet fee; minimum stay 3 nights Memorial Day to mid-September, 2 nights otherwise; booking direct is less in fees than third-party platforms. Do not advertise amenities the house does not have.
+**Live facts (keep code, comments, schema, llms.txt and guides in sync):** check-in 4pm, checkout 10am; primary guest 21+; quiet hours 10pm-8am; sleeps 9-12 (maximum 12), 3 bedrooms, 3 bathrooms; private dock with 12 x 32 ft slip; up to 2 pets, $245 pet fee; minimum stay 3 nights Memorial Day to mid-September, 2 nights otherwise; booking direct is less in fees than third-party platforms. Do not advertise amenities the house does not have (e.g. the yard is **not** fenced).
 
 ## Pages
 
@@ -20,9 +20,9 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 | `/stay/winter-fireplace-lake-house` | Public guide: winter fireplace stay (indexed, in sitemap) |
 | `/stay/kansas-city-weekend-lake-getaway` | Public guide: Kansas City weekend getaway (indexed, in sitemap) |
 | `/stay/family-reunion-lake-house-sleeps-12` | Public guide: family reunion, sleeps 12 (indexed, in sitemap) |
-| `/stay/family-lake-house` | Ad landing page (hidden from search: noindex, not in sitemap) |
-| `/stay/couples-getaway` | Ad landing page (hidden) |
-| `/stay/fishing-trip` | Ad landing page (hidden) |
+| `/stay/family-lake-vacation` | Ad landing page (hidden from search: noindex, not in sitemap) |
+| `/stay/bachelorette-weekend` | Ad landing page (hidden) |
+| `/stay/friends-getaway` | Ad landing page (hidden) |
 | `/stay/off-season-escape` | Ad landing page (hidden) |
 | `/llms.txt` | Plain-text summary for AI assistants / answer engines |
 | `/llms-full.txt` | Complete plain-text facts, guides and FAQs for AI assistants |
@@ -31,6 +31,11 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 ## Editing content
 
 Open `src/data/site.ts` — nearly everything on the site is in that one file, written in plain English with comments. Public guides and extra FAQs are in `src/data/seo.ts`. Change the words, save, and (if you're using GitHub) commit. That's it.
+
+## Maps and price comparison
+
+- **Maps** (`src/components/Location.astro`): homepage shows `localSpots` (site.ts); During Your Stay shows those plus `practicalSpots` (guide.ts). Click/tap a card or pin: the map fits Casa Del Lago + that place, draws a dashed line between them and opens the popup (below the pin when Casa is north of it, so Casa is never covered). Cards are sorted nearest-first with straight-line miles. Leaflet is self-hosted in `public/vendor/leaflet/` (no CDN).
+- **Price comparison** (`src/components/BookNow.astro`): after a live quote, shows Casa Del Lago (direct) next to estimated Airbnb and Vrbo totals. The estimate = rent + that platform's guest fee (constants `AIRBNB_FEE`, `VRBO_FEE`, `VRBO_FLAT` at the top of the script) + cleaning/pet fees, taxed at the quote's own tax rate. It hides itself if the numbers don't make sense.
 
 ## Running locally
 

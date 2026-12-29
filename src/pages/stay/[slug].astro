@@ -39,7 +39,7 @@ const faqSchema = isGuide
   : null;
 ---
 
-<Base title={page.metaTitle} description={page.metaDescription} noindex={page.noindex}>
+<Base title={page.metaTitle ?? page.title} description={page.metaDescription} noindex={page.noindex}>
   <Hero image={heroImage} alt={headline} kicker={page.eyebrow ?? page.audience} headline={headline} subhead={subhead} />
   <LastMinute />
   <section class="wrap section" aria-label="Why Casa Del Lago">
@@ -79,7 +79,7 @@ const faqSchema = isGuide
   <Reviews tag={page.reviewTag} />
   <Location />
   <Booking />
-  <Details />
+  <Details schema={!isGuide} />
   {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
 </Base>
 

@@ -44,7 +44,31 @@ const petMax = site.fees.petMax;
     <p class="bn__quote-loading" data-quote-loading hidden>Getting your total…</p>
     <div class="bn__quote-body" data-quote-body hidden>
       <p class="bn__total"><span data-total></span> <span class="bn__total-for" data-total-for></span></p>
-      <table class="bn__charges"><tbody data-charges></tbody></table><div class="bn__compare" data-compare hidden><p class="bn__compare-head">Same stay, estimated elsewhere</p><p class="bn__cmp-row bn__cmp-row--casa"><span class="bn__cmp-brand"><Logo /><small>Book direct</small></span><strong data-cmp-direct></strong></p><p class="bn__cmp-row"><span class="bn__cmp-brand"><PlatformLogo platform="airbnb" /><small data-cmp-airbnb-save></small></span><span data-cmp-airbnb></span></p><p class="bn__cmp-row"><span class="bn__cmp-brand"><PlatformLogo platform="vrbo" /><small data-cmp-vrbo-save></small></span><span data-cmp-vrbo></span></p><p class="bn__compare-save" data-cmp-save></p><p class="bn__compare-note">Estimates add typical Airbnb/Vrbo guest service fees to this quote; taxes included. Actual platform totals vary.</p></div>
+      <table class="bn__charges"><tbody data-charges></tbody></table><div class="bn__compare" data-compare hidden>
+        <p class="bn__compare-head">Same stay, three ways to book</p>
+        <div class="bn__cmp">
+          <div class="bn__cmp-card bn__cmp-card--casa">
+            <span class="bn__cmp-tag">Best price · Book direct</span>
+            <span class="bn__cmp-logo"><Logo /></span>
+            <strong class="bn__cmp-price" data-cmp-direct></strong>
+            <span class="bn__cmp-sub">Your total, all in</span>
+          </div>
+          <div class="bn__cmp-card">
+            <span class="bn__cmp-logo"><PlatformLogo platform="airbnb" /></span>
+            <span class="bn__cmp-price"><s data-cmp-airbnb></s></span>
+            <span class="bn__cmp-sub">estimated</span>
+            <span class="bn__cmp-save" data-cmp-airbnb-save></span>
+          </div>
+          <div class="bn__cmp-card">
+            <span class="bn__cmp-logo"><PlatformLogo platform="vrbo" /></span>
+            <span class="bn__cmp-price"><s data-cmp-vrbo></s></span>
+            <span class="bn__cmp-sub">estimated</span>
+            <span class="bn__cmp-save" data-cmp-vrbo-save></span>
+          </div>
+        </div>
+        <p class="bn__compare-save" data-cmp-save></p>
+        <p class="bn__compare-note">Airbnb/Vrbo figures are estimates: this quote plus their typical guest service fees, with the same taxes. Actual platform totals vary.</p>
+      </div>
     </div>
     <ul class="bn__quote-errs" data-quote-errs hidden></ul>
     <details class="bn__promo" data-promo>
@@ -110,6 +134,39 @@ const petMax = site.fees.petMax;
     let lastTotal = 0;
     let seq = 0;
 
+    // Same stay, estimated on Airbnb / Vrbo. Guest service fees: Airbnb ~16.4% of rent, Vrbo ~15% of rent + $35.
+    // Cleaning/pet fees carry over as-is; tax uses the rate in this quote. Hidden if anything is off.
+    const AIRBNB_FEE = 0.164, VRBO_FEE = 0.15, VRBO_FLAT = 35;
+    const cmp = q<HTMLElement>('[data-compare]');
+    const setCmp = (sel: string, text: string) => { const el = cmp.querySelector<HTMLElement>(sel); if (el) el.textContent = text; };
+    type Charge = { type?: string; label: string; amount: number };
+    function renderCompare(total: number, charges: Charge[]) {
+      const kind = (c: Charge) => {
+        const s = `${c.type || ''} ${c.label}`.toLowerCase();
+        if (c.amount < 0 || /discount|promo|coupon/.test(s)) return 'discount';
+        if (/tax/.test(s)) return 'tax';
+        if (/rent|night/.test(s)) return 'rent';
+        return 'fee'; // cleaning, pet, extra guest, other surcharges
+      };
+      const sum = (k: string) => charges.filter((c) => kind(c) === k).reduce((n, c) => n + c.amount, 0);
+      const rent = sum('rent'), fees = sum('fee'), tax = sum('tax');
+      const taxable = total - tax;
+      const taxRate = taxable > 0 && tax > 0 ? tax / taxable : 0;
+      const airbnb = (rent * (1 + AIRBNB_FEE) + fees) * (1 + taxRate);
+      const vrbo = (rent * (1 + VRBO_FEE) + VRBO_FLAT + fees) * (1 + taxRate);
+      const cheaper = Math.min(airbnb, vrbo);
+      if (!(rent > 0) || !(total > 0) || cheaper <= total) { cmp.hidden = true; return; }
+      const save = (est: number) => `Save ${money(est - total)} (${Math.round(((est - total) / est) * 100)}%)`;
+      setCmp('[data-cmp-direct]', money(total));
+      setCmp('[data-cmp-airbnb]', money(airbnb));
+      setCmp('[data-cmp-vrbo]', money(vrbo));
+      setCmp('[data-cmp-airbnb-save]', save(airbnb));
+      setCmp('[data-cmp-vrbo-save]', save(vrbo));
+      setCmp('[data-cmp-save]', `Book direct and keep about ${money(cheaper - total)} in your pocket vs. the lowest platform estimate.`);
+      cmp.hidden = false;
+      gtag('event', 'view_price_compare', { value: Math.round(cheaper - total), currency: 'USD' });
+    }
+
     const showList = (ul: HTMLUListElement, items: string[]) => {
       ul.innerHTML = '';
       items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
@@ -143,7 +200,9 @@ const petMax = site.fees.petMax;
             const b = document.createElement('td'); b.textContent = money(c.amount);
             tr.append(a, b); box.charges.appendChild(tr);
           }
-const pct = (est) => Math.round((est - total) / est * 100); set('[data-cmp-airbnb-save]', 'You save ' + money(airbnb - total) + ' (' + pct(airbnb) + '%)'); set('[data-cmp-vrbo-save]', 'You save ' + money(vrbo - total) + ' (' + pct(vrbo) + '%)'); set('[data-cmp-save]', 'Estimated savings booking direct: ' + money(Math.min(airbnb, vrbo) - total) + ' (' + pct(Math.min(airbnb, vrbo)) + '%) vs. the cheaper platform estimate.');
+          // Price comparison: the same stay estimated on Airbnb and Vrbo (their guest service fees on top of the rent).
+          renderCompare(d.total, d.charges);
+          box.body.hidden = false;
           if (d.ok) setMini(box.total.textContent, box.totalFor.textContent);
         } else box.body.hidden = true;
         quoteOk = !!d.ok;
@@ -302,14 +361,27 @@ if (promo) {
 </style>
 
 <style>
-  /* Price rows: horizontal logos (Casa / Airbnb / Vrbo); Casa row larger + highlighted. */
-  .bn__cmp-row { align-items: center; padding: .65rem .8rem; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
-  .bn__cmp-brand { display: inline-flex; align-items: center; gap: .8rem; flex-wrap: wrap; min-width: 0; }
-  .bn__cmp-brand small { color: var(--signal); font-weight: 700; font-size: .82rem; white-space: nowrap; }
-  .bn__cmp-row :global(.platform-logo) { height: 1.35rem; width: auto; }
-  .bn__cmp-row--casa { background: var(--navy); color: var(--white); border: 0; border-radius: .6rem; padding: .9rem 1rem; margin: .6rem 0 .2rem; box-shadow: 4px 4px 0 var(--signal); }
-  .bn__cmp-row--casa :global(.logo) { --F: 36px; color: var(--white); }
-  .bn__cmp-row--casa .bn__cmp-brand small { color: var(--white); opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }
-  .bn__cmp-row--casa strong { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.7rem; line-height: 1; white-space: nowrap; }
-  @media (max-width: 560px) { .bn__cmp-row--casa :global(.logo) { --F: 27px; } .bn__cmp-row--casa strong { font-size: 1.35rem; } .bn__cmp-brand { gap: .5rem; } }
+  /* Price comparison: side-by-side cards. Casa first, wider, highlighted; platforms crossed out with savings.
+     Phones: Casa full width on top, Airbnb + Vrbo side by side underneath. */
+  .bn__cmp { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: .75rem; align-items: stretch; margin: .75rem 0 .5rem; }
+  .bn__cmp-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .45rem; padding: 1rem .75rem; border: 1px solid var(--rule); border-radius: .75rem; background: var(--paper, #fff); font-variant-numeric: tabular-nums; min-width: 0; }
+  .bn__cmp-logo { display: flex; align-items: center; justify-content: center; min-height: 40px; }
+  .bn__cmp-card :global(.plogo) { height: 26px; width: auto; max-width: 100%; display: block; }
+  .bn__cmp-price { font-weight: 700; font-size: 1.15rem; color: var(--muted); }
+  .bn__cmp-price s { text-decoration-color: rgba(228,87,46,.7); text-decoration-thickness: 2px; }
+  .bn__cmp-sub { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .bn__cmp-save { font-size: .85rem; font-weight: 800; color: var(--signal); }
+  .bn__cmp-card--casa { position: relative; background: var(--navy); color: var(--white); border: 0; padding: 1.6rem 1rem 1.1rem; box-shadow: 5px 5px 0 var(--signal); }
+  .bn__cmp-card--casa :global(.logo) { --F: 21px; color: var(--white); text-align: left; }
+  .bn__cmp-card--casa :global(.logo strong) { white-space: nowrap; }
+  .bn__cmp-card--casa .bn__cmp-price { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1; color: var(--white); }
+  .bn__cmp-card--casa .bn__cmp-sub { color: rgba(255,255,255,.8); }
+  .bn__cmp-tag { position: absolute; top: -.7rem; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--signal); color: var(--white); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: .3rem .7rem; border-radius: 999px; }
+  .bn__compare-save { display: block !important; text-align: center; font-size: 1.02rem; }
+  @media (max-width: 560px) {
+    .bn__cmp { grid-template-columns: 1fr 1fr; }
+    .bn__cmp-card--casa { grid-column: 1 / -1; }
+    .bn__cmp-card :global(.plogo) { height: 22px; }
+    .bn__cmp-card--casa :global(.logo) { --F: 24px; }
+  }
 </style>

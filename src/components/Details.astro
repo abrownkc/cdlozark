@@ -2,6 +2,8 @@
 //FAQ
 import{site}from'../data/site';
 import{allFaqs}from'../data/seo';
+// schema={false} on pages that output their own FAQPage (guide pages): one FAQPage per page.
+const { schema = true } = Astro.props as { schema?: boolean };
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -13,7 +15,7 @@ const jsonLd = {
   <div class="wrap details__grid">
     <div>
       <h2 class="display">Before you ask</h2>
-      <p class="details__more">Anything else, just <a href={`sms:${site.contact.phoneSms}`}>text {site.contact.phoneDisplay}</a>. Andy answers, not a call center.</p>
+      <p class="details__more">Anything else, just <a href={`sms:${site.contact.phone}`}>text {site.contact.phoneDisplay}</a>. Andy answers, not a call center.</p>
 </div><div>
       {
         allFaqs.map((f) => (
@@ -25,7 +27,7 @@ const jsonLd = {
       }
     </div>
   </div>
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  {schema && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 </section>
 
 <style>

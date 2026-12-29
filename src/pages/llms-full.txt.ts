@@ -22,7 +22,7 @@ export const GET: APIRoute = () => {
     `- Location: ${a.street}, ${a.city}, ${a.region} ${a.postalCode}, ${a.country}, on a quiet cove at Lake of the Ozarks`, `- Coordinates: ${site.geo.lat}, ${site.geo.lon}`,
     '- Sleeps 9-12 (maximum 12) in 3 bedrooms (two king beds, one queen bed) and 3 bathrooms, with two living rooms',
     '- Private dock with 12 x 32 ft boat slip, swim platform and ladder',
-    '- Pet-friendly: up to 2 pets, flat $245 pet fee per stay, fenced yard',
+    '- Pet-friendly: up to 2 pets, flat $245 pet fee per stay (yard is not fenced; keep dogs leashed or supervised)',
     '- Primary guest must be 21 or older; quiet hours 10pm to 8am',
     '- Minimum stay: 3 nights from Memorial Day to mid-September, 2 nights the rest of the year',
     '- Check-in 4pm, checkout 10am',

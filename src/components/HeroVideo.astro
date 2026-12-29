@@ -23,7 +23,7 @@ const { desktop, mobile, poster } = Astro.props;
   const v = document.querySelector<HTMLVideoElement>('.hero__video');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = (navigator as any).connection?.saveData;
-  if (v && !reduce && !saveData) {
+  if (v && v.dataset.desktop && v.dataset.mobile && !reduce && !saveData) {
     // The phone version is cropped to 2:3; use it only when the hero is at least that tall, so it lines up with the photo.
     const tall = v.clientWidth / v.clientHeight <= 2 / 3;
     v.muted = true;

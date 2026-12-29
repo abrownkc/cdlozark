@@ -55,15 +55,15 @@ export const guidePages: GuidePage[] = [
   guide(
     'pet-friendly-gravois-mills',
     'Pet-Friendly Lake House in Gravois Mills',
-    'Pet-friendly lakefront rental in Gravois Mills on Lake of the Ozarks. Up to 2 pets, $245 pet fee, fenced yard, private dock, sleeps 9-12. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
+    'Pet-friendly lakefront rental in Gravois Mills on Lake of the Ozarks. Up to 2 pets, $245 pet fee, private dock, sleeps 9-12. Check-in 4pm, checkout 10am. Book direct and save vs Airbnb/Vrbo in fees.',
     'Pet-friendly - Gravois Mills',
     'A pet-friendly lake house in Gravois Mills',
-    'Casa Del Lago welcomes up to 2 pets for a flat $245 pet fee per stay, so the whole family can come to Lake of the Ozarks. The house sits on a quiet cove in Gravois Mills with a fenced yard, big decks, and a private dock.',
+    'Casa Del Lago welcomes up to 2 pets for a flat $245 pet fee per stay, so the whole family can come to Lake of the Ozarks. The house sits on a quiet cove in Gravois Mills with big decks and a private dock.',
     'exteriorLakeside',
     [
       {
         h: 'Room for people and pets',
-        p: 'The house sleeps 9-12 in 3 bedrooms and 3 bathrooms, with two living rooms so nobody is squeezed in. Pets get a fenced yard and bowls are provided; people get decks made for slow mornings and long evenings.',
+        p: 'The house sleeps 9-12 in 3 bedrooms and 3 bathrooms, with two living rooms so nobody is squeezed in. Pet bowls are provided; people get decks made for slow mornings and long evenings.',
       },
       {
         h: 'Lake days, easy evenings',
@@ -72,7 +72,7 @@ export const guidePages: GuidePage[] = [
     ],
     [
       { q: 'How many pets are allowed at Casa Del Lago?', a: 'Up to 2 pets are welcome for a flat $245 pet fee per stay.' },
-      { q: 'Is the yard fenced?', a: 'Yes, the yard is fenced and pet bowls are provided.' },
+      { q: 'Is the yard fenced?', a: 'No, the yard is not fenced, so please keep dogs leashed or supervised outside. Pet bowls are provided.' },
       {
         q: 'Where is Casa Del Lago?',
         a: 'Casa Del Lago is a lakefront rental on a quiet cove in Gravois Mills, Missouri, on Lake of the Ozarks, with a private dock and 12 x 32 ft boat slip.',
