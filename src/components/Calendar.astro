@@ -30,7 +30,7 @@ const url = source === 'ownerrez' ? '/api/booking/calendar' : availabilityUrl;
     <ul class="cal__legend" aria-hidden="true">
       <li><span class="sw sw--free"></span>Open</li>
       <li><span class="sw sw--booked"></span>Booked</li>
-      <li><span class="sw sw--gap">7</span>Gap shorter than the minimum</li>
+      <li><span class="sw sw--gap" title="Example date">14</span>Can’t pick (past, or under the minimum stay)</li>
       <li><span class="sw sw--sel"></span>Your stay</li>
     </ul>
     <button type="button" class="cal__clear" data-clear hidden>Clear dates</button>
@@ -266,12 +266,12 @@ const url = source === 'ownerrez' ? '/api/booking/calendar' : availabilityUrl;
   }
   .cal__months :global(.is-hover-end) { background: var(--navy); opacity: 0.75; }
   .cal__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; gap: 1rem; flex-wrap: wrap; }
-  .cal__legend { display: flex; gap: 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: var(--muted); }
+  .cal__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; list-style: none; padding: 0; margin: 0; font-size: 0.82rem; color: var(--muted); }
   .cal__legend li { display: flex; align-items: center; gap: 0.4rem; }
   @media (max-width: 560px) { .cal__legend { display: grid; grid-template-columns: auto auto; gap: 0.55rem 1.5rem; } .cal__legend li:nth-child(3) { grid-column: 1 / -1; order: 3; } }
   .sw { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--rule); }
   .sw--booked { background: repeating-linear-gradient(135deg, rgba(11, 31, 58, 0.3) 0 2px, transparent 2px 5px), rgba(11, 31, 58, 0.12); border-color: rgba(11, 31, 58, 0.35); }
-  .sw--gap { border: 0; font-size: 0.75rem; line-height: 14px; text-align: center; color: rgba(11, 31, 58, 0.3); width: auto; }
+  .sw--gap { width: 20px; height: 16px; border: 1px dashed rgba(11, 31, 58, 0.25); font-size: 0.7rem; line-height: 14px; text-align: center; color: rgba(11, 31, 58, 0.35); }
   .sw--sel { background: var(--navy); border-color: var(--navy); }
   .cal__clear { background: none; border: 0; font: inherit; font-size: 0.85rem; font-weight: 600; text-decoration: underline; cursor: pointer; color: var(--ink); padding: 0; }
   @media (max-width: 720px) { .cal__months { grid-template-columns: 1fr; } }

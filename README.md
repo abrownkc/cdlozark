@@ -37,6 +37,8 @@ A fast, modern website for Casa Del Lago, built with [Astro](https://astro.build
 
 ### Booking section
 - Step 3 (your details) and the Book button appear once dates are picked (`has-dates` class on the form in `BookNow.astro`). The orange side panel's content stays in view on desktop.
+- **Booking recap that stacks** (`BookNow.astro`, `.bn__stack`): once dates are picked and you scroll past step 1, a navy one-line recap (dates, nights, total, "Change") pins under the header. Scroll past step 2 and a second line (guests and pets) stacks under it. Both hide when the Book button is on screen. "Change" scrolls back to that step. The bar takes no space in the layout, so nothing jumps, and it sits under whichever header or section menu is pinned.
+
 
 ### Maps on touch screens
 - One finger always scrolls the page over a map on every touch screen (phones, iPads, touch laptops); two fingers pinch/move the map; a mouse drags it. See the `pointerdown` handler and the `touch-action` rule in `Location.astro`.

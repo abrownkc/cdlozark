@@ -14,6 +14,23 @@ const max = site.stats.maxGuests;
 const petMax = site.fees.petMax;
 ---
 <form class="bn" data-booknow data-max={max} data-phone={site.contact.phoneDisplay} data-fallback={site.booking.embedHtml} novalidate>
+  <!-- Pinned summary: once you scroll past a finished step, a one-line recap of it stays under the header ("stacks"). -->
+  <div class="bn__stack" data-stack aria-label="Your stay so far">
+    <div class="bn__stack-in">
+      <p class="bn__stack-row" data-stack-row="dates" hidden>
+        <span class="bn__stack-n">1</span>
+        <span class="bn__stack-txt"><strong data-stack-dates></strong> <span data-stack-nights></span></span>
+        <strong class="bn__stack-total" data-stack-total></strong>
+        <button type="button" class="bn__stack-edit" data-stack-go=".bn__dates">Change<span class="sr-only"> dates</span></button>
+      </p>
+      <p class="bn__stack-row" data-stack-row="party" hidden>
+        <span class="bn__stack-n">2</span>
+        <span class="bn__stack-txt" data-stack-party></span>
+        <button type="button" class="bn__stack-edit" data-stack-go=".bn__party">Change<span class="sr-only"> guests</span></button>
+      </p>
+    </div>
+  </div>
+
   <fieldset class="bn__dates">
     <legend class="bn__label">1. Pick your dates</legend>
     <Calendar source="ownerrez" />
@@ -106,6 +123,71 @@ const petMax = site.fees.petMax;
   </div>
 </form>
 <div class="bn-fallback" data-booknow-fallback hidden></div>
+
+<script>
+  // Stacking recap of steps 1 and 2 (see .bn__stack). A row shows once its step is filled in and scrolled up past
+  // the header; it hides again near the end of the form. The bar is height 0 in the layout, so nothing jumps.
+  document.querySelectorAll<HTMLFormElement>('[data-booknow]').forEach((form) => {
+    const stack = form.querySelector<HTMLElement>('[data-stack]');
+    if (!stack) return;
+    const rows = { dates: stack.querySelector<HTMLElement>('[data-stack-row="dates"]')!, party: stack.querySelector<HTMLElement>('[data-stack-row="party"]')! };
+    const secs = { dates: form.querySelector<HTMLElement>('.bn__dates')!, party: form.querySelector<HTMLElement>('.bn__party')! };
+    const ci = form.querySelector<HTMLInputElement>('[name=check_in]')!;
+    const co = form.querySelector<HTMLInputElement>('[name=check_out]')!;
+    const sel = (n: string) => Number(form.querySelector<HTMLSelectElement>(`[name=${n}]`)?.value || 0);
+    const fmt = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', ...(innerWidth > 560 ? { weekday: 'short' as const } : {}), month: 'short', day: 'numeric' });
+    const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+    // Bottom edge of whatever is pinned at the top of the screen (header, plus a section bar if one is stuck).
+    const pinnedBottom = () => {
+      let b = 0;
+      document.querySelectorAll<HTMLElement>('.header, .g-subnav').forEach((el) => {
+        const r = el.getBoundingClientRect(); const pos = getComputedStyle(el).position;
+        if ((pos === 'fixed' || pos === 'sticky') && r.height && r.top <= b + 1 && r.bottom > b) b = r.bottom;
+      });
+      return Math.round(b);
+    };
+    const fill = () => {
+      if (ci.value && co.value) {
+        const nights = Math.round((Date.parse(co.value) - Date.parse(ci.value)) / 864e5);
+        stack.querySelector('[data-stack-dates]')!.textContent = `${fmt(ci.value)} → ${fmt(co.value)}`;
+        stack.querySelector('[data-stack-nights]')!.textContent = `· ${plural(nights, 'night')}`;
+      }
+      const body = form.querySelector<HTMLElement>('[data-quote-body]');
+      const total = form.querySelector('[data-total]')?.textContent || '';
+      stack.querySelector('[data-stack-total]')!.textContent = body && !body.hidden && total ? total : '';
+      const a = sel('adults'), c = sel('children'), p = sel('pets');
+      stack.querySelector('[data-stack-party]')!.textContent = [plural(a, 'adult'), c ? plural(c, 'youngster') : '', p ? plural(p, 'pet') : 'no pets'].filter(Boolean).join(' · ');
+    };
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      fill();
+      const top = pinnedBottom();
+      stack.style.setProperty('--stack-top', top + 'px');
+      const hasDates = !!(ci.value && co.value);
+      const formBottom = form.getBoundingClientRect().bottom;
+      const nearEnd = formBottom < top + 260; // the Book button is on screen: let the form end cleanly
+      const showDates = hasDates && !nearEnd && secs.dates.getBoundingClientRect().bottom < top + 8;
+      const showParty = showDates && secs.party.getBoundingClientRect().bottom < top + 56;
+      rows.dates.hidden = !showDates; rows.party.hidden = !showParty;
+      stack.classList.toggle('is-on', showDates);
+    };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    form.addEventListener('cal:change', req);
+    form.addEventListener('change', req);
+    new MutationObserver(req).observe(form.querySelector('[data-quote]')!, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    stack.querySelectorAll<HTMLButtonElement>('[data-stack-go]').forEach((b) => b.addEventListener('click', () => {
+      const el = form.querySelector<HTMLElement>(b.dataset.stackGo!);
+      if (!el) return;
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY - pinnedBottom() - 12, behavior: 'smooth' });
+      el.querySelector<HTMLElement>('button:not([disabled]), select')?.focus({ preventScroll: true });
+    }));
+    update();
+  });
+</script>
+
 
 <script>
   const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -312,6 +394,20 @@ if (promo) {
   .bn { display: grid; gap: 2rem; max-width: 720px; }
   .bn[hidden] { display: none; }
   .bn fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 1rem; }
+  /* Stacking recap (steps 1 and 2). Height 0 so showing it never shifts the page. */
+  .bn__stack { position: sticky; top: var(--stack-top, 60px); z-index: 30; height: 0; margin: 0 0 -2rem; }
+  .bn__stack-in { display: grid; gap: 1px; background: rgba(255, 255, 255, 0.2); box-shadow: 0 8px 20px rgba(11, 31, 58, 0.14); opacity: 0; transform: translateY(-6px); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
+  .bn__stack.is-on .bn__stack-in { opacity: 1; transform: none; pointer-events: auto; }
+  .bn__stack-row:not([hidden]) { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.5rem 0.75rem; background: var(--navy); color: #fff; font-size: 0.9rem; line-height: 1.3; }
+  .bn__stack-row + .bn__stack-row { background: #16304f; }
+  .bn__stack-n { flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--signal); font-size: 0.75rem; font-weight: 800; }
+  .bn__stack-txt { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bn__stack-txt span { color: rgba(255, 255, 255, 0.75); }
+  .bn__stack-total { flex: none; font-family: var(--font-display); font-weight: 800; font-stretch: 112%; }
+  .bn__stack-total:empty { display: none; }
+  .bn__stack-edit { flex: none; padding: 0.2rem 0; background: none; border: 0; color: var(--signal); font: inherit; font-weight: 700; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .bn__stack-edit:hover, .bn__stack-edit:focus-visible { color: #fff; }
+  @media (max-width: 560px) { .bn__stack-row:not([hidden]) { gap: 0.5rem; font-size: 0.85rem; padding: 0.5rem 0.65rem; } .bn__stack-txt span { display: none; } }
   .bn__label { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.15rem; color: var(--navy); padding: 0; margin-bottom: 1rem; }
   .bn__label span { font-family: var(--font-body); font-stretch: 100%; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
   .bn__row { display: grid; gap: 1.25rem; }
