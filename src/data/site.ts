@@ -316,7 +316,7 @@ export const localSpots: {
     links: { website: 'https://www.lakeburger.com/', facebook: 'https://www.facebook.com/lakeburgerloz', instagram: 'https://www.instagram.com/lakeburgerloz' },
   },
   {
-    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38.2647628, lon: -92.8188781, note: 'Cocktails, live music, and a swim-up vibe.', car: '~5 min', water: '~10 min',
+    name: 'Lil Bass Hole', category: 'Bar & grill', icon: '🍺', address: '14160 Hwy P, Gravois Mills, MO 65037', lat: 38.2647628, lon: -92.8188781, note: 'Cocktails, live music, and a swim-up vibe.', car: '~5 min',
     note: 'Our local pick for food and drinks.',
     links: { facebook: 'https://www.facebook.com/profile.php?id=100064731050553', instagram: 'https://www.instagram.com/lilbassholeloz' },
   },

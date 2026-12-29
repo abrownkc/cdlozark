@@ -3,13 +3,17 @@
  * Homepage: selling spots. During Your Stay: practical spots (same component, different props).
  * Hover/tap/focus a card highlights its pin and opens the popup; popup/card directions open Google Maps. */
 import { localSpots, site } from '../data/site';
-import Icon from './Icon.astro';import { practicalSpots } from '../data/guide';
+import Icon from './Icon.astro'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module';import { practicalSpots } from '../data/guide'; import { routes } from '../data/routes';
 interface Spot { name: string; category: string; icon: string; address: string; lat: number; lon: number; note?: string; car?: string; driveRoute?: [number, number][]; boatRoute?: [number, number][]; water?: string; links?: { website?: string; facebook?: string; instagram?: string } }
 interface Props { spots?: Spot[]; id?: string; kicker?: string; title?: string; lede?: string }
 const { spots: _passedSpots, id = 'nearby', kicker = 'Nearby', title = 'Where you’ll be', lede = 'Gravois Mills, Lake of the Ozarks. Lake Burger is next door. The rest of the lake is a short boat ride away.' } = Astro.props;
 const a = site.address;
 const full = a.street + ', ' + a.city + ', ' + a.region + ' ' + a.postalCode;
-const home = { name: site.name, category: 'You are here', icon: '🏠', address: full, lat: site.geo.lat, lon: site.geo.lon };
+// Line icons (Lucide, same set as the rest of the site) instead of emoji, for pins and cards.
+const EMOJI_ICON: Record<string, string> = { '🍔': 'hamburger', '🎣': 'fish', '🏴‍☠️': 'skull', '🛒': 'shopping-cart', '⛽': 'fuel', '🍺': 'beer', '🌴': 'tree-palm', '🍹': 'martini', '🛥️': 'sailboat', '🔨': 'hammer', '💊': 'pill', '🏥': 'hospital', '🏠': 'house' };
+const req = createRequire(import.meta.url);
+const svgFor = (emoji: string) => readFileSync(req.resolve(`lucide-static/icons/${EMOJI_ICON[emoji] || 'map-pin'}.svg`), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[^>]*>/, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">').replace(/\s*\n\s*/g, '');
+const home = { name: site.name, category: 'You are here', icon: '🏠', iconSvg: svgFor('🏠'), address: full, lat: site.geo.lat, lon: site.geo.lon };
 const dir = (s: Spot) => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(full) + '&destination=' + s.lat + ',' + s.lon;
 const openUrl = 'https://www.google.com/maps/search/?api=1&query=' + site.geo.lat + ',' + site.geo.lon;
 const linkLabels = { website: 'website', facebook: 'Facebook', instagram: 'Instagram' } as const;
@@ -31,14 +35,13 @@ for (const m of merged.values()) { m.category = m._cats.join(' · '); m.note = m
 // Straight-line miles from the house; cards are listed nearest first.
 const miles = (s: { lat: number; lon: number }) => { const R = 3958.8, r = Math.PI / 180, dLa = (s.lat - home.lat) * r, dLo = (s.lon - home.lon) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(home.lat * r) * Math.cos(s.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const fmtMi = (m: number) => (m < 0.95 ? m.toFixed(1) : m < 10 ? m.toFixed(1) : Math.round(m).toString()) + ' mi';
-const spots = [...merged.values()].map(({ _cats, _notes, ...s }) => { const group = groupOf(s); return { ...s, group, color: groupColors[group], mi: fmtMi(miles(s)), _d: miles(s) }; }).sort((x, y) => x._d - y._d);
+const spots = [...merged.values()].map(({ _cats, _notes, ...s }) => { const group = groupOf(s); const r = routes[s.name]; return { ...s, iconSvg: svgFor(s.icon), group, color: groupColors[group], mi: fmtMi(miles(s)), _d: miles(s), ...(r?.drive ? { driveRoute: r.drive.pts, driveMi: r.drive.mi } : {}), ...(r?.boat ? { boatRoute: r.boat.pts, boatMi: r.boat.mi } : {}) }; }).sort((x, y) => x._d - y._d);
 const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group === g));
 ---
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 <link rel="stylesheet" href="/vendor/leaflet/MarkerCluster.css" />
 <section class:list={['loc', { 'loc--practical': !!_passedSpots }]} id={id}>
   <div class="wrap">
-    <p class="loc__kicker">{kicker}</p>
     <h2 class="display loc__title">{title}</h2>
     <p class="loc__lede">{lede}</p>
     {groups.length > 1 && <div class="loc__filters" role="group" aria-label="Filter map locations by category">
@@ -47,22 +50,22 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
       </div>}
       <div class="loc__grid">
       <div class="loc__map nearby-map" data-home={JSON.stringify(home)} data-spots={JSON.stringify(spots)} aria-label={'Map of ' + site.name + ' and nearby spots'}></div>
-      <p class="loc__hint" aria-hidden="true">Swipe the cards ← → or tap a pin</p>
+      <p class="loc__hint" aria-hidden="true">Swipe the cards ← → · tap a pin · pinch to zoom</p>
       <div class="loc__side">
         <article class="spot spot--home is-active" data-spot="-1" tabindex="0">
-          <span class="spot__icon" aria-hidden="true">🏠</span>
+          <span class="spot__icon" aria-hidden="true" set:html={home.iconSvg} />
           <div><p class="spot__cat">You are here</p><h3>{site.name}</h3><address>{a.street}<br />{a.city}, {a.region} {a.postalCode}</address>
           <p class="spot__links"><a href={openUrl} target="_blank" rel="noopener">Open in Google Maps ↗</a></p></div>
         </article>
         {spots.map((s, i) => (
           <article class="spot" data-spot={i} data-group={s.group} style={`--pin:${s.color}`} tabindex="0">
-            <span class="spot__icon" aria-hidden="true">{s.icon}</span>
+            <span class="spot__icon" aria-hidden="true" set:html={s.iconSvg} />
             <div>
               <p class="spot__cat">{s.category}</p>
               <h3>{s.name}</h3>
               {s.note && <p class="spot__note">{s.note}</p>}
               <address>{s.address}</address>
-              <p class="spot__times"><span class="spot__mi" title="Straight-line distance from Casa Del Lago">📍 {s.mi}</span>{s.car && <span>🚗 {s.car}</span>}{s.water && <span>🚤 {s.water}</span>}</p>
+              <p class="spot__times"><span class="spot__mi" title="Straight-line distance from Casa Del Lago"><Icon name="map-pin" size={15} /> {s.mi}</span>{s.car && <span title="By car"><Icon name="car" size={15} /> {s.car}</span>}{s.water && <span title="By boat"><Icon name="sailboat" size={15} /> {s.water}</span>}</p>
               <p class="spot__links">
                 <a href={dir(s)} target="_blank" rel="noopener">Directions ↗</a>
                 {s.links && (Object.keys(linkIcons) as (keyof typeof linkIcons)[]).map((k) => s.links?.[k] && (
@@ -85,7 +88,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     if (el.dataset.ready) return; el.dataset.ready = '1';
     var home = JSON.parse(el.dataset.home), spots = JSON.parse(el.dataset.spots);
     var section = el.closest('section');
-    var map = L.map(el, { scrollWheelZoom: false, tap: true });
+    var map = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, touchZoom: true }); // phones: one finger scrolls the page, pinch zooms
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
     var homeLL = L.latLng(home.lat, home.lon);
 
@@ -93,11 +96,11 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     function miles(ll) { return (homeLL.distanceTo(ll) / 1609.344); }
     function popup(s, isHome) {
       var url = isHome ? 'https://www.google.com/maps/search/?api=1&query=' + s.lat + ',' + s.lon : 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(home.address) + '&destination=' + s.lat + ',' + s.lon;
-      var d = isHome ? '' : '<span class="nearby-popup__dist">' + miles(L.latLng(s.lat, s.lon)).toFixed(1) + ' mi from Casa Del Lago (straight line)</span>';
-      return '<a class="nearby-popup" href="' + url + '" target="_blank" rel="noopener"><strong>' + s.icon + ' ' + esc(s.name) + '</strong><span>' + esc(s.category) + '</span>' + d + '<span>' + esc(s.address) + '</span><span class="nearby-popup__cta">' + (isHome ? 'Open in Google Maps ↗' : 'Directions in Google Maps ↗') + '</span></a>';
+      var d = isHome ? '' : (s.driveMi || s.boatMi) ? '<span class="nearby-popup__dist">From Casa: ' + [s.driveMi ? s.driveMi + ' mi by road' : '', s.boatMi ? s.boatMi + ' mi by boat' : ''].filter(Boolean).join(' · ') + '</span>' : '<span class="nearby-popup__dist">' + miles(L.latLng(s.lat, s.lon)).toFixed(1) + ' mi from Casa Del Lago</span>';
+      return '<a class="nearby-popup" href="' + url + '" target="_blank" rel="noopener"><strong>' + esc(s.name) + '</strong><span>' + esc(s.category) + '</span>' + d + '<span>' + esc(s.address) + '</span><span class="nearby-popup__cta">' + (isHome ? 'Open in Google Maps ↗' : 'Directions in Google Maps ↗') + '</span></a>';
     }
     function marker(s, isHome) {
-      var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin" style="background:' + (s.color || '#123a5f') + '"><i>' + s.icon + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
+      var icon = L.divIcon({ className: 'nearby-pin-wrap' + (isHome ? ' is-home' : ''), html: '<span class="nearby-pin" style="background:' + (s.color || '#123a5f') + '"><i>' + s.iconSvg + '</i></span>', iconSize: [38, 38], iconAnchor: [19, 34], popupAnchor: [0, -32] });
       return L.marker([s.lat, s.lon], { icon: icon, title: s.name, alt: s.name, zIndexOffset: isHome ? 2000 : 0 }).bindPopup(popup(s, isHome), { maxWidth: 260, autoPan: true, autoPanPadding: [12, 12], closeButton: true });
     }
 
@@ -156,7 +159,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
       var card = section.querySelector('[data-spot="' + i + '"]'); if (!card || !side) return;
       lockScroll = Date.now();
       if (stripMQ.matches) side.scrollTo({ left: card.offsetLeft - (side.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' });
-      else if (side.scrollHeight > side.clientHeight) side.scrollTo({ top: card.offsetTop - 8, behavior: 'smooth' });
+      else { var r = card.getBoundingClientRect(); if (r.top < 140 || r.bottom > innerHeight) window.scrollBy({ top: r.top - innerHeight / 2 + r.height / 2, behavior: 'smooth' }); }
     }
 
     function select(i) {
@@ -238,14 +241,19 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   :global(.leaflet-marker-icon.is-hover .nearby-pin) { scale: 1.15; }
   :global(.leaflet-marker-icon.is-active .nearby-pin) { transform: rotate(-45deg) scale(1.25); box-shadow: 0 0 0 4px rgba(228,87,46,.45), 0 6px 18px rgba(11,31,58,.4); }
   .loc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  .loc__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 2rem; align-items: start; }
-  .loc__map { position: sticky; top: 92px; height: min(74vh, 680px); min-height: 520px; border-radius: 20px; overflow: hidden; border: 1px solid var(--rule); z-index: 0; background: var(--paper-dark); }
-  .loc__side { display: grid; gap: 1rem; }
-  .spot { display: flex; gap: 1rem; padding: 1.1rem 1.2rem; background: var(--white); border: 1px solid var(--rule); border-radius: 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
-  .spot:hover, .spot:focus-visible, .spot.is-active { border-color: var(--signal); box-shadow: 0 10px 28px rgba(11,31,58,.14); outline: none; }
-  .spot--home { background: var(--navy); color: var(--white); }
+  .loc__map { position: sticky; top: 92px; height: min(74vh, 680px); min-height: 520px; border-radius: 2px; overflow: hidden; border: 1px solid var(--rule); z-index: 0; background: var(--paper-dark); }
+  .loc__side { display: grid; gap: 0; border-top: 1px solid var(--navy); }
+  /* Ruled list rows (like the dock spec table): thin line between places, orange bar marks the selected one. */
+  .spot { display: flex; gap: 1rem; padding: 1rem .5rem 1rem .9rem; background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-left: 3px solid transparent; border-radius: 0; cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .spot:hover, .spot:focus-visible { background: rgba(255,255,255,.55); outline: none; }
+  .spot.is-active { border-left-color: var(--signal); background: var(--white); }
+  .spot:focus-visible { box-shadow: inset 0 0 0 2px var(--navy); }
+  .spot--home, .spot--home.is-active, .spot--home:hover { background: var(--navy); color: var(--white); }
   .spot.spot--home address, .spot.spot--home .spot__cat { color: rgba(255,255,255,.85); }
-  .spot__icon { font-size: 1.6rem; line-height: 1; }
-  .spot__cat { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; font-weight: 700; color: var(--signal); }
+  .spot__icon { color: #fff; }
+  .spot--home .spot__icon { background: var(--signal); }
+  .spot__times span { display: inline-flex; align-items: center; gap: .3rem; }
+  .spot__cat { margin: 0; font-size: .85rem; font-weight: 500; color: var(--muted); }
   .spot h3 { margin: .2rem 0 .35rem; font-size: 1.15rem; }
   .spot__note { margin: 0 0 .45rem; color: var(--muted); }
   .spot address { font-style: normal; color: var(--muted); font-size: .92rem; }
@@ -255,7 +263,7 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
   .spot--home .spot__links a { color: var(--signal); }
   :global(.nearby-pin-wrap) { background: none; border: 0; }
   :global(.nearby-pin) { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); background: var(--white); border: 2px solid var(--navy); box-shadow: 0 4px 14px rgba(11,31,58,.35); font-size: 18px; }
-  :global(.nearby-pin i) { font-style: normal; transform: rotate(45deg); }  :global(.nearby-pin-wrap.is-home .nearby-pin) { background: var(--signal); border-color: var(--white); }
+  :global(.nearby-pin i) { font-style: normal; transform: rotate(45deg); display: grid; color: #fff; }  :global(.nearby-pin-wrap.is-home .nearby-pin) { background: var(--signal); border-color: var(--white); }
   :global(.nearby-pin-wrap.is-active .nearby-pin) { background: var(--signal); border-color: var(--signal); scale: 1.22; }
   :global(.leaflet-container a.nearby-popup) { color: var(--ink); }
   @media (pointer: coarse) { .loc__map :global(.leaflet-control-zoom) { display: none; } } /* pinch to zoom on phones */
@@ -279,7 +287,10 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     .loc__chip { white-space: nowrap; flex: none; }
     .loc .loc__hint { display: block; margin: 0; font-size: .8rem; font-weight: 700; color: var(--muted); text-align: center; }
     .loc__side { position: relative; display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(var(--gutter) * -1); padding: .25rem var(--gutter) 1rem; align-items: stretch; }
-    .loc__side > .spot { flex: 0 0 min(86%, 380px); scroll-snap-align: center; }
+    .loc__side { border-top: 0; }
+    .loc__side > .spot { flex: 0 0 min(86%, 380px); scroll-snap-align: center; background: var(--white); border: 1px solid var(--rule); border-top: 3px solid var(--rule); }
+    .loc__side > .spot.is-active { border-top-color: var(--signal); border-left-color: var(--rule); }
+    .loc__side > .spot--home { border-color: var(--navy); }
   }
   .loc__hint { display: none; }
 </style>
@@ -293,10 +304,11 @@ const groups = Object.keys(groupColors).filter((g) => spots.some((s) => s.group 
     .loc--practical .loc__lede { margin-bottom: .7rem; font-size: .95rem; line-height: 1.45; }
     .loc--practical .loc__filters { margin-bottom: .85rem; gap: .4rem; }
     .loc--practical .loc__chip { padding: .38rem .75rem; font-size: .9rem; }
-    .loc--practical .loc__grid { grid-template-columns: minmax(0, 1.6fr) minmax(300px, .9fr); gap: 1rem; height: clamp(440px, calc(100vh - 330px), 620px); align-items: stretch; }
-    .loc--practical .loc__map { position: relative; top: auto; height: 100%; min-height: 0; }
-    .loc--practical .loc__side { overflow-y: auto; overscroll-behavior: contain; gap: .6rem; padding-right: .45rem; scrollbar-gutter: stable; align-content: start; }
-    .loc--practical .spot { gap: .7rem; padding: .65rem .8rem; border-radius: 12px; }
+    .loc--practical .loc__grid { grid-template-columns: minmax(0, 1.6fr) minmax(300px, .9fr); gap: 1rem; align-items: start; }
+    /* Map stays in view below the header + guide menu while the list scrolls with the page (no inner scroll box). */
+    .loc--practical .loc__map { position: sticky; top: 132px; height: min(calc(100vh - 156px), 640px); min-height: 420px; }
+    .loc--practical .loc__side { gap: 0; }
+    .loc--practical .spot { gap: .7rem; padding: .7rem .5rem .7rem .8rem; }
     .loc--practical .spot__icon { width: 2rem; height: 2rem; font-size: 1.15rem; }
     .loc--practical .spot h3 { font-size: 1rem; margin: .1rem 0 .2rem; }
     .loc--practical .spot__note { font-size: .88rem; line-height: 1.4; margin-bottom: .3rem; }

@@ -60,13 +60,13 @@ const nameName = provider === 'mailerlite' ? 'fields[name]' : provider === 'kit'
   .lm { background: var(--navy-deep); color: #fff; padding: clamp(3.5rem, 7vw, 5.5rem) 0; position: relative; overflow: hidden; }
   .lm::before { content: ''; position: absolute; inset: auto -10% -60% auto; width: 520px; height: 520px; border-radius: 50%; border: 60px solid rgba(212, 70, 42, 0.06); pointer-events: none; }
   .lm__inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; position: relative; }
-  .lm__tag { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--signal); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; margin: 0 0 0.6rem; }
+  .lm__tag { display: inline-flex; align-items: center; gap: 0.45rem; color: rgba(255,255,255,.75); font-weight: 600; font-size: 1rem; margin: 0 0 .35rem; }
   h2 { font-size: clamp(2rem, 3.4vw, 2.9rem); margin: 0 0 0.75rem; color: #fff; }
   .lm__copy > p { color: rgba(255, 255, 255, 0.85); max-width: 32rem; font-size: 1.08rem; }
   .lm__promise { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.55rem; }
   .lm__promise li { display: flex; align-items: center; gap: 0.6rem; color: rgba(255, 255, 255, 0.9); }
   .lm__promise :global(svg) { color: var(--signal); flex: none; }
-  .lm__form { background: #fff; color: var(--ink); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: 10px 10px 0 var(--signal); position: relative; }
+  .lm__form { background: #fff; color: var(--ink); padding: clamp(1.25rem, 3vw, 2rem); border-top: 5px solid var(--signal); position: relative; }
   .lm__fields { display: grid; gap: 0.9rem; margin-bottom: 1rem; }
   .lm__field { display: grid; gap: 0.3rem; font-weight: 700; font-size: 0.92rem; }
   .lm__field em { font-weight: 400; color: var(--muted); font-style: normal; }

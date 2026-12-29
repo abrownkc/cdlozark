@@ -34,7 +34,6 @@ const sections: [string, string, string, GuideItem[]][] = [
   <header class="g-head">
     <Image src={photos.coveredDeck} alt="" class="g-head__img" widths={[750, 1200, 1800]} sizes="100vw" loading="eager" />
     <div class="wrap g-head__body">
-      <p class="g-kicker">Guest guide</p>
       <h1 class="display" aria-label="During your stay. Here’s how it all works."><span class="accent accent--over accent--over--light" aria-hidden="true">Here’s how it all works.</span><span aria-hidden="true">During your stay.</span></h1>
       <p class="g-lead">{guide.intro}</p>
       <nav class="g-jump" aria-label="On this page">
@@ -58,7 +57,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   <Location spots={practicalSpots} id="practical" kicker="Practical map" title="Groceries, gas, bait & help" lede="Tap or hover a card to find its pin. Gas is labeled land vs. water — Lake Burger next door fuels boats and jet skis at its gas dock. Directions open in Google Maps." /> {sections.map(([id, title, script, items]) => (
     <section class="g-sec" id={id} aria-labelledby={`${id}-h`}>
       <div class="wrap">
-        <h2 id={`${id}-h`} class="display g-title" aria-label={`${title} ${script}`}><span class="accent accent--over" aria-hidden="true">{script}</span><span aria-hidden="true">{title}</span></h2>
+        <h2 id={`${id}-h`} class="display g-title">{title}</h2>
         <div class="g-cards">
           {items.map((it) => (
             <article class="g-card">
@@ -106,7 +105,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   <section class="g-boats" id="boats" aria-labelledby="boats-h">
     <Image src={photos.exteriorLakeside} alt="" class="g-boats__img" widths={[750, 1200, 1800]} sizes="100vw" />
     <div class="wrap g-boats__body">
-      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals <span class="accent accent--over">Get out on the water.</span></h2>
+      <h2 id="boats-h" class="display g-title g-title--light">Boat ramp &amp; rentals</h2>
       
       {(() => { const r = guide.boats.ramp; return (
         <article class="g-ramp">
@@ -173,7 +172,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   {[['supplies', 'Groceries & supplies', 'Forgot the ice?', guide.supplies, null], ['food', 'Food & drinks', 'Hungry yet?', restaurants, featured]].map(([id, title, script, places, feat]) => (
     <section class="g-sec" id={id as string} aria-labelledby={`${id}-h`}>
       <div class="wrap">
-        <h2 id={`${id}-h`} class="display g-title">{title as string} <span class="accent accent--over">{script as string}</span></h2>
+        <h2 id={`${id}-h`} class="display g-title">{title as string}</h2>
 
         {feat && (() => { const f = feat as Place; return (
           <article class="g-feature">
@@ -265,10 +264,15 @@ const sections: [string, string, string, GuideItem[]][] = [
   /* Header */
   .g-head { position: relative; isolation: isolate; color: #fff; padding: clamp(4rem, 9vw, 7rem) 0 clamp(2.5rem, 5vw, 3.5rem); overflow: hidden; }
   .g-head__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-  .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(6, 20, 42, 0.94) 0%, rgba(6, 20, 42, 0.8) 45%, rgba(6, 20, 42, 0.45) 100%); }
+  .g-head::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.56) 45%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 40%); } /* neutral shade keeps the photo's color */
+  .g-head__img { filter: saturate(1.12); }
+  .g-head h1, .g-head .g-lead { text-shadow: 0 1px 3px rgba(0,0,0,.6), 0 2px 18px rgba(0,0,0,.45); }
   .g-kicker { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--signal); margin: 0 0 0.75rem; }
   h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); text-transform: none; line-height: 0.95; margin: 0 0 1.75rem; }
-  .g-head .accent--over { font-size: 0.72em; }
+  /* Script subhead sits lower and a bit smaller so the white headline stays clean:
+     the "ll" in "all" lands under the "y" in "your" (desktop); below "stay." on phones. */
+  .g-head h1 > .accent--over { font-size: .86em !important; margin: .16em 0 0 .08em !important; }
+  @media (max-width: 760px) { .g-head h1 > .accent--over { font-size: .86em !important; margin: .1em 0 0 .06em !important; } }
   #outside .accent--over { transform: translate(2.75rem, 0.6em) rotate(-3deg); }
   .accent--below { display: block; white-space: nowrap; margin-top: 0.35em; font-size: 0.62em; line-height: 1.1; } /* long phrase: keep it on one line */
   .g-lead { max-width: 38rem; font-size: 1.1rem; color: rgba(255, 255, 255, 0.88); margin: 0 0 2rem; }
@@ -299,7 +303,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-ramp__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
   .g-ramp__logo :global(img) { width: 100%; max-width: 140px; height: auto; }
   .g-ramp__body { padding: 1.25rem 1.5rem; }
-  .g-ramp__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.3rem; }
+  .g-ramp__kicker { font-size: 1rem; font-weight: 700; color: inherit; margin: 0 0 0.3rem; }
   .g-ramp h3 { font-size: 1.25rem; margin: 0 0 0.35rem; }
   .g-ramp p { color: rgba(255, 255, 255, 0.85); margin: 0 0 0.45rem; }
   /* Name + tags on one line, drive time + address on the next, to keep the card short. */
@@ -404,7 +408,7 @@ const sections: [string, string, string, GuideItem[]][] = [
   .g-feature__logo { background: #fff; display: grid; place-items: center; padding: 1.25rem; }
   .g-feature__logo :global(img) { width: 100%; max-width: 200px; height: auto; }
   .g-feature__body { padding: 1.25rem 1.75rem; align-self: center; }
-  .g-feature__kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 0.4rem; }
+  .g-feature__kicker { font-size: .95rem; font-weight: 600; color: var(--muted); margin: 0 0 0.4rem; }
   .g-feature h3 { font-size: 1.5rem; margin: 0 0 0.5rem; }
   .g-feature p { color: var(--muted); margin: 0 0 0.5rem; }
   /* Name and tags share one line to save vertical space; tags are white boxes on the paper card. */
@@ -480,7 +484,7 @@ const sections: [string, string, string, GuideItem[]][] = [
 
 <style>
   /* Header: distinct covered-deck photo, blue gradient for legibility, section boxes smaller + one line on desktop. */
-  .g-head::after { background: linear-gradient(90deg, rgba(5,28,58,.92) 0%, rgba(8,45,88,.78) 48%, rgba(10,58,105,.42) 100%), linear-gradient(0deg, rgba(5,28,58,.62), transparent 58%); }
+  /* (blue wash removed: neutral shade above keeps the photo’s color) */
   .g-head { padding: clamp(2.6rem, 6vw, 4.2rem) 0 clamp(2rem, 4vw, 3rem); }
   @media (min-width: 901px) {
     .g-jump { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; margin-top: 1.4rem; }

@@ -23,7 +23,7 @@ const boards = [
 {(reviewsEmbedHtml || lead) && (
   <section class="reviews" id="reviews">
     <div class="wrap">
-      <h2 class="display reviews__title" aria-label={`${total} reviews in. Here are a few.`}><span class="accent accent--over" aria-hidden="true">Here are a few.</span><span aria-hidden="true">{total} reviews in.</span></h2>
+      <h2 class="display reviews__title">{total} reviews in.</h2>
       <div class="board">
         {boards.map((b) => (
           <div class="board__card">
@@ -107,7 +107,7 @@ const boards = [
   .board__write {
     position: relative; z-index: 1; margin-top: 0.75rem;
     display: inline-flex; align-items: center; gap: 0.45rem;
-    padding: 0.55rem 1rem; border: 1.5px solid var(--navy); border-radius: 999px;
+    padding: 0.55rem 1rem; border: 1.5px solid var(--navy); border-radius: 2px;
     font-weight: 700; font-size: 0.88rem; color: var(--navy); text-decoration: none; white-space: nowrap;
     transition: background 0.2s, color 0.2s, transform 0.2s;
   }

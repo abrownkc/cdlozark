@@ -326,7 +326,7 @@ if (promo) {
   .bn__err, .bn__errs { margin: 0; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
   .bn__errs { padding-left: 1.1rem; }
 
-  .bn__compare { margin-top: 0.9rem; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 0.75rem; background: #fff; } .bn__compare p { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0; } .bn__compare-head { font-weight: 800; color: var(--navy); } .bn__compare-save { font-weight: 800; color: var(--signal); } .bn__compare-note { font-size: 0.82rem; color: var(--ink-soft); } .bn__mini { display: none; }
+  .bn__compare { margin-top: 0.9rem; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 2px; background: #fff; } .bn__compare p { display: flex; justify-content: space-between; gap: 1rem; margin: 0.35rem 0; } .bn__compare-head { font-weight: 800; color: var(--navy); } .bn__compare-save { font-weight: 800; color: var(--signal); } .bn__compare-note { font-size: 0.82rem; color: var(--ink-soft); } .bn__mini { display: none; }
   @media (max-width: 760px) {
     .bn__mini:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; margin: 0.25rem 0 0; padding: 0.8rem 1rem; background: var(--navy); color: var(--white); font-size: 0.92rem; }
     .bn__mini strong { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 1.3rem; }
@@ -365,7 +365,7 @@ if (promo) {
   /* Price comparison: side-by-side cards. Casa first, wider, highlighted; platforms crossed out with savings.
      Phones: Casa full width on top, Airbnb + Vrbo side by side underneath. */
   .bn__cmp { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: .75rem; align-items: stretch; margin: .75rem 0 .5rem; }
-  .bn__cmp-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .45rem; padding: 1rem .75rem; border: 1px solid var(--rule); border-radius: .75rem; background: var(--paper, #fff); font-variant-numeric: tabular-nums; min-width: 0; }
+  .bn__cmp-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .45rem; padding: 1rem .75rem; border: 1px solid var(--rule); border-radius: 2px; background: var(--paper, #fff); font-variant-numeric: tabular-nums; min-width: 0; }
   .bn__cmp-logo { display: flex; align-items: center; justify-content: center; min-height: 40px; }
   .bn__cmp-card :global(.plogo) { height: 26px; width: auto; max-width: 100%; display: block; }
   .bn__cmp-price { font-weight: 700; font-size: 1.15rem; color: var(--muted); }
@@ -377,7 +377,7 @@ if (promo) {
   .bn__cmp-card--casa :global(.logo strong) { white-space: nowrap; }
   .bn__cmp-card--casa .bn__cmp-price { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(1.8rem, 4vw, 2.3rem); line-height: 1; color: var(--white); }
   .bn__cmp-card--casa .bn__cmp-sub { color: rgba(255,255,255,.8); }
-  .bn__cmp-tag { position: absolute; top: -.7rem; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--signal); color: var(--white); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: .3rem .7rem; border-radius: 999px; }
+  .bn__cmp-tag { position: absolute; top: -.7rem; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--signal); color: var(--white); font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: .3rem .7rem; border-radius: 0; }
   .bn__compare-save { display: block !important; text-align: center; font-size: 1.02rem; }
   @media (max-width: 560px) {
     .bn__cmp { grid-template-columns: 1fr 1fr; }

@@ -35,8 +35,8 @@ Open `src/data/site.ts` — nearly everything on the site is in that one file, w
 ## Maps and price comparison
 
 - **Maps** (`src/components/Location.astro`): homepage shows `localSpots` (site.ts); During Your Stay shows those plus `practicalSpots` (guide.ts). Click/tap a card or pin: the map fits Casa Del Lago + that place, draws a dashed line between them and opens the popup (below the pin when Casa is north of it, so Casa is never covered). Cards are sorted nearest-first with straight-line miles. Leaflet is self-hosted in `public/vendor/leaflet/` (no CDN).
-- **Route lines (optional):** add `driveRoute` and/or `boatRoute` to any spot in `site.ts` / `guide.ts` as a list of `[lat, lon]` points starting at the house, e.g. `driveRoute: [[38.2552, -92.7677], [38.262, -92.78], ...]`. Navy dotted = drive, orange dashed = boat, and a Drive/Boat key appears automatically. Spots without routes keep the straight dashed line.
-- **Phones:** the cards become a swipe strip under the map; swiping selects a place and tapping a pin scrolls to its card.
+- **Route lines:** `src/data/routes.ts` holds the drive route (real roads, from OSRM / OpenStreetMap) and, for boat-reachable places, the boat route (shortest path over open water, traced from OpenStreetMap's lake outline) for each place, matched by name. Navy dotted = drive, orange dashed = boat; popups show "X mi by road · Y mi by boat". A place with no entry gets a straight dashed line. To add or fix one, edit its `[lat, lon]` points (they start at the house) or delete the entry.
+- **Phones:** the cards become a swipe strip under the map; swiping selects a place and tapping a pin scrolls to its card. One finger scrolls the page (the map doesn't trap it); pinch to zoom.
 - **Price comparison** (`src/components/BookNow.astro`): after a live quote, shows Casa Del Lago (direct) next to estimated Airbnb and Vrbo totals. The estimate = rent + that platform's guest fee (constants `AIRBNB_FEE`, `VRBO_FEE`, `VRBO_FLAT` at the top of the script) + cleaning/pet fees, taxed at the quote's own tax rate. It hides itself if the numbers don't make sense.
 
 ## Running locally
