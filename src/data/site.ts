@@ -297,7 +297,7 @@ export const amenityGroups: { title: string; items: { label: string; icon: strin
       { label: 'Extra pillows', icon: 'pillow' },
       { label: 'Extra blankets', icon: 'blanket' },
       { label: '12 Turkish towels', icon: 'towel-rack' },
-      { label: 'Bath basics (soap, shampoo, conditioner)', icon: 'soap-dispenser-droplet' },
+      { label: 'Hand soap in each bathroom, shampoo, conditioner', icon: 'soap-dispenser-droplet' },
     ],
   },
 ];
